@@ -35,7 +35,7 @@ const scheduleAnalytics = () => {
   if ('requestIdleCallback' in window) {
     window.requestIdleCallback(loadAnalytics, { timeout: 3000 });
   } else {
-    window.setTimeout(loadAnalytics, 1500);
+    globalThis.setTimeout(loadAnalytics, 1500);
   }
 };
 

@@ -34,13 +34,11 @@ import {
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import Industries from "../components/Industries";
 import LatestBlogs from "../components/LatestBlogs";
 import CTAExamples from "../components/CTAExamples";
 import FAQ from "../components/FAQ";
 import { IMPACT_STATS } from "../components/OriginStory";
 import { useReducedMotion } from "@/hooks/useAnimations";
-import { TechnologyStack } from "../components/TechnologyStack";
 import EngagementModels from "../components/EngagementModels";
 import Testimonials from "../components/Testimonials";
 import PortfolioSection from "../components/PortfolioSection";
@@ -918,9 +916,6 @@ export const AIDevelopment: React.FC = () => {
           {/* ══════════════════════════════════════════════════════
               04 — INDUSTRIES
           ══════════════════════════════════════════════════════ */}
-          <section className="mb-8 sm:mb-20">
-            <Industries />
-          </section>
 
           {/* ══════════════════════════════════════════════════════
               05 — ENGAGEMENT MODELS
@@ -998,9 +993,6 @@ export const AIDevelopment: React.FC = () => {
           {/* ══════════════════════════════════════════════════════
               09 — TECHNOLOGY ECOSYSTEM
           ══════════════════════════════════════════════════════ */}
-          <section className="mb-8 sm:mb-20">
-            <TechnologyStack />
-          </section>
 
           {/* ══════════════════════════════════════════════════════
               09 — WHY AI CHANGES EVERYTHING (Professional Column Cards)

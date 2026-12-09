@@ -22,14 +22,14 @@ const TOC = [
 ] as const;
 
 const PrivacyPolicy = () => {
-  const [activeId, setActiveId] = useState(TOC[0][0]);
+  const [activeId, setActiveId] = useState<string>(TOC[0][0]);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   useEffect(() => {
     const update = () => {
-      let current = TOC[0][0];
+      let current: string = TOC[0][0];
       TOC.forEach(([id]) => {
         const section = document.getElementById(id);
         if (section && section.getBoundingClientRect().top <= 130) current = id;

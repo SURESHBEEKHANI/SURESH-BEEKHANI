@@ -33,6 +33,9 @@ lerna-debug.log*
 # Editor directories and files
 .vscode/
 .idea/
+.cursor/agents/
+.agents/rules/
+.github/agents/
 *.suo
 *.ntvs*
 *.njsproj

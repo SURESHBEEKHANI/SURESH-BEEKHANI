@@ -1,8 +1,6 @@
-import { createClient } from '@supabase/supabase-js';
+import { getBlogsCollection } from './lib/blog-store.mjs';
 
 const SITE_URL = 'https://velnixsolutions.com';
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
 function escapeXml(str = '') {
   return str
@@ -19,26 +17,17 @@ function toRFC822(dateStr) {
 }
 
 export const handler = async () => {
-  if (!SUPABASE_URL || !SUPABASE_KEY) {
-    return { statusCode: 500, body: 'Missing Supabase credentials' };
-  }
+  try {
+    const blogs = await (await getBlogsCollection())
+      .find({ status: 'published' })
+      .project({ _id: 0, id: 1, title: 1, meta_description: 1, category: 1, created_at: 1, image_url: 1 })
+      .sort({ created_at: -1 })
+      .limit(50)
+      .toArray();
 
-  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  const { data: blogs, error } = await supabase
-    .from('blogs')
-    .select('id, title, meta_description, category, created_at, image_url, slug')
-    .eq('published', true)
-    .order('created_at', { ascending: false })
-    .limit(50);
-
-  if (error) {
-    return { statusCode: 500, body: `Supabase error: ${error.message}` };
-  }
-
-  const items = (blogs || []).map((b) => {
-    const url = `${SITE_URL}/blogs?article=${b.id}`;
-    return `
+    const items = blogs.map((b) => {
+      const url = `${SITE_URL}/blogs?article=${encodeURIComponent(b.id)}`;
+      return `
     <item>
       <title>${escapeXml(b.title)}</title>
       <link>${url}</link>
@@ -49,11 +38,11 @@ export const handler = async () => {
       <dc:creator>Velnix Solutions</dc:creator>
       ${b.image_url ? `<enclosure url="${escapeXml(b.image_url)}" type="image/jpeg" length="0"/>` : ''}
     </item>`;
-  }).join('\n');
+    }).join('\n');
 
-  const now = new Date().toUTCString();
+    const now = new Date().toUTCString();
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"
   xmlns:atom="http://www.w3.org/2005/Atom"
   xmlns:content="http://purl.org/rss/1.0/modules/content/"
@@ -77,12 +66,16 @@ export const handler = async () => {
   </channel>
 </rss>`;
 
-  return {
-    statusCode: 200,
-    headers: {
-      'Content-Type': 'application/rss+xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
-    },
-    body: xml,
-  };
+    return {
+      statusCode: 200,
+      headers: {
+        'Content-Type': 'application/rss+xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      },
+      body: xml,
+    };
+  } catch (error) {
+    console.error('RSS generation failed:', error);
+    return { statusCode: 500, body: 'Could not load blog feed' };
+  }
 };

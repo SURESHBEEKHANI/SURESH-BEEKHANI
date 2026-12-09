@@ -18,7 +18,7 @@ const C = {
 const PAGE_BG = "radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.22) 0%, rgba(125,204,0,0.07) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.12) 0%, rgba(125,204,0,0.035) 42%, transparent 76%), #050505";
 const LAST_UPDATED = "16/06/2026";
 
-const TOC = [
+const TOC: { id: string; label: string; nested?: boolean }[] = [
   { id: "overview", label: "Overview" },
   { id: "what-are-cookies", label: "What are cookies?" },
   { id: "types-of-cookies", label: "Types of Cookies We Use" },
@@ -27,7 +27,7 @@ const TOC = [
   { id: "marketing-cookies", label: "Marketing Cookies", nested: true },
   { id: "control-cookies", label: "How can I control cookies?" },
   { id: "contact", label: "Contact Us" },
-] as const;
+];
 
 const CookiePolicy = () => {
   const [activeId, setActiveId] = useState<string>("overview");

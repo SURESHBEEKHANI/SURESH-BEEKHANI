@@ -1,0 +1,99 @@
+- generic [ref=f10e2]:
+  - region "Notifications (F8)":
+    - list
+  - complementary "WhatsApp contact options" [ref=f10e3]:
+    - button "Open WhatsApp contact options" [ref=f10e4]
+  - region [ref=f10e8]:
+    - generic [ref=f10e9]:
+      - paragraph [ref=f10e15]:
+        - text: We use cookies to improve your experience and analyze traffic. Read our
+        - link "Cookie Policy" [ref=f10e16]:
+          - /url: /cookie-policy
+        - text: and
+        - link "Privacy Policy" [ref=f10e17]:
+          - /url: /privacy-policy
+        - text: .
+      - generic [ref=f10e18]:
+        - button "Manage" [ref=f10e19]
+        - button "Reject" [ref=f10e23]
+        - button "Accept All" [ref=f10e24]
+  - generic [ref=f10e25]:
+    - navigation "Main navigation" [ref=f10e26]:
+      - generic [ref=f10e27]:
+        - link "Velnix Solutions — Home" [ref=f10e28]:
+          - /url: /
+          - img "Velnix Solutions" [ref=f10e29]
+        - generic [ref=f10e30]:
+          - link "Home" [ref=f10e32]:
+            - /url: /
+          - link "Services" [ref=f10e34]:
+            - /url: /
+          - link "Work" [ref=f10e39]:
+            - /url: /Portfolio
+          - link "Blog" [ref=f10e41]:
+            - /url: /blogs
+        - link "Book a Strategy Call with Velnix Solutions" [ref=f10e43]:
+          - /url: https://calendar.app.google/F63aBoA5vxJdtihj7
+          - text: Book a Strategy Call
+    - main [ref=f10e46]:
+      - region "Velnix Solutions hero section" [ref=f10e47]:
+        - generic [ref=f10e48]:
+          - generic [ref=f10e49]:
+            - generic [ref=f10e50]: AI Innovation · Product Engineering · Strategic Consulting
+            - heading "We Deploy AI-Native Without Costly Mistakes Getting Burned." [level=1] [ref=f10e52]
+            - paragraph [ref=f10e53]: Velnix helps SMBs identify where AI can create real business value, automate repetitive workflows, and build reliable systems—without wasting money on hype, unnecessary tools, or the wrong automation.
+            - generic [ref=f10e54]:
+              - generic [aria-hidden]:
+                - generic: Scroll
+              - link "Find your AI opportunity with Velnix" [ref=f10e55]:
+                - /url: /contact
+                - generic [ref=f10e56]: Find Your AI Opportunity
+              - link "Get the AI Audit — $1,000" [ref=f10e59]:
+                - /url: /ai-audit
+            - link "Not sure where AI fits in your business? Talk to our team" [ref=f10e62]:
+              - /url: /contact
+            - generic [ref=f10e65]:
+              - generic [ref=f10e66]:
+                - generic "70%" [ref=f10e67]: 0%
+                - generic [ref=f10e68]: Less admin work
+              - generic [ref=f10e70]:
+                - generic "10×" [ref=f10e71]: 0×
+                - generic [ref=f10e72]: Faster workflows
+              - generic [ref=f10e74]:
+                - generic "SMBs" [ref=f10e75]
+                - generic [ref=f10e76]: Built around your operations
+          - img "Workflow assistant handling a vendor request, routing it for approval, and tracking status" [ref=f10e77]:
+            - generic [ref=f10e78]:
+              - generic [ref=f10e84]:
+                - generic [ref=f10e85]: Agentic AI Assistant
+                - generic [ref=f10e86]: Code & workflow orchestration
+              - generic [ref=f10e87]:
+                - generic [ref=f10e88]: Can you process this new vendor request?
+                - generic [ref=f10e93]:
+                  - text: I’ve checked the request and sent it to the right approver.
+                  - generic [ref=f10e94]:
+                    - generic [ref=f10e95]: Agentic AI · writing code
+                    - code [ref=f10e101]:
+                      - generic [ref=f10e102]: ▍
+                - paragraph [ref=f10e103]: Approval status and connected systems stay in sync.
+                - generic [ref=f10e104]:
+                  - generic [ref=f10e105]: Review request
+                  - generic [ref=f10e106]: View activity
+                - generic [ref=f10e107]:
+                  - generic [ref=f10e108]: Approval status
+                  - generic [ref=f10e112]:
+                    - generic [ref=f10e113]: Vendor request
+                    - generic [ref=f10e114]: Sent to Finance · Activity tracked
+                - generic [ref=f10e121]: Exceptions stay visible and can be handed to a team member.
+        - generic "As featured in" [ref=f10e124]:
+          - generic [ref=f10e125]:
+            - generic [ref=f10e126]: Business Insider
+            - generic [ref=f10e127]: Mashable
+            - generic [ref=f10e128]: Khaleej Times
+            - generic [ref=f10e129]: yahoo! finance
+            - generic [ref=f10e130]: New York Weekly
+            - generic [aria-hidden] [ref=f10e131]: Business Insider
+            - generic [aria-hidden] [ref=f10e132]: Mashable
+            - generic [aria-hidden] [ref=f10e133]: Khaleej Times
+            - generic [aria-hidden] [ref=f10e134]: yahoo! finance
+            - generic [aria-hidden] [ref=f10e135]: New York Weekly

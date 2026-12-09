@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll, type MotionValue } from "framer-motion";
-import { Building2, CalendarDays, Check, Clock3, Download, MessageCircle } from "lucide-react";
+import { BookOpen, Building2, CalendarDays, Check, ChevronDown, Clock3, Download, Link as LinkIcon, MessageCircle, Zap } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import CTA from "../components/ui/CTA";
@@ -19,6 +20,11 @@ export interface CaseStudyMetric {
   label: string;
 }
 
+export interface CaseStudyContentItem {
+  title: string;
+  description: string;
+}
+
 export interface CaseStudySuccessMetric {
   metric: string;
   whatItMeasures: string;
@@ -26,15 +32,24 @@ export interface CaseStudySuccessMetric {
 
 export interface CaseStudy {
   title: string;
+  image?: string;
   category: string;
   industry: string;
+  demoUrl?: string;
+  caseStudyUrl?: string;
   solutionStatus?: string;
-  introduction: string;
+  introduction: string | string[];
+  introductionHeading?: string;
+  groupOverviewSections?: boolean;
   problem: string;
+  challengesHeading?: string;
+  problemAreas?: CaseStudyContentItem[];
   problemHighlights?: string[];
   problemQuote?: string;
   solution: string;
+  hideSolution?: boolean;
   outcome: string;
+  hideOutcome?: boolean;
   outcomeHighlights?: string[];
   metrics: CaseStudyMetric[];
   tags: string[];
@@ -42,9 +57,17 @@ export interface CaseStudy {
   capabilitiesDescription?: string;
   approach?: string[];
   keyCapabilities?: string[];
+  useCasesHeading?: string;
+  useCases?: CaseStudyContentItem[];
+  strategicImpactHeading?: string;
+  strategicImpact?: CaseStudyContentItem[];
+  outcomeItems?: CaseStudyContentItem[];
+  keyFeaturesHeading?: string;
+  keyFeatures?: CaseStudyContentItem[];
   technologyStack?: string[];
   successMetrics?: CaseStudySuccessMetric[];
   safetyNote?: string;
+  outcomeHeading?: string;
   conclusion?: string;
 }
 
@@ -88,7 +111,7 @@ const SectionHeading: React.FC<{
   marginClass?: string;
 }> = ({ id, title, eyebrow, referenceStyle, marginClass = "mb-6" }) => (
   <div className={marginClass}>
-    {referenceStyle && (
+    {referenceStyle && eyebrow && (
       <p className="mb-3 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em]" style={{ color: C.lime }}>
         <span className="h-px w-8" style={{ background: C.lime }} aria-hidden="true" />
         {eyebrow}
@@ -99,6 +122,78 @@ const SectionHeading: React.FC<{
     </h2>
   </div>
 );
+
+const ContentItem: React.FC<{ item: CaseStudyContentItem }> = ({ item }) => (
+  <article>
+    <h3 className="mb-1 text-base font-bold sm:text-lg" style={{ color: C.white }}>{item.title}</h3>
+    <p className="text-sm leading-relaxed sm:text-base" style={{ color: C.wa(0.68) }}>{item.description}</p>
+  </article>
+);
+
+const CollapsibleItemList: React.FC<{
+  items: CaseStudyContentItem[];
+  previewCount?: number;
+}> = ({ items, previewCount = 2 }) => {
+  const visible = items.slice(0, previewCount);
+  const hidden = items.slice(previewCount);
+
+  return (
+    <div className="space-y-5">
+      {visible.map((item) => (
+        <ContentItem key={item.title} item={item} />
+      ))}
+      {hidden.length > 0 && (
+        <details className="group">
+          <summary
+            className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+            style={{ color: C.lime }}
+          >
+            <span className="group-open:hidden">Show {hidden.length} more</span>
+            <span className="hidden group-open:inline">Show less</span>
+            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="mt-5 space-y-5">
+            {hidden.map((item) => (
+              <ContentItem key={item.title} item={item} />
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+};
+
+const ExpandableText: React.FC<{
+  text: string;
+  className: string;
+  style?: React.CSSProperties;
+}> = ({ text, className, style }) => {
+  const maxPreviewLength = 150;
+  const splitAt = text.lastIndexOf(" ", maxPreviewLength);
+
+  if (text.length <= maxPreviewLength || splitAt <= 0) {
+    return <p className={className} style={style}>{text}</p>;
+  }
+
+  const preview = text.slice(0, splitAt);
+  const continuation = text.slice(splitAt).trim();
+
+  return (
+    <div>
+      <p className={className} style={style}>{preview}…</p>
+      <details className="group mt-3">
+        <summary
+          className="w-fit cursor-pointer list-none text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+          style={{ color: C.lime }}
+        >
+          <span className="group-open:hidden">Show more</span>
+          <span className="hidden group-open:inline">Show less</span>
+        </summary>
+        <p className={`mt-3 ${className}`} style={style}>{continuation}</p>
+      </details>
+    </div>
+  );
+};
 
 const ProjectDetailsCard: React.FC<{
   project: CaseStudy;
@@ -122,8 +217,13 @@ const ProjectDetailsCard: React.FC<{
         </h2>
         <ul className="space-y-2 border-l pl-4" style={{ borderColor: C.wa(0.14) }}>
           <li><a className="text-sm transition-colors hover:text-lime-300" style={{ color: C.wa(0.72) }} href="#case-study-overview">Overview</a></li>
-          <li><a className="text-sm transition-colors hover:text-lime-300" style={{ color: C.wa(0.72) }} href="#case-study-challenges">Business Challenges</a></li>
-          <li><a className="text-sm transition-colors hover:text-lime-300" style={{ color: C.wa(0.72) }} href="#case-study-solution">Solution</a></li>
+          {(project.problem || project.problemAreas?.length) && (
+            <li><a className="text-sm transition-colors hover:text-lime-300" style={{ color: C.wa(0.72) }} href="#case-study-challenges">{project.challengesHeading ?? "Business Challenges"}</a></li>
+          )}
+          {project.useCases && project.useCases.length > 0 && <li><a className="text-sm transition-colors hover:text-lime-300" style={{ color: C.wa(0.72) }} href="#case-study-use-cases">{project.useCasesHeading ?? "Use Cases"}</a></li>}
+          {project.solution && !project.hideSolution && (
+            <li><a className="text-sm transition-colors hover:text-lime-300" style={{ color: C.wa(0.72) }} href="#case-study-solution">Solution</a></li>
+          )}
           {project.keyCapabilities && project.keyCapabilities.length > 0 && <li><a className="text-sm transition-colors hover:text-lime-300" style={{ color: C.wa(0.72) }} href="#case-study-key-capabilities">Key Capabilities</a></li>}
           {project.approach && project.approach.length > 0 && <li><a className="text-sm transition-colors hover:text-lime-300" style={{ color: C.wa(0.72) }} href="#case-study-our-approach">Our Approach</a></li>}
           {project.technologyStack && project.technologyStack.length > 0 && <li><a className="text-sm transition-colors hover:text-lime-300" style={{ color: C.wa(0.72) }} href="#case-study-technology-stack">Technology Stack</a></li>}
@@ -236,6 +336,8 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
 }) => {
   const mainRef = useRef<HTMLElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const location = useLocation();
+  const imageReferenceLayout = referenceStyle && Boolean(project.image);
   const { scrollYProgress } = useScroll({
     target: mainRef,
     offset: ["start start", "end end"],
@@ -249,6 +351,127 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
   <div className="min-h-screen flex flex-col antialiased" style={{ background: C.black, color: C.white }}>
     <Navbar />
 
+    {imageReferenceLayout && (
+      <section className="relative w-full overflow-hidden border-b pt-24 pb-5 sm:pt-28 sm:pb-6" style={{ borderColor: C.wa(0.1) }}>
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `radial-gradient(ellipse 75% 100% at 92% 0%, ${C.la(0.12)} 0%, transparent 65%), linear-gradient(135deg, ${C.graphite} 0%, ${C.black} 70%)`,
+            }}
+          />
+        </div>
+        <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumbs" className="mb-3">
+            <ol className="flex flex-wrap items-center gap-2 text-sm text-white/55">
+              <li>
+                <Link
+                  to="/"
+                  className="underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                >
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link
+                  to="/portfolio"
+                  className="underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                >
+                  Work
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link
+                  to={location.pathname}
+                  aria-current="page"
+                  className="font-semibold text-white underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                >
+                  {project.title}
+                </Link>
+              </li>
+            </ol>
+          </nav>
+          <article className="grid overflow-hidden rounded-3xl border bg-[#111111] shadow-2xl shadow-black/30 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" style={{ borderColor: C.wa(0.12) }}>
+            <div className="relative flex min-h-44 items-center justify-center overflow-hidden bg-[#111111] p-4 sm:min-h-[220px] sm:p-6 lg:min-h-[260px] lg:p-8">
+              <img
+                src={project.image}
+                alt={`${project.title} project preview`}
+                loading="eager"
+                fetchPriority="high"
+                className="max-h-full max-w-full object-contain"
+              />
+            </div>
+
+            <div className="flex min-w-0 flex-col justify-start p-4 sm:p-5 lg:p-6">
+              <header>
+                <h1 className="font-display text-3xl font-black leading-tight tracking-[-0.045em] text-balance sm:text-4xl lg:text-5xl">
+                  {heroTitle ?? project.title}
+                </h1>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <span className="rounded-full border px-3.5 py-1.5 text-xs font-bold" style={{ background: C.la(0.1), borderColor: C.la(0.22), color: C.lime }}>
+                    {project.category}
+                  </span>
+                  <span className="text-sm text-white/55">{project.industry}</span>
+                </div>
+              </header>
+
+              <div className="mt-4 border-t pt-3" style={{ borderColor: C.wa(0.1) }}>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45">
+                  {"</>"} Tech Stack
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {project.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border px-3 py-1.5 text-xs font-semibold sm:text-sm"
+                      style={{ background: C.la(0.06), borderColor: C.la(0.2), color: C.lime }}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                {project.demoUrl && (
+                  <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <LinkIcon className="h-4 w-4 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
+                    <span className="text-sm font-semibold text-white/55">Demo URL:</span>
+                    <a
+                      href={project.demoUrl}
+                      className="inline-flex max-w-full items-center gap-2 text-sm font-semibold text-[#B6FF00] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                    >
+                      <span className="break-all">{project.demoUrl}</span>
+                    </a>
+                  </div>
+                )}
+                {project.caseStudyUrl && (
+                  <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <LinkIcon className="h-4 w-4 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
+                    <span className="text-sm font-semibold text-white/55">Case Study URL:</span>
+                    <a
+                      href={project.caseStudyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex max-w-full items-center gap-2 text-sm font-semibold text-[#B6FF00] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                    >
+                      <span className="break-all">{project.caseStudyUrl}</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              {heroDescription && (
+                <p className="mt-6 max-w-2xl text-sm leading-relaxed sm:text-base" style={{ color: C.wa(0.68) }}>
+                  {heroDescription}
+                </p>
+              )}
+            </div>
+          </article>
+        </div>
+      </section>
+    )}
+
+    {!imageReferenceLayout && (
     <section className={`relative w-full overflow-hidden ${referenceStyle ? "pt-36 pb-16 sm:pt-44 sm:pb-20" : "pt-36 pb-24 sm:pt-44 sm:pb-32"}`} style={{ borderBottom: `1px solid ${C.wa(0.08)}` }}>
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute inset-0" style={{ background: referenceStyle ? `radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.18) 0%, rgba(125,204,0,0.06) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.1) 0%, rgba(125,204,0,0.03) 42%, transparent 76%), linear-gradient(115deg, ${C.graphite} 0%, #090909 58%, ${C.graphite} 100%)` : "radial-gradient(ellipse 90% 80% at 50% 20%, #1e3300 0%, #111d00 35%, #080f00 65%, #050505 100%)" }} />
@@ -388,40 +611,109 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
         </div>
       </div>
     </section>
+    )}
 
-    <main ref={mainRef} className="relative flex-grow w-full max-w-7xl mx-auto px-6 sm:px-10 py-16 sm:py-24">
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(260px,0.34fr)_minmax(0,1fr)] lg:gap-16">
-        <ProjectDetailsCard
-          project={project}
-          scrollProgress={scrollProgress}
-          scrollYProgress={scrollYProgress}
-          referenceStyle={referenceStyle}
-        />
+    <main ref={mainRef} className={`relative mx-auto w-full max-w-7xl flex-grow px-6 sm:px-10 ${imageReferenceLayout ? "py-8 sm:py-10" : "py-16 sm:py-24"}`}>
+      <div className={imageReferenceLayout ? "space-y-6" : "grid items-start gap-10 lg:grid-cols-[minmax(260px,0.34fr)_minmax(0,1fr)] lg:gap-16"}>
+        {!imageReferenceLayout && (
+          <ProjectDetailsCard
+            project={project}
+            scrollProgress={scrollProgress}
+            scrollYProgress={scrollYProgress}
+            referenceStyle={referenceStyle}
+          />
+        )}
         <div className="min-w-0">
+      <section
+          aria-labelledby={project.groupOverviewSections ? "case-study-introduction" : undefined}
+        className={project.groupOverviewSections ? "space-y-10" : "space-y-6"}
+      >
       <motion.section
         id="case-study-overview"
         aria-labelledby="case-study-introduction"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.6 }}
-        className="pb-12 sm:pb-16"
+        className={imageReferenceLayout ? (project.groupOverviewSections ? "" : "rounded-3xl border p-6 sm:p-8") : "pb-12 sm:pb-16"}
+        style={imageReferenceLayout && !project.groupOverviewSections ? { background: C.graphite, borderColor: C.wa(0.1) } : undefined}
       >
-        <SectionHeading id="case-study-introduction" title={referenceStyle ? "Overview" : "Introduction"} eyebrow="Project Overview" referenceStyle={referenceStyle} marginClass="mb-4" />
-        <p className="text-base sm:text-lg leading-relaxed" style={{ color: C.wa(0.75) }}>
-          {project.introduction}
-        </p>
+        {imageReferenceLayout ? (
+          <h2 id="case-study-introduction" className="mb-4 flex items-center gap-3 font-display text-2xl font-black tracking-[-0.04em] sm:text-3xl">
+            <BookOpen className="h-5 w-5 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
+            {project.introductionHeading ?? "Project Overview"}
+          </h2>
+        ) : (
+          <SectionHeading id="case-study-introduction" title={referenceStyle ? "Overview" : "Introduction"} eyebrow="Project Overview" referenceStyle={referenceStyle} marginClass="mb-4" />
+        )}
+        {Array.isArray(project.introduction) ? (
+          <div className="space-y-4">
+            {project.introduction.map((paragraph) => (
+              <p key={paragraph} className="text-base leading-relaxed sm:text-lg" style={{ color: C.wa(0.75) }}>
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <ExpandableText text={project.introduction} className="text-base leading-relaxed sm:text-lg" style={{ color: C.wa(0.75) }} />
+        )}
       </motion.section>
 
+      {imageReferenceLayout && project.keyCapabilities && project.keyCapabilities.length > 0 && (
+        <motion.section
+          id="case-study-key-capabilities"
+          aria-labelledby="case-study-key-capabilities-heading"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.23, duration: 0.6 }}
+          className={project.groupOverviewSections ? "border-t p-6 sm:p-8" : "rounded-3xl border p-6 sm:p-8"}
+          style={{ background: project.groupOverviewSections ? "transparent" : C.graphite, borderColor: C.wa(0.1) }}
+        >
+          <h2 id="case-study-key-capabilities-heading" className="mb-5 flex items-center gap-3 font-display text-2xl font-black tracking-[-0.04em] sm:text-3xl">
+            <BookOpen className="h-5 w-5 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
+            {project.capabilitiesHeading ?? "Key Capabilities"}
+          </h2>
+          {project.capabilitiesDescription && (
+            <p className="mb-5 text-base leading-relaxed sm:text-lg" style={{ color: C.wa(0.62) }}>
+              {project.capabilitiesDescription}
+            </p>
+          )}
+          <div className="space-y-3">
+            {project.keyCapabilities.map((capability, index) => (
+              <article
+                key={`${capability}-${index}`}
+                className="flex items-start gap-4 rounded-2xl border p-4 sm:p-5"
+                style={{ background: C.wa(0.025), borderColor: C.wa(0.1) }}
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: C.la(0.1), color: C.lime }}>
+                  <Check className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="pt-1 text-base leading-relaxed sm:text-lg" style={{ color: C.wa(0.82) }}>
+                  {capability}
+                </p>
+              </article>
+            ))}
+          </div>
+        </motion.section>
+      )}
+
+      {(project.problem || project.problemAreas?.length || project.problemHighlights?.length) && (
       <motion.section
         id="case-study-challenges"
         aria-labelledby="case-study-challenges-solutions"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.23, duration: 0.6 }}
-        className="border-t py-12 sm:py-16"
-        style={{ borderColor: C.wa(0.08) }}
+        className={imageReferenceLayout ? (project.groupOverviewSections ? "" : "rounded-3xl border p-6 sm:p-8") : "border-t py-12 sm:py-16"}
+        style={imageReferenceLayout && !project.groupOverviewSections ? { background: C.graphite, borderColor: C.wa(0.1) } : imageReferenceLayout ? undefined : { borderColor: C.wa(0.08) }}
       >
-        <SectionHeading id="case-study-challenges-solutions" title={referenceStyle ? "Business Challenges" : "Key Challenges and Solutions"} eyebrow="Operational Context" referenceStyle={referenceStyle} marginClass="mb-8" />
+        {imageReferenceLayout ? (
+          <h2 id="case-study-challenges-solutions" className="mb-4 flex items-center gap-3 font-display text-2xl font-black tracking-[-0.04em] sm:text-3xl">
+            <BookOpen className="h-5 w-5 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
+            {project.challengesHeading ?? (referenceStyle ? "Business Challenges" : "Key Challenges and Solutions")}
+          </h2>
+        ) : (
+          <SectionHeading id="case-study-challenges-solutions" title={project.challengesHeading ?? (referenceStyle ? "Business Challenges" : "Key Challenges and Solutions")} eyebrow="" referenceStyle={referenceStyle} marginClass="mb-8" />
+        )}
         <div className={referenceStyle ? "" : "grid gap-8 sm:grid-cols-2 sm:gap-12"}>
           <div>
             {!referenceStyle && (
@@ -429,10 +721,16 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                 The Challenge
               </h3>
             )}
-            <p className="text-base sm:text-lg leading-relaxed" style={{ color: C.wa(0.75) }}>
-              {project.problem}
-            </p>
-            {project.problemHighlights && project.problemHighlights.length > 0 && (
+            {project.problem && (!project.groupOverviewSections || !project.problemAreas?.length) && (
+              <p className="text-base sm:text-lg leading-relaxed" style={{ color: C.wa(0.75) }}>
+                {project.problem}
+              </p>
+            )}
+            {project.problemAreas && project.problemAreas.length > 0 ? (
+              <div className={project.problem ? "mt-6" : undefined}>
+                <CollapsibleItemList items={project.problemAreas} />
+              </div>
+            ) : project.problemHighlights && project.problemHighlights.length > 0 ? (
               <ul className="mt-6 space-y-3">
                 {project.problemHighlights.map((highlight) => (
                   <li key={highlight} className="flex gap-3 text-base leading-relaxed sm:text-lg" style={{ color: C.wa(0.75) }}>
@@ -441,7 +739,7 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                   </li>
                 ))}
               </ul>
-            )}
+            ) : null}
             {project.problemQuote && (
               <blockquote className="mt-7 border-l-2 pl-5 text-lg font-semibold leading-relaxed sm:text-xl" style={{ borderColor: C.lime, color: C.wa(0.9) }}>
                 {project.problemQuote}
@@ -460,15 +758,106 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
           )}
         </div>
       </motion.section>
+      )}
 
-      {referenceStyle && <motion.section
+      {project.useCases && project.useCases.length > 0 && (
+        <motion.section
+          id="case-study-use-cases"
+          aria-labelledby="case-study-use-cases-heading"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.27, duration: 0.6 }}
+          className={imageReferenceLayout ? (project.groupOverviewSections ? "" : "rounded-3xl border p-6 sm:p-8") : "border-t py-12 sm:py-16"}
+          style={imageReferenceLayout && !project.groupOverviewSections ? { background: C.graphite, borderColor: C.wa(0.1) } : imageReferenceLayout ? undefined : { borderColor: C.wa(0.08) }}
+        >
+          <h2 id="case-study-use-cases-heading" className="mb-5 flex items-center gap-3 font-display text-2xl font-black tracking-[-0.04em] sm:text-3xl">
+            <BookOpen className="h-5 w-5 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
+            {project.useCasesHeading ?? "Use Cases"}
+          </h2>
+          <CollapsibleItemList items={project.useCases} />
+        </motion.section>
+      )}
+
+      {project.strategicImpact && project.strategicImpact.length > 0 && (
+        <motion.section
+          id="case-study-strategic-impact"
+          aria-labelledby="case-study-strategic-impact-heading"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.29, duration: 0.6 }}
+          className={imageReferenceLayout ? (project.groupOverviewSections ? "" : "rounded-3xl border p-6 sm:p-8") : "border-t py-12 sm:py-16"}
+          style={imageReferenceLayout && !project.groupOverviewSections ? { background: C.graphite, borderColor: C.wa(0.1) } : imageReferenceLayout ? undefined : { borderColor: C.wa(0.08) }}
+        >
+          <h2 id="case-study-strategic-impact-heading" className="mb-5 flex items-center gap-3 font-display text-2xl font-black tracking-[-0.04em] sm:text-3xl">
+            <BookOpen className="h-5 w-5 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
+            {project.strategicImpactHeading ?? "Strategic Impact"}
+          </h2>
+          <CollapsibleItemList items={project.strategicImpact} />
+        </motion.section>
+      )}
+
+      {imageReferenceLayout && !project.hideOutcome && (project.outcome || project.outcomeItems?.length || project.metrics.length > 0) && (
+        <motion.section
+          id="case-study-end-results"
+          aria-labelledby="case-study-end-results-heading"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.31, duration: 0.6 }}
+          className={project.groupOverviewSections ? "" : "rounded-3xl border p-6 sm:p-8"}
+          style={project.groupOverviewSections ? undefined : { background: C.graphite, borderColor: C.wa(0.1) }}
+        >
+          <h2 id="case-study-end-results-heading" className="mb-5 flex items-center gap-3 font-display text-2xl font-black tracking-[-0.04em] sm:text-3xl">
+            <Zap className="h-5 w-5 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
+            {project.outcomeHeading ?? "Measurable Outcomes"}
+          </h2>
+          {project.outcome && (
+            <ExpandableText text={project.outcome} className="text-base leading-relaxed sm:text-lg" style={{ color: C.wa(0.75) }} />
+          )}
+          {project.outcomeItems && project.outcomeItems.length > 0 && (
+            <div className={project.outcome ? "mt-5" : undefined}>
+              <CollapsibleItemList items={project.outcomeItems} />
+            </div>
+          )}
+          {project.metrics.length > 0 && (
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              {project.metrics.map((metric) => (
+                <div key={metric.label} className="rounded-xl border p-4" style={{ background: C.wa(0.025), borderColor: C.wa(0.1) }}>
+                  <p className="font-display text-2xl font-black tracking-[-0.045em]" style={{ color: C.lime }}>{metric.stat}</p>
+                  <p className="mt-1 text-sm leading-snug" style={{ color: C.wa(0.62) }}>{metric.label}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </motion.section>
+      )}
+
+      {project.keyFeatures && project.keyFeatures.length > 0 && (
+        <motion.section
+          id="case-study-key-features"
+          aria-labelledby="case-study-key-features-heading"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.33, duration: 0.6 }}
+          className={imageReferenceLayout ? (project.groupOverviewSections ? "" : "rounded-3xl border p-6 sm:p-8") : "border-t py-12 sm:py-16"}
+          style={imageReferenceLayout && !project.groupOverviewSections ? { background: C.graphite, borderColor: C.wa(0.1) } : imageReferenceLayout ? undefined : { borderColor: C.wa(0.08) }}
+        >
+          <h2 id="case-study-key-features-heading" className="mb-5 flex items-center gap-3 font-display text-2xl font-black tracking-[-0.04em] sm:text-3xl">
+            <BookOpen className="h-5 w-5 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
+            {project.keyFeaturesHeading ?? "Key Features"}
+          </h2>
+          <CollapsibleItemList items={project.keyFeatures} />
+        </motion.section>
+      )}
+      </section>
+
+      {referenceStyle && !project.hideSolution && <motion.section
         id="case-study-solution"
         aria-labelledby="case-study-solution-heading"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.27, duration: 0.6 }}
-        className="border-t py-12 sm:py-16"
-        style={{ borderColor: C.wa(0.08) }}
+        className={imageReferenceLayout ? "rounded-3xl border p-6 sm:p-8" : "border-t py-12 sm:py-16"}
+        style={imageReferenceLayout ? { background: C.graphite, borderColor: C.wa(0.1) } : { borderColor: C.wa(0.08) }}
       >
         <SectionHeading id="case-study-solution-heading" title={referenceStyle ? "Solution" : "Our Solution"} eyebrow="Platform Design" referenceStyle={referenceStyle} />
         <p className="text-base sm:text-lg leading-relaxed" style={{ color: C.wa(0.75) }}>
@@ -477,7 +866,7 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
       </motion.section>
       }
 
-      {project.keyCapabilities && project.keyCapabilities.length > 0 && (
+      {!imageReferenceLayout && project.keyCapabilities && project.keyCapabilities.length > 0 && (
         <motion.section
           aria-labelledby="case-study-key-capabilities"
           initial={{ opacity: 0, y: 20 }}
@@ -623,7 +1012,7 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
         </motion.section>
       )}
 
-      <motion.section
+      {!imageReferenceLayout && <motion.section
         id="case-study-end-results"
         aria-labelledby="case-study-end-results-heading"
         initial={{ opacity: 0, y: 20 }}
@@ -660,7 +1049,7 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
             ))}
           </div>
         )}
-      </motion.section>
+      </motion.section>}
 
       {project.conclusion && (
         <motion.section
@@ -688,7 +1077,7 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
         primaryLabel={cta?.primaryLabel ?? "Start a Similar Project"}
         primaryHref={cta?.primaryHref ?? "/contact"}
         primaryIcon="arrow-right"
-        secondaryLabel={cta?.secondaryLabel ?? "All Case Studies"}
+        secondaryLabel={cta?.secondaryLabel ?? "See Work"}
         secondaryHref={cta?.secondaryHref ?? "/portfolio"}
         variant="centered"
         background="gradient"

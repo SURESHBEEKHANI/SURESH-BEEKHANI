@@ -34,17 +34,6 @@ Velnix Solutions designs and builds intelligent software systems, AI agents, aut
 - [Big Data Analytics](https://velnixsolutions.com/big-data-analytics)
 - [Cloud Infrastructure](https://velnixsolutions.com/cloud-infrastructure)
 
-## Industries
-
-- [Healthcare](https://velnixsolutions.com/healthcare)
-- [Fintech](https://velnixsolutions.com/fintech)
-- [Education](https://velnixsolutions.com/education)
-- [E-commerce](https://velnixsolutions.com/e-commerce)
-- [Food and Groceries](https://velnixsolutions.com/food-and-groceries)
-- [Travel and Tourism](https://velnixsolutions.com/travel-and-tourism)
-- [Insurance](https://velnixsolutions.com/insurance)
-- [On-Demand](https://velnixsolutions.com/on-demand)
-
 ## Contact
 
 - Email: info@velnixsolutions.com

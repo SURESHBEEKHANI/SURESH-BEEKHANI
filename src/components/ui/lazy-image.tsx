@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Skeleton } from './skeleton';
 
 interface LazyImageProps {
   src: string;
@@ -66,7 +65,10 @@ const LazyImage: React.FC<LazyImageProps> = ({
     <div className={`relative overflow-hidden ${className}`}>
       {/* Loading skeleton */}
       {!isLoaded && (
-        <Skeleton className="absolute inset-0 w-full h-full" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full animate-pulse bg-gray-200/20"
+        />
       )}
       
       {/* Placeholder */}

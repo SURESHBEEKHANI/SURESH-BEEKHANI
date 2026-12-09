@@ -70,21 +70,21 @@ const CTA: React.FC<CTAProps> = ({
       eyebrow: 'text-xs tracking-[0.2em] mb-4',
       title: 'text-2xl sm:text-3xl',
       description: 'text-base',
-      button: 'px-6 py-3 text-sm',
+      button: 'px-6 py-3',
     },
     md: {
       container: 'py-16 px-8',
       eyebrow: 'text-xs tracking-[0.22em] mb-5',
       title: 'text-3xl sm:text-4xl',
       description: 'text-lg',
-      button: 'px-7 py-3.5 text-sm',
+      button: 'px-6 py-4',
     },
     lg: {
       container: 'py-20 px-8 lg:py-24',
       eyebrow: 'text-xs tracking-[0.24em] mb-6',
       title: 'text-3xl sm:text-4xl lg:text-5xl',
       description: 'text-lg sm:text-xl',
-      button: 'px-8 py-4 text-sm',
+      button: 'px-6 py-4',
     },
   };
 
@@ -194,20 +194,18 @@ const CTA: React.FC<CTAProps> = ({
             {/* Primary CTA */}
             <a
               href={primaryHref}
-              className={`inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-[#B6FF00] font-bold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] ${config.button}`}
+              className={`inline-flex items-center justify-center gap-3 rounded-md text-[13px] font-semibold font-inter transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] ${config.button}`}
               style={{
                 background: C.lime,
                 color: C.black,
                 textDecoration: 'none',
-                boxShadow: `0 8px 32px ${C.la(0.35)}`,
+                whiteSpace: 'nowrap',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = C.green;
-                e.currentTarget.style.boxShadow = `0 12px 40px ${C.la(0.5)}`;
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = C.lime;
-                e.currentTarget.style.boxShadow = `0 8px 32px ${C.la(0.35)}`;
               }}
             >
               <span>{primaryLabel}</span>
@@ -218,7 +216,7 @@ const CTA: React.FC<CTAProps> = ({
             {secondaryLabel && secondaryHref && (
               <a
                 href={secondaryHref}
-                className={`inline-flex min-h-14 items-center justify-center gap-3 rounded-full font-bold transition-all duration-300 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] ${config.button}`}
+                className={`inline-flex items-center justify-center gap-3 rounded-md text-[13px] font-semibold font-inter transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] ${config.button}`}
                 style={{
                   background: C.wa(0.04),
                   color: C.white,

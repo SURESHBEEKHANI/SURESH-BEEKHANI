@@ -51,16 +51,6 @@ function usePageTracking() {
   }, [location]);
 }
 
-// 📦 Lazy-loaded pages - Industries
-const Healthcare = lazy(() => import("./pages-Industries/Healthcare"));
-const Fintech = lazy(() => import("./pages-Industries/Fintech"));
-const Education = lazy(() => import("./pages-Industries/Education"));
-const Ecommerce = lazy(() => import("./pages-Industries/Ecommerce"));
-const FoodGroceries = lazy(() => import("./pages-Industries/FoodGroceries"));
-const TravelTourism = lazy(() => import("./pages-Industries/TravelTourism"));
-const Insurance = lazy(() => import("./pages-Industries/Insurance"));
-const OnDemand = lazy(() => import("./pages-Industries/OnDemand"));
-
 // Services
 const AIChatbotDevelopment = lazy(() => import("./pages-Services/ChatbotDevelopment"));
 const DataScienceIntelligence = lazy(() => import("./pages-Services/DataScienceIntelligence"));
@@ -80,18 +70,10 @@ const Blogs = lazy(() => import("./pages-Blogs/Blogs"));
 const BlogAdmin = lazy(() => import("./pages-Blogs/BlogAdmin"));
 
 // Portfolio
-const PortfolioPage = lazy(() => import("./components/portfolio"));
-const FoodGroceryKnowledgeAgent = lazy(() => import("./Pages-Portfolio/InsuranceFraudDetection"));
-const AIWorkflowAutomation = lazy(() => import("./Pages-Portfolio/AIWorkflowAutomation"));
-const ClinicalDecisionSupport = lazy(() => import("./Pages-Portfolio/ClinicalDecisionSupport"));
-const PatientAccessIntakeAssistant = lazy(() => import("./Pages-Portfolio/PatientAccessIntakeAssistant"));
-const TravelDisruptionRebookingAssistant = lazy(() => import("./Pages-Portfolio/TravelDisruptionRebookingAssistant"));
-const RealEstateAIPlatform = lazy(() => import("./Pages-Portfolio/RealEstateAIPlatform"));
-const EcommerceAIPersonalization = lazy(() => import("./Pages-Portfolio/EcommerceAIPersonalization"));
-const FintechRiskAnalytics = lazy(() => import("./Pages-Portfolio/FintechRiskAnalytics"));
-const LegalDocumentAI = lazy(() => import("./Pages-Portfolio/LegalDocumentAI"));
-const EdtechAdaptiveLearning = lazy(() => import("./Pages-Portfolio/EdtechAdaptiveLearning"));
-const SupplyChainAIOptimization = lazy(() => import("./Pages-Portfolio/SupplyChainAIOptimization"));
+const PortfolioPage = lazy(() => import("./components/Portfolio"));
+const AIHealthcareManagementSystem = lazy(() => import("./Pages-Portfolio/medvex"));
+const EdvoSkillLearningPlatform = lazy(() => import("./Pages-Portfolio/edvoskill"));
+const MatjarixCommercePlatform = lazy(() => import("./Pages-Portfolio/matjarix"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions"));
 const AboutPage = lazy(() => import("./pages/About"));
@@ -263,16 +245,6 @@ const AppContent = () => {
         <Routes>
           <Route path="/" element={<Index />} />
 
-          {/* Industries */}
-          <Route path="/healthcare" element={<Healthcare />} />
-          <Route path="/fintech" element={<Fintech />} />
-          <Route path="/education" element={<Education />} />
-          <Route path="/e-commerce" element={<Ecommerce />} />
-          <Route path="/food-and-groceries" element={<FoodGroceries />} />
-          <Route path="/travel-and-tourism" element={<TravelTourism />} />
-          <Route path="/insurance" element={<Insurance />} />
-          <Route path="/on-demand" element={<OnDemand />} />
-
           {/* Blogs */}
           <Route path="/blogs" element={<Blogs />} />
           <Route path="/blog-admin" element={<BlogAdmin />} />
@@ -299,18 +271,11 @@ const AppContent = () => {
           {/* Portfolio */}
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/Portfolio" element={<PortfolioPage />} />
-          <Route path="/portfolio/food-grocery-knowledge-ai-agent" element={<FoodGroceryKnowledgeAgent />} />
-          <Route path="/portfolio/insurance-fraud-detection" element={<Navigate to="/portfolio/food-grocery-knowledge-ai-agent" replace />} />
-          <Route path="/portfolio/ai-workflow-automation" element={<AIWorkflowAutomation />} />
-          <Route path="/portfolio/clinical-decision-support" element={<ClinicalDecisionSupport />} />
-          <Route path="/portfolio/ai-patient-access-intake-assistant" element={<PatientAccessIntakeAssistant />} />
-          <Route path="/portfolio/ai-travel-disruption-rebooking-assistant" element={<TravelDisruptionRebookingAssistant />} />
-          <Route path="/portfolio/real-estate-ai-platform" element={<RealEstateAIPlatform />} />
-          <Route path="/portfolio/ecommerce-ai-personalization" element={<EcommerceAIPersonalization />} />
-          <Route path="/portfolio/fintech-risk-analytics" element={<FintechRiskAnalytics />} />
-          <Route path="/portfolio/legal-document-ai" element={<LegalDocumentAI />} />
-          <Route path="/portfolio/edtech-adaptive-learning" element={<EdtechAdaptiveLearning />} />
-          <Route path="/portfolio/supply-chain-ai-optimization" element={<SupplyChainAIOptimization />} />
+          <Route path="/portfolio/medvex" element={<AIHealthcareManagementSystem />} />
+          <Route path="/portfolio/edvoskill" element={<EdvoSkillLearningPlatform />} />
+          <Route path="/portfolio/matjarix" element={<MatjarixCommercePlatform />} />
+          <Route path="/portfolio/ai-healthcare-management-system" element={<Navigate to="/portfolio/medvex" replace />} />
+          <Route path="/portfolio/ai-workflow-automation" element={<Navigate to="/portfolio/medvex" replace />} />
 
           <Route path="/contact" element={<Contact />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />

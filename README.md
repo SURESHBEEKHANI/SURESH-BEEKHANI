@@ -90,7 +90,6 @@ npm run preview
 │   ├── components/      # Reusable UI components
 │   ├── hooks/          # Custom React hooks
 │   ├── lib/            # Utility functions and configurations
-│   ├── pages-Industries/  # Industry-specific pages
 │   ├── Pages-Portfolio/   # Portfolio showcase pages
 │   ├── pages-Services/    # Service offering pages
 │   ├── App.tsx         # Main app component with routing
@@ -110,17 +109,6 @@ npm run preview
 - `npm run preview` - Preview production build
 - `npm run deploy:frontend` - Deploy frontend to production
 - `npm run serve` - Build and serve locally
-
-## Industries Covered
-
-- HealthTech AI
-- EdTech AI
-- FinTech AI
-- GreenTech AI
-- Diagnostics AI
-- Retail AI
-- E-Commerce AI
-- HIPAA Compliance
 
 ## Services Offered
 

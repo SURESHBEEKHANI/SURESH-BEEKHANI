@@ -22,6 +22,7 @@ import { fadeInUp, heroVariants, scaleIn, scrollAnimationConfig, staggerContaine
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import CTA from '@/components/ui/CTA';
+import Approach from '../components/Approach';
 
 const lime = '#B6FF00';
 const black = '#050505';
@@ -185,21 +186,19 @@ const AIAudit: React.FC = () => {
         </motion.div>
       </section>
 
-      <section id="how-it-works" className="px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-        <div className="mx-auto max-w-[1320px]"><div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-10 md:flex-row md:items-end"><div>
-          <div className="flex items-center gap-3 text-sm font-bold uppercase tracking-[0.2em]" style={{ color: lime }}>
-            <span className="h-px w-8" style={{ background: lime }} aria-hidden="true" />
-            <span>The method</span>
-          </div>
-          <h2 className="mt-4 text-2xl font-black tracking-[-0.04em] sm:text-3xl">Map → Analyze → Score → Prioritize → <span style={{ color: lime }}>Build.</span></h2>
-        </div><p className="max-w-sm leading-7 text-white/55">A short, structured engagement that converts operational complexity into a buildable point of view.</p></div><motion.div
-          className="mt-10 grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 md:grid-cols-5"
-          variants={prefersReducedMotion ? undefined : staggerContainer}
-          initial={prefersReducedMotion ? false : 'hidden'}
-          whileInView={prefersReducedMotion ? undefined : 'visible'}
-          viewport={scrollViewport}
-        >{auditSteps.map(({ number, title, text, icon: Icon }) => <motion.div key={number} variants={prefersReducedMotion ? undefined : staggerItem} className="bg-[#111111] p-6 sm:p-7"><div className="flex items-center justify-between"><span className="font-mono text-xs text-[#B6FF00]">{number}</span><Icon size={19} style={{ color: lime }} /></div><h3 className="mt-12 text-xl font-bold">{title}</h3><p className="mt-3 text-sm leading-6 text-white/50">{text}</p></motion.div>)}</motion.div></div>
-      </section>
+      <Approach
+        id="how-it-works"
+        eyebrow="THE METHOD"
+        title="Map, Analyze, and Build."
+        highlightedTitle="In That Order."
+        description="A short, structured engagement that converts operational complexity into a buildable point of view."
+        steps={auditSteps.map(({ number, title, text }, index) => ({
+          num: number,
+          micro: ['MAP', 'ANALYZE', 'SCORE', 'PRIORITIZE', 'BUILD'][index],
+          title,
+          description: text,
+        }))}
+      />
 
       <section className="border-y border-white/10 bg-[#111111] px-5 py-20 sm:px-8 lg:px-12 lg:py-28"><div className="mx-auto grid max-w-[1320px] gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24"><div>
         <div className="flex items-center gap-3 text-sm font-bold uppercase tracking-[0.2em]" style={{ color: lime }}>

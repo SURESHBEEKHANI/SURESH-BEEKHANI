@@ -1411,3 +1411,9 @@
     right: 1rem;
   }
 }
+
+/* Landing-page controls match the navbar CTA: 6px radius, not pill-shaped */
+.landing-page :is(button, [role="button"]),
+.landing-page :is(a.inline-flex, a.rounded-full) {
+  border-radius: 6px !important;
+}
