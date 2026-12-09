@@ -21,10 +21,9 @@
     "noUnusedParameters": false,
     "noImplicitAny": false,
     "noFallthroughCasesInSwitch": false,
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "netlify/types", "netlify/scripts", "netlify/data-ngestion"]
+  "include": ["src"]
 }

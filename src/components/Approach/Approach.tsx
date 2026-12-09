@@ -17,7 +17,23 @@ const C = {
 // ─────────────────────────────────────────────────────────────────────────────
 // STEP DATA
 // ─────────────────────────────────────────────────────────────────────────────
-const STEPS = [
+interface ApproachStep {
+  num: string;
+  micro?: string;
+  title: string;
+  description: string;
+}
+
+interface ApproachProps {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  highlightedTitle?: string;
+  description?: string;
+  steps?: ApproachStep[];
+}
+
+const STEPS: ApproachStep[] = [
   {
     num: '01',
     micro: 'CONNECT',
@@ -46,18 +62,26 @@ const STEPS = [
     description:
       'Structured execution and deployment.',
   },
-] as const;
+];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
-const Approach: React.FC = () => {
+const Approach: React.FC<ApproachProps> = ({
+  id = 'approach',
+  eyebrow = 'HOW WE WORK',
+  title = 'From Strategy to Systems.',
+  highlightedTitle = 'Built for Results.',
+  description = 'No confusion or delays. Just clear, transparent, and reliable execution.',
+  steps = STEPS,
+}) => {
   const shouldReduce = useReducedMotion();
+  const headingId = `${id}-heading`;
 
   return (
     <section
-      id="approach"
-      aria-labelledby="approach-heading"
+      id={id}
+      aria-labelledby={headingId}
       className="relative overflow-hidden pb-8 pt-12 font-display scroll-mt-20 md:pb-10 md:pt-16 lg:pb-12 lg:pt-20"
       style={{
         background: C.black,
@@ -91,10 +115,10 @@ const Approach: React.FC = () => {
               className="h-px w-8 bg-[#B6FF00]"
               aria-hidden="true"
             />
-            HOW WE WORK
+            {eyebrow}
           </motion.div>
           <motion.h2
-            id="approach-heading"
+            id={headingId}
             className="text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl"
             style={{ color: C.white }}
             initial={shouldReduce ? false : { opacity: 0, y: 15 }}
@@ -102,7 +126,7 @@ const Approach: React.FC = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            From Strategy to Systems. <span style={{ color: C.lime }}>Built for Results.</span>
+            {title} <span style={{ color: C.lime }}>{highlightedTitle}</span>
           </motion.h2>
 
           <motion.p
@@ -113,7 +137,7 @@ const Approach: React.FC = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            No confusion or delays. Just clear, transparent, and reliable execution.
+            {description}
           </motion.p>
         </div>
 
@@ -121,7 +145,7 @@ const Approach: React.FC = () => {
             STEPS GRID
         ─────────────────────────────────────────────────────────────────── */}
         <div className="space-y-0">
-          {STEPS.map((step, index) => (
+          {steps.map((step, index) => (
             <motion.div
               key={step.num}
               className="group border-b border-white/10 py-8 sm:py-12 transition-all duration-300 hover:bg-white/[0.02]"
