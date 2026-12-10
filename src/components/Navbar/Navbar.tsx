@@ -116,7 +116,7 @@ const DesktopDropdown = ({
     >
       <div
         style={{
-          background: `linear-gradient(135deg, ${C.graphite} 0%, rgba(25,25,25,0.98) 100%)`,
+          background: C.black,
           border: `1px solid ${C.wa(0.12)}`,
           boxShadow: `
             0 32px 80px rgba(0,0,0,0.45),

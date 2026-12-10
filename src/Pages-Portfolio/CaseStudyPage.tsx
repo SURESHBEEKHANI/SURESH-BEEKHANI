@@ -393,8 +393,8 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
               </li>
             </ol>
           </nav>
-          <article className="grid overflow-hidden rounded-3xl border bg-[#111111] shadow-2xl shadow-black/30 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" style={{ borderColor: C.wa(0.12) }}>
-            <div className="relative flex min-h-44 items-center justify-center overflow-hidden bg-[#111111] p-4 sm:min-h-[220px] sm:p-6 lg:min-h-[260px] lg:p-8">
+          <article className="grid overflow-hidden rounded-3xl border bg-[#050505] shadow-2xl shadow-black/30 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" style={{ borderColor: C.wa(0.12) }}>
+            <div className="relative flex min-h-44 items-center justify-center overflow-hidden bg-[#050505] p-4 sm:min-h-[220px] sm:p-6 lg:min-h-[260px] lg:p-8">
               <img
                 src={project.image}
                 alt={`${project.title} project preview`}
@@ -413,12 +413,12 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                   <span className="rounded-full border px-3.5 py-1.5 text-xs font-bold" style={{ background: C.la(0.1), borderColor: C.la(0.22), color: C.lime }}>
                     {project.category}
                   </span>
-                  <span className="text-sm text-white/55">{project.industry}</span>
+                  <span className="text-sm font-semibold text-white">{project.industry}</span>
                 </div>
               </header>
 
               <div className="mt-4 border-t pt-3" style={{ borderColor: C.wa(0.1) }}>
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-white">
                   {"</>"} Tech Stack
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -435,7 +435,7 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                 {project.demoUrl && (
                   <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <LinkIcon className="h-4 w-4 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
-                    <span className="text-sm font-semibold text-white/55">Demo URL:</span>
+                    <span className="text-sm font-semibold text-white">Demo URL:</span>
                     <a
                       href={project.demoUrl}
                       className="inline-flex max-w-full items-center gap-2 text-sm font-semibold text-[#B6FF00] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
@@ -447,7 +447,7 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                 {project.caseStudyUrl && (
                   <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <LinkIcon className="h-4 w-4 shrink-0" style={{ color: C.lime }} aria-hidden="true" />
-                    <span className="text-sm font-semibold text-white/55">Case Study URL:</span>
+                    <span className="text-sm font-semibold text-white">Case Study URL:</span>
                     <a
                       href={project.caseStudyUrl}
                       target="_blank"

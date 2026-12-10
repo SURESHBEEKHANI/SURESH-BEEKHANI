@@ -452,7 +452,7 @@ const Services = () => {
               className="group inline-flex items-center gap-2.5 rounded-full border-2 px-7 py-3.5 text-sm font-extrabold transition-all duration-300 hover:-translate-y-0.5"
               style={{
                 borderColor: showAll ? 'rgba(255,255,255,0.2)' : C.LIME,
-                background: showAll ? 'rgba(255,255,255,0.04)' : C.LIME,
+                background: showAll ? C.BLACK : C.LIME,
                 color: showAll ? C.WHITE : C.BLACK,
                 boxShadow: showAll ? 'none' : '0 0 30px rgba(182,255,0,0.25)',
               }}

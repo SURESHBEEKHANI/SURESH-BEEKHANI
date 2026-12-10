@@ -53,6 +53,23 @@ interface Project {
 
 const PROJECTS: Project[] = [
   {
+    id: "jurivex-ai-legal-platform",
+    title: "JURIVEX",
+    category: "AI & LegalTech",
+    industry: "Legal Technology",
+    problem:
+      "Legal teams often manage cases, documents, research, deadlines, and client information across disconnected tools.",
+    solution:
+      "An AI-assisted legal workspace for case operations, document intelligence, research, and human-controlled workflows.",
+    outcome:
+      "A unified product concept for faster information discovery and clearer matter visibility.",
+    metrics: [],
+    tags: ["LegalTech", "AI", "Document Intelligence", "Case Management"],
+    featureCount: 9,
+    image: "/image/Portfolio/Jurivex AI.avif",
+    link: "/portfolio/jurivex",
+  },
+  {
     id: "ai-healthcare-management-system",
     title: "MEDVEX",
     category: "AI & Healthcare",
@@ -248,7 +265,7 @@ const Portfolio: React.FC = () => {
         </section>
 
         <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-8 sm:px-6 lg:px-8">
-          <label className="relative mx-auto mb-5 block max-w-xl">
+          <label className="relative mx-auto mb-5 block max-w-3xl">
             <span className="sr-only">Search projects by name</span>
             <Search
               aria-hidden="true"
@@ -273,7 +290,7 @@ const Portfolio: React.FC = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(i * 0.05, 0.3), duration: 0.35 }}
-                className="group overflow-hidden rounded-xl border border-white/10 bg-[#111111] transition-colors duration-200 hover:border-[#B6FF00]/40"
+                className="group overflow-hidden rounded-xl border border-white/10 bg-[#050505] transition-colors duration-200 hover:border-[#B6FF00]/40"
                 style={{
                   boxShadow: "0 8px 24px rgba(0, 0, 0, 0.22)",
                 }}
@@ -302,13 +319,13 @@ const Portfolio: React.FC = () => {
                         {project.category}
                       </span>
                       {project.featureCount != null && (
-                        <span className="text-[10px] font-medium text-white/55">
+                        <span className="text-[10px] font-medium text-white">
                           • {project.featureCount} Features
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-white/55">
+                    <p className="mt-2 flex-1 text-xs leading-relaxed text-white">
                       {project.problem}
                     </p>
 

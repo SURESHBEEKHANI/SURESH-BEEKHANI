@@ -13,6 +13,15 @@ const C = {
 // ─── PROJECTS ────────────────────────────────────────────────────────────────
 const PROJECTS = [
   {
+    id: "jurivex-ai-legal-platform",
+    title: "JURIVEX",
+    category: "AI & LegalTech",
+    problem: "Legal teams often manage matters, documents, research, and deadlines across disconnected tools.",
+    featureCount: 9,
+    image: "/image/Portfolio/Jurivex AI.avif",
+    link: "/portfolio/jurivex",
+  },
+  {
     id: "ai-healthcare-management-system",
     title: "MEDVEX",
     category: "AI & Healthcare",
@@ -97,7 +106,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ excludeProjectIds =
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: Math.min(i * 0.05, 0.3), duration: 0.35 }}
-              className="group overflow-hidden rounded-xl border border-white/10 bg-[#111111] transition-colors duration-200 hover:border-[#B6FF00]/40"
+              className="group overflow-hidden rounded-xl border border-white/10 bg-[#050505] transition-colors duration-200 hover:border-[#B6FF00]/40"
               style={{
                 boxShadow: "0 8px 24px rgba(0, 0, 0, 0.22)",
               }}
@@ -125,12 +134,12 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ excludeProjectIds =
                     <span className="w-fit rounded-full border border-[#B6FF00]/25 bg-[#B6FF00]/10 px-2 py-0.5 text-[10px] font-medium text-[#B6FF00]">
                       {project.category}
                     </span>
-                    <span className="text-[10px] font-medium text-white/55">
+                    <span className="text-[10px] font-medium text-white">
                       • {project.featureCount} Features
                     </span>
                   </div>
 
-                  <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-white/55">
+                  <p className="mt-2 flex-1 text-xs leading-relaxed text-white">
                     {project.problem}
                   </p>
 

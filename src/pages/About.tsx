@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   HeartHandshake, Users, Shield, CheckCircle2, Lightbulb, Globe2,
   TrendingUp, Brain, Clock3, Star, ArrowRight
@@ -98,69 +98,157 @@ const impactStats = [
   { number: '95%', label: 'Client satisfaction rate' },
 ];
 
+const heroPrinciples = [
+  {
+    number: '01',
+    title: 'Start with the work',
+    description: 'Understand the people, process, and real operational constraint.',
+  },
+  {
+    number: '02',
+    title: 'Build for the business',
+    description: 'Connect AI and software to the systems teams already depend on.',
+  },
+  {
+    number: '03',
+    title: 'Make progress measurable',
+    description: 'Focus on outcomes the team can see, use, and improve.',
+  },
+];
+
 const AboutPage = () => {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div className="min-h-screen flex flex-col antialiased" style={{ background: C.black, color: C.white }}>
       <Navbar />
-
-      {/* ── BACKGROUND AMBIENT GLOWS ── */}
-      <div className="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute top-0 left-1/3 rounded-full blur-[140px]" style={{ background: C.la(0.04) }} />
-      </div>
 
       <main className="flex-grow relative z-10 pt-28 pb-20 sm:pt-36 sm:pb-24">
         
         {/* ══════════════════════════════════════════════════════
             1. HERO SECTION
         ══════════════════════════════════════════════════════ */}
-        <section className="relative isolate mb-20 overflow-hidden font-display sm:mb-28">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(125,204,0,0.18),transparent_55%)]" aria-hidden="true" />
-          <div className="relative z-10 mx-auto flex min-h-[420px] max-w-7xl flex-col items-center justify-center px-5 pt-16 pb-8 text-center sm:min-h-[460px] sm:px-8 sm:pt-20 sm:pb-10 lg:min-h-[480px] lg:pt-24 lg:pb-12">
-          <div className="mx-auto max-w-4xl">
-            {/* Eyebrow */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mb-6 flex items-center justify-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#B6FF00]"
-            >
-              <span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />
-              About us
-              <span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />
-            </motion.div>
-
-            {/* H1 */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1, duration: 0.6 }}
-              className="mx-auto mb-6 max-w-[20ch] text-balance text-4xl font-black leading-[1.06] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl"
-            >
-              Build smarter systems.
-              <br className="hidden sm:block" />{' '}
-              <span style={{ color: C.lime }}>Grow with confidence.</span>
-            </motion.h1>
-
-            {/* Supporting Copy */}
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-              className="mx-auto max-w-2xl text-pretty text-base leading-7 text-white/75 sm:text-lg sm:leading-8"
-            >
-              We partner with growing businesses to turn operational challenges into intelligent, scalable systems. With AI, automation, and modern engineering, we reduce manual work and make room for lasting growth.
-            </motion.p>
-            <motion.a
-              href="/contact"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-              className="mt-8 inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#B6FF00] px-7 py-3 text-sm font-bold text-[#050505] shadow-[0_8px_32px_rgba(182,255,0,0.2)] transition-[background-color,box-shadow,transform] hover:-translate-y-0.5 hover:bg-[#7DCC00] hover:shadow-[0_12px_36px_rgba(182,255,0,0.3)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
-            >
-              Talk to our experts
-              <ArrowRight size={16} aria-hidden="true" />
-            </motion.a>
+        <section
+          aria-labelledby="about-hero-heading"
+          className="relative isolate mb-20 overflow-hidden border-y border-white/10 font-display sm:mb-28"
+        >
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            <div
+              className="absolute inset-0"
+              style={{
+                background: 'radial-gradient(ellipse 52% 72% at 12% 32%, rgba(125,204,0,0.17), transparent 70%), radial-gradient(ellipse 40% 58% at 88% 66%, rgba(182,255,0,0.08), transparent 72%)',
+              }}
+            />
+            <div
+              className="absolute inset-0 opacity-30"
+              style={{
+                backgroundImage: 'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
+                backgroundSize: '72px 72px',
+                maskImage: 'linear-gradient(to bottom, black, transparent 92%)',
+              }}
+            />
           </div>
+
+          <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-18 lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)] lg:gap-16 lg:px-10 lg:py-24">
+            <div className="max-w-3xl">
+              <motion.p
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.45 }}
+                className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#B6FF00] sm:tracking-[0.24em]"
+              >
+                <span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />
+                About Velnix · AI-native engineering
+              </motion.p>
+
+              <motion.h1
+                id="about-hero-heading"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: prefersReducedMotion ? 0 : 0.08, duration: prefersReducedMotion ? 0 : 0.55 }}
+                className="mb-6 max-w-[15ch] text-[clamp(2.6rem,5.2vw,4.6rem)] font-black leading-[1.04] tracking-[-0.05em] text-white"
+              >
+                We turn complex work into{' '}
+                <span style={{ color: C.lime }}>intelligent systems.</span>
+              </motion.h1>
+
+              <motion.p
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: prefersReducedMotion ? 0 : 0.16, duration: prefersReducedMotion ? 0 : 0.5 }}
+                className="max-w-[42rem] text-pretty text-base leading-7 text-white/70 sm:text-lg sm:leading-8"
+              >
+                Velnix partners with growing businesses to design, build, and integrate practical AI,
+                automation, and software—reducing manual effort and creating a clearer path to scale.
+              </motion.p>
+
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: prefersReducedMotion ? 0 : 0.24, duration: prefersReducedMotion ? 0 : 0.45 }}
+                className="mt-8 flex flex-wrap items-center gap-3"
+              >
+                <a
+                  href="/contact"
+                  className="inline-flex min-h-12 items-center justify-center gap-3 rounded-md border border-[#B6FF00] bg-[#B6FF00] px-5 py-3 text-sm font-bold text-[#050505] shadow-[0_8px_28px_rgba(182,255,0,0.16)] transition-[background-color,box-shadow,transform] hover:-translate-y-0.5 hover:bg-[#7DCC00] hover:shadow-[0_12px_32px_rgba(182,255,0,0.24)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                >
+                  Talk to our team
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+                <a
+                  href="#founder"
+                  className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/15 px-5 py-3 text-sm font-semibold text-white/80 transition-colors hover:border-white/35 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                >
+                  Meet our founder
+                </a>
+              </motion.div>
+            </div>
+
+            <motion.aside
+              aria-labelledby="about-principles-title"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: prefersReducedMotion ? 0 : 0.16, duration: prefersReducedMotion ? 0 : 0.6 }}
+              className="relative w-full max-w-xl justify-self-end"
+            >
+              <div className="absolute -inset-3 border border-[#B6FF00]/10" aria-hidden="true" />
+              <div className="relative overflow-hidden border border-white/10 bg-[#0A0C08]/95 p-6 sm:p-8 lg:p-9">
+                <div
+                  className="pointer-events-none absolute -right-12 -top-14 h-48 w-48 rounded-full bg-[#B6FF00]/[0.045] blur-3xl"
+                  aria-hidden="true"
+                />
+                <div className="relative">
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B6FF00]">
+                      The Velnix approach
+                    </p>
+                    <span className="font-mono text-xs text-white/40">01 — 03</span>
+                  </div>
+
+                  <p
+                    id="about-principles-title"
+                    className="mt-7 max-w-[20ch] text-2xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl"
+                  >
+                    Technology should fit the business—not the other way around.
+                  </p>
+
+                  <ol className="mt-7 border-t border-white/10">
+                    {heroPrinciples.map(({ number, title, description }) => (
+                      <li
+                        key={number}
+                        className="grid grid-cols-[2rem_minmax(0,1fr)] gap-4 border-b border-white/10 py-4"
+                      >
+                        <span className="pt-0.5 font-mono text-xs text-[#B6FF00]">{number}</span>
+                        <div>
+                          <p className="text-sm font-bold text-white">{title}</p>
+                          <p className="mt-1 text-sm leading-6 text-white/55">{description}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </motion.aside>
           </div>
         </section>
 
