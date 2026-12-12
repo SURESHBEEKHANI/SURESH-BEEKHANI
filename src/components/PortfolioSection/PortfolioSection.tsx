@@ -48,6 +48,15 @@ const PROJECTS = [
     image: "/image/Portfolio/Matjarix_ Thumbnail.avif",
     link: "/portfolio/matjarix",
   },
+  {
+    id: "velnora-personal-finance-app",
+    title: "VELNORA",
+    category: "FinTech & Mobile",
+    problem: "Money information, bills, budgets, savings goals, and spending reports can be difficult to review together.",
+    featureCount: 12,
+    image: "/image/Portfolio/Velnora.svg",
+    link: "/portfolio/velnora",
+  },
 ];
 
 // ─── COMPONENT ───────────────────────────────────────────────────────────────

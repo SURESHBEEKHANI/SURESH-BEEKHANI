@@ -124,17 +124,67 @@ const PROJECTS: Project[] = [
     image: "/image/Portfolio/Matjarix_ Thumbnail.avif",
     link: "/portfolio/matjarix",
   },
+  {
+    id: "velnora-personal-finance-app",
+    title: "VELNORA",
+    category: "FinTech & Mobile",
+    industry: "Personal Finance",
+    problem:
+      "Personal finance information, upcoming bills, budgets, savings goals, and spending reports are often fragmented across tools.",
+    solution:
+      "A prototype Flutter experience that brings monthly summaries, transactions, budgets, bills, savings goals, reports, and preview interactions together.",
+    outcome:
+      "A cohesive Android-focused product concept for exploring everyday money-management activities using local sample data.",
+    metrics: [],
+    tags: ["Flutter", "Dart", "Android", "Personal Finance", "UI Prototype"],
+    featureCount: 12,
+    image: "/image/Portfolio/VELNORA AI Fintech.avif",
+    link: "/portfolio/velnora",
+  },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PORTFOLIO
 // ─────────────────────────────────────────────────────────────────────────────
 
+const INDUSTRIES = [
+  "All",
+  ...Array.from(new Set(PROJECTS.map((project) => project.industry))),
+];
+
 const Portfolio: React.FC = () => {
   const [searchQuery, setSearchQuery] = React.useState("");
-  const visibleProjects = PROJECTS.filter((project) =>
-    project.title.toLowerCase().includes(searchQuery.trim().toLowerCase()),
-  );
+  const [selectedIndustry, setSelectedIndustry] = React.useState("All");
+
+  const visibleProjects = PROJECTS.filter((project) => {
+    const matchesIndustry =
+      selectedIndustry === "All" || project.industry === selectedIndustry;
+
+    const queryTokens = searchQuery
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    if (queryTokens.length === 0) {
+      return matchesIndustry;
+    }
+
+    const searchableText = [
+      project.title,
+      project.industry,
+      project.category,
+      ...project.tags,
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    const matchesQuery = queryTokens.every((token) =>
+      searchableText.includes(token),
+    );
+
+    return matchesIndustry && matchesQuery;
+  });
 
   return (
     <div
@@ -265,20 +315,49 @@ const Portfolio: React.FC = () => {
         </section>
 
         <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-8 sm:px-6 lg:px-8">
-          <label className="relative mx-auto mb-5 block max-w-3xl">
-            <span className="sr-only">Search projects by name</span>
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search projects by name..."
-              className="w-full rounded-lg border border-white/10 bg-[#111111] py-2.5 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[#B6FF00]/60"
-            />
-          </label>
+          <div className="mb-6 space-y-4">
+            <label className="relative block w-full">
+              <span className="sr-only">
+                Search projects by name, industry, or category
+              </span>
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/45"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search projects by name or industry (e.g. Health Tech, FinTech, Legal Tech)..."
+                className="w-full rounded-xl border border-white/10 bg-[#111111] py-3.5 pl-12 pr-5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[#B6FF00]/60 sm:text-base"
+              />
+            </label>
+
+            <div
+              role="group"
+              aria-label="Filter projects by industry"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {INDUSTRIES.map((industry) => {
+                const isActive = selectedIndustry === industry;
+                return (
+                  <button
+                    key={industry}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setSelectedIndustry(industry)}
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B6FF00] sm:text-sm ${
+                      isActive
+                        ? "border-[#B6FF00] bg-[#B6FF00] text-[#050505]"
+                        : "border-white/10 bg-[#111111] text-white/75 hover:border-[#B6FF00]/40 hover:text-white"
+                    }`}
+                  >
+                    {industry}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <section
             aria-label="Portfolio projects"
@@ -340,15 +419,25 @@ const Portfolio: React.FC = () => {
 
           {visibleProjects.length === 0 && (
             <div
-              className="py-20 text-center"
+              className="rounded-xl py-16 text-center"
               style={{
                 border: `1px solid ${C.wa(0.08)}`,
                 background: C.graphite,
               }}
             >
-              <p className="text-base text-white/64 leading-[1.5rem]">
-                No case studies available in this category yet.
+              <p className="text-base leading-[1.5rem] text-white/64">
+                No projects match your current search or industry filter.
               </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedIndustry("All");
+                }}
+                className="mt-4 rounded-full border border-[#B6FF00]/30 bg-[#B6FF00]/10 px-4 py-1.5 text-xs font-semibold text-[#B6FF00] transition hover:bg-[#B6FF00]/20"
+              >
+                Reset filters
+              </button>
             </div>
           )}
         </div>
