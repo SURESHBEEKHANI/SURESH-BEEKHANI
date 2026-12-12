@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Plus } from 'lucide-react';
+import {
+  EditorialEyebrow,
+  EditorialHeading,
+  MOTION_DISTANCE,
+  MOTION_STAGGER,
+  StaggerContainer,
+  StaggerItem,
+} from '@/components/animations';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // VELNIX BRAND TOKENS
@@ -77,6 +85,7 @@ const FAQ = ({ items = FAQ_DATA }: { items?: FAQItem[] }) => {
 
   return (
     <section
+      id="faq"
       className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden py-16 font-display antialiased sm:py-20 lg:py-24"
       style={{
         background: `
@@ -137,47 +146,31 @@ const FAQ = ({ items = FAQ_DATA }: { items?: FAQItem[] }) => {
           
           {/* LEFT COLUMN - HEADER CONTENT */}
           <div className="lg:sticky lg:top-24">
-            <motion.div
-              initial={shouldReduce ? undefined : { opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={shouldReduce ? { duration: 0 } : { duration: 0.5, ease }}
-              className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#B6FF00]"
-            >
-              <span className="h-px w-8" style={{ background: C.lime }} aria-hidden="true" />
+            <EditorialEyebrow className="mb-7">
               Before We Build
-            </motion.div>
+            </EditorialEyebrow>
 
-            <motion.h2
+            <EditorialHeading
               id="faq-heading"
-              initial={shouldReduce ? undefined : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={shouldReduce ? { duration: 0 } : { duration: 0.55, ease }}
+              as="h2"
+              variant="words"
+              text="Know Before"
+              accentText="We Build Together."
               className="max-w-[18ch] text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl"
-            >
-              Know Before{' '}
-              <span style={{ color: C.lime }}>We Build Together.</span>
-            </motion.h2>
+            />
           </div>
 
           {/* RIGHT COLUMN - FAQ ACCORDION */}
-          <div className="space-y-3">
-            {items.map((item, index) => {
+          <StaggerContainer staggerDelay={MOTION_STAGGER.tight} className="space-y-3">
+            {items.map((item) => {
               const isOpen = expandedId === item.id;
               const answerId = `${item.id}-answer`;
 
               return (
-                <motion.div
+                <StaggerItem
                   key={item.id}
-                  initial={shouldReduce ? undefined : { opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={
-                    shouldReduce
-                      ? { duration: 0 }
-                      : { duration: 0.55, ease, delay: index * 0.05 }
-                  }
+                  direction="up"
+                  distance={MOTION_DISTANCE.sm}
                   className="overflow-hidden border-b border-white/[0.08] last:border-b-0"
                 >
                   {/* Question */}
@@ -241,10 +234,10 @@ const FAQ = ({ items = FAQ_DATA }: { items?: FAQItem[] }) => {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </motion.div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
         </div>
 
         </div>

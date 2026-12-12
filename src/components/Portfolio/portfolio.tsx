@@ -1,11 +1,19 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowUpRight, Search } from "lucide-react";
+import { motion } from "motion/react";
+import { Search } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Testimonials from "@/components/Testimonials";
 import Footer from "@/components/Footer";
 import CTA from "@/components/ui/CTA";
+import {
+  EditorialEyebrow,
+  EditorialHeading,
+  EditorialSubtext,
+  MOTION_STAGGER,
+  StaggerContainer,
+} from "@/components/animations";
+import PortfolioShowcaseCard from "@/components/PortfolioSection/PortfolioShowcaseCard";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // VELNIX BRAND TOKENS
@@ -153,8 +161,18 @@ const INDUSTRIES = [
 ];
 
 const Portfolio: React.FC = () => {
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const [selectedIndustry, setSelectedIndustry] = React.useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedIndustry, setSelectedIndustry] = useState("All");
+  const [canHover, setCanHover] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const sync = () => setCanHover(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const visibleProjects = PROJECTS.filter((project) => {
     const matchesIndustry =
@@ -262,30 +280,37 @@ const Portfolio: React.FC = () => {
                 <span aria-current="page">Work</span>
               </nav>
 
-              <div className="mb-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#B6FF00]">
-                <span className="h-px w-7 bg-[#B6FF00]" aria-hidden="true" />
+              <EditorialEyebrow immediate className="mb-5">
                 Client Success Stories
-              </div>
+              </EditorialEyebrow>
 
-              <h1
+              <EditorialHeading
+                as="h1"
+                immediate
+                variant="lines"
+                segments={[
+                  { text: "Better Business Outcomes." },
+                  {
+                    text: "Powered by Intelligent Technology.",
+                    accent: true,
+                    newLine: true,
+                  },
+                ]}
                 className="max-w-none text-balance font-black leading-[1.05] tracking-[-0.045em]"
                 style={{
                   color: C.white,
                   fontSize: "clamp(2.25rem, calc(1.1rem + 4vw), 3.75rem)",
                 }}
-              >
-                Better Business Outcomes.
-                <span className="block bg-gradient-to-r from-[#7DCC00] to-[#B6FF00] bg-clip-text text-transparent lg:whitespace-nowrap">
-                  Powered by Intelligent Technology.
-                </span>
-              </h1>
+              />
 
-              <p
+              <EditorialSubtext
+                immediate
+                delay={0.14}
                 className="mt-5 max-w-[700px] text-base leading-7 sm:text-lg sm:leading-[1.7]"
                 style={{ color: "rgba(190, 188, 208, 0.72)" }}
               >
                 We help businesses reduce operational costs, eliminate repetitive work, improve efficiency, and scale with confidence through AI-powered solutions and custom software.
-              </p>
+              </EditorialSubtext>
               <p
                 className="mt-4 max-w-[700px] text-base leading-7 sm:text-lg sm:leading-[1.7]"
                 style={{ color: "rgba(190, 188, 208, 0.72)" }}
@@ -359,62 +384,24 @@ const Portfolio: React.FC = () => {
             </div>
           </div>
 
-          <section
-            aria-label="Portfolio projects"
-            className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {visibleProjects.map((project, i) => (
-              <motion.article
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(i * 0.05, 0.3), duration: 0.35 }}
-                className="group overflow-hidden rounded-xl border border-white/10 bg-[#050505] transition-colors duration-200 hover:border-[#B6FF00]/40"
-                style={{
-                  boxShadow: "0 8px 24px rgba(0, 0, 0, 0.22)",
-                }}
-              >
-                <Link
-                  to={project.link}
-                  aria-label={`View ${project.title} case study`}
-                  className="flex h-full flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B6FF00]"
-                >
-                  <div className="aspect-[16/9] overflow-hidden bg-[radial-gradient(ellipse_at_top_left,_rgba(182,255,0,0.18),_transparent_60%)]">
-                    <img
-                      src={project.image}
-                      alt=""
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </div>
-
-                  <div className="flex flex-1 flex-col p-4">
-                    <h2 className="text-base font-semibold leading-snug text-white">
-                      {project.title}
-                    </h2>
-
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <span className="w-fit rounded-full border border-[#B6FF00]/25 bg-[#B6FF00]/10 px-2 py-0.5 text-[10px] font-medium text-[#B6FF00]">
-                        {project.category}
-                      </span>
-                      {project.featureCount != null && (
-                        <span className="text-[10px] font-medium text-white">
-                          • {project.featureCount} Features
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-2 flex-1 text-xs leading-relaxed text-white">
-                      {project.problem}
-                    </p>
-
-                    <span className="mt-3 inline-flex w-fit self-end rounded-md p-1.5 text-white/50 transition-colors group-hover:bg-white/5 group-hover:text-[#B6FF00]">
-                      <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                    </span>
-                  </div>
-                </Link>
-              </motion.article>
-            ))}
+          <section aria-label="Portfolio projects">
+            <StaggerContainer
+              key={`${selectedIndustry}-${visibleProjects.length}`}
+              immediate
+              staggerDelay={MOTION_STAGGER.tight}
+              className="mb-12 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {visibleProjects.map((project, i) => (
+                <PortfolioShowcaseCard
+                  key={project.id}
+                  project={project}
+                  index={i}
+                  canHover={canHover}
+                  immediate
+                  headingTag="h2"
+                />
+              ))}
+            </StaggerContainer>
           </section>
 
           {visibleProjects.length === 0 && (

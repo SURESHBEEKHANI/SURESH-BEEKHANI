@@ -1,8 +1,6 @@
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-// import About from '@/components/About';
 import { lazy, Suspense } from 'react';
-import { AnimatedSection } from '@/components/AnimatedSection';
 
 // Lazy load below-the-fold components
 const OriginStory = lazy(() => import('@/components/OriginStory'));
@@ -23,43 +21,17 @@ const Index = () => {
 
       <main className="landing-page relative z-10">
         <Hero />
-        
+
         <Suspense fallback={<div className="h-20 bg-[#050505]" />}>
-          <AnimatedSection threshold={0.08}>
-              <Services />
-          </AnimatedSection>
-
-          <AnimatedSection threshold={0.08}>
-              <EngagementModels />
-          </AnimatedSection>
-
-          <AnimatedSection threshold={0.08}>
-              <Approach />
-          </AnimatedSection>
-
-          <AnimatedSection threshold={0.08}>
-              <Portfolio />
-          </AnimatedSection>
-
-            <AnimatedSection id="testimonials" threshold={0.08}>
-              <Testimonials />
-            </AnimatedSection>
-
-          <AnimatedSection threshold={0.08}>
-              <OriginStory />
-          </AnimatedSection>
-
-          <AnimatedSection threshold={0.08}>
-              <LatestBlogs />
-          </AnimatedSection>
-
-          <AnimatedSection id="faq" threshold={0.08}>
-              <FAQ />
-          </AnimatedSection>
-
-          <AnimatedSection threshold={0.08}>
-              <CTAExamples />
-          </AnimatedSection>
+          <Services />
+          <EngagementModels />
+          <Approach />
+          <Portfolio />
+          <Testimonials />
+          <OriginStory />
+          <LatestBlogs />
+          <FAQ />
+          <CTAExamples />
         </Suspense>
       </main>
 

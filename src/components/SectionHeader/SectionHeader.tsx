@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { LucideIcon } from 'lucide-react';
+import { EditorialHeading, EditorialSubtext } from '@/components/animations';
 
 interface SectionHeaderProps {
   badge?: string;
@@ -37,21 +37,22 @@ export const SectionHeader = ({
         </Badge>
       )}
       
-      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4 leading-tight">
-        {title}
-        {highlight && (
-          <> <span className="gradient-text-ai">{highlight}</span></>
-        )}
-      </h2>
+      <EditorialHeading
+        as="h2"
+        variant="words"
+        text={title}
+        accentText={highlight}
+        className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4 leading-tight"
+      />
       
       {centered && (
         <div className="w-16 sm:w-20 h-0.5 sm:h-1 bg-gradient-to-r from-velnix-green to-velnix-lime mx-auto mb-4 sm:mb-6 rounded-full" />
       )}
       
       {description && (
-        <p className="text-base sm:text-lg text-white/90 max-w-3xl mx-auto leading-relaxed">
+        <EditorialSubtext className="text-base sm:text-lg text-white/90 max-w-3xl mx-auto leading-relaxed">
           {description}
-        </p>
+        </EditorialSubtext>
       )}
     </div>
   );

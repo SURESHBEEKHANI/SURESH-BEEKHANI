@@ -1,4 +1,13 @@
 import { ArrowRight } from 'lucide-react';
+import {
+  EditorialEyebrow,
+  EditorialHeading,
+  EditorialSubtext,
+  MOTION_DISTANCE,
+  MOTION_STAGGER,
+  StaggerContainer,
+  StaggerItem,
+} from '@/components/animations';
 
 
 // ─── Brand Tokens ──────────────────────────────────────────────────────────────
@@ -54,36 +63,47 @@ const EngagementModels = () => (
 
       {/* ── Header ── */}
       <div className="max-w-2xl mb-12 sm:mb-16">
-        <div
-          className="inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] mb-5"
-          style={{ color: C.lime }}
-        >
-          <span className="h-px w-8" style={{ background: C.lime }} aria-hidden="true" />
+        <EditorialEyebrow className="mb-5">
           How We Engage
-        </div>
+        </EditorialEyebrow>
 
-        <h2 className="max-w-[18ch] text-3xl font-black text-white tracking-tight leading-tight mb-4 sm:text-4xl">
-          Engagement <span style={{ color: C.lime }}>Models</span>
-        </h2>
+        <EditorialHeading
+          as="h2"
+          variant="chars"
+          text="Engagement"
+          accentText="Models"
+          className="max-w-[18ch] text-3xl font-black text-white tracking-tight leading-tight mb-4 sm:text-4xl"
+        />
 
-        <p className="text-base sm:text-lg leading-relaxed" style={{ color: C.wa(0.55) }}>
+        <EditorialSubtext
+          className="text-base sm:text-lg leading-relaxed"
+          style={{ color: C.wa(0.55) }}
+        >
           Flexible engagement models for projects of every scope and timeline.
-        </p>
+        </EditorialSubtext>
       </div>
 
 
 
       {/* ── Cards grid (5 models + 1 CTA = 6 cells → 2×3) ── */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.06]">
+      <StaggerContainer
+        staggerDelay={MOTION_STAGGER.tight}
+        className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.06]"
+      >
 
         {/* Model cards */}
         {engagementModels.map((model, i) => (
-          <a
+          <StaggerItem
             key={i}
-            href="/contact"
-            className="group relative flex flex-col gap-5 p-7 sm:p-8 bg-[#050505] transition-all duration-300 hover:bg-[#0d0d0d] overflow-hidden cursor-pointer"
-            style={{ textDecoration: 'none', color: 'inherit' }}
+            direction="up"
+            distance={MOTION_DISTANCE.sm}
+            className="h-full"
           >
+            <a
+              href="/contact"
+              className="group relative flex h-full flex-col gap-5 p-7 sm:p-8 bg-[#050505] transition-all duration-300 hover:bg-[#0d0d0d] overflow-hidden cursor-pointer"
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
             {/* Left lime bar — slides in on hover */}
             <div
               className="absolute left-0 top-0 bottom-0 w-[3px] transition-all duration-300 opacity-0 group-hover:opacity-100"
@@ -126,14 +146,20 @@ const EngagementModels = () => (
               </span>
             </div>
           </a>
+          </StaggerItem>
         ))}
 
         {/* ── CTA tile — fills the 6th cell ── */}
-        <a
-          href="/contact"
-          className="group relative flex flex-col gap-5 p-7 sm:p-8 bg-[#050505] transition-all duration-300 hover:bg-[#0d0d0d] overflow-hidden cursor-pointer"
-          style={{ textDecoration: 'none', color: 'inherit' }}
+        <StaggerItem
+          direction="up"
+          distance={MOTION_DISTANCE.sm}
+          className="h-full"
         >
+          <a
+            href="/contact"
+            className="group relative flex h-full flex-col gap-5 p-7 sm:p-8 bg-[#050505] transition-all duration-300 hover:bg-[#0d0d0d] overflow-hidden cursor-pointer"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+          >
           <div
             className="absolute left-0 top-0 bottom-0 w-[3px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
             style={{
@@ -175,8 +201,9 @@ const EngagementModels = () => (
             </span>
           </div>
         </a>
+        </StaggerItem>
 
-      </div>
+      </StaggerContainer>
     </div>
   </section>
 );

@@ -1,31 +1,42 @@
-import { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'motion/react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import {
+  HoverMotion,
+  MOTION_COLORS,
+  MOTION_DURATION,
+  MOTION_EASING,
+} from '@/components/animations';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// BRAND TOKENS  (Velnix Locked Color System)
+// BRAND TOKENS (Velnix Locked Color System)
 // ─────────────────────────────────────────────────────────────────────────────
 const C = {
-  black:     '#050505',
-  graphite:  '#111111',
-  white:     '#FFFFFF',
-  lime:      '#B6FF00',
-  green:     '#7DCC00',
-  limeAlpha: (o: number) => `rgba(182,255,0,${o})`,
-  greenAlpha: (o: number) => `rgba(125,204,0,${o})`,
-  whiteAlpha: (o: number) => `rgba(255,255,255,${o})`,
+  black: MOTION_COLORS.richBlack,
+  graphite: MOTION_COLORS.graphite,
+  white: MOTION_COLORS.white,
+  lime: MOTION_COLORS.lime,
+  secondary: MOTION_COLORS.secondaryText,
+  green: '#7DCC00',
+  limeAlpha: (o: number) => `rgba(182, 255, 0, ${o})`,
+  whiteAlpha: (o: number) => `rgba(255, 255, 255, ${o})`,
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ANIMATION PRESETS
-// ─────────────────────────────────────────────────────────────────────────────
-const fadeUp = {
-  initial: { opacity: 0, y: 28 },
-  animate: { opacity: 1, y: 0 },
-};
+const HEADLINE_LINES = [
+  { id: 'line-1', text: 'Building the', accent: 'future', suffix: ' ' },
+  { id: 'line-2', text: 'of intelligent', accent: '', suffix: 'business.' },
+] as const;
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
+// ─────────────────────────────────────────────────────────────────────────────
+// SUBTLE AMBIENT PARTICLE NETWORK (CANVAS, GPU-FRIENDLY, PAUSES OFF-SCREEN)
+// ─────────────────────────────────────────────────────────────────────────────
 interface HeroParticle {
   x: number;
   y: number;
@@ -64,7 +75,7 @@ const HeroParticleNetwork = () => {
         else if (particle.y > height) particle.y = 0;
       }
 
-      const maxLinkDistance = Math.min(150, Math.max(105, width * 0.1));
+      const maxLinkDistance = Math.min(140, Math.max(96, width * 0.09));
       for (let i = 0; i < particles.length; i += 1) {
         const particle = particles[i];
         for (let j = i + 1; j < particles.length; j += 1) {
@@ -77,14 +88,14 @@ const HeroParticleNetwork = () => {
           context.beginPath();
           context.moveTo(particle.x, particle.y);
           context.lineTo(other.x, other.y);
-          context.strokeStyle = `rgba(182, 255, 0, ${(1 - distance / maxLinkDistance) * 0.12})`;
+          context.strokeStyle = `rgba(182, 255, 0, ${(1 - distance / maxLinkDistance) * 0.09})`;
           context.lineWidth = 0.6;
           context.stroke();
         }
 
         context.beginPath();
         context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-        context.fillStyle = 'rgba(207, 255, 106, 0.42)';
+        context.fillStyle = 'rgba(182, 255, 0, 0.32)';
         context.fill();
       }
     };
@@ -97,13 +108,13 @@ const HeroParticleNetwork = () => {
       canvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-      const particleCount = Math.min(56, Math.max(18, Math.round(width / 26)));
+      const particleCount = Math.min(42, Math.max(14, Math.round(width / 34)));
       particles = Array.from({ length: particleCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.12,
-        vy: (Math.random() - 0.5) * 0.12,
-        radius: 0.6 + Math.random() * 0.8,
+        vx: (Math.random() - 0.5) * 0.1,
+        vy: (Math.random() - 0.5) * 0.1,
+        radius: 0.6 + Math.random() * 0.7,
       }));
       draw();
     };
@@ -132,18 +143,21 @@ const HeroParticleNetwork = () => {
       lastFrame = 0;
     };
 
-    const visibilityObserver = typeof IntersectionObserver === 'undefined'
-      ? null
-      : new IntersectionObserver(([entry]) => {
-          inViewport = entry.isIntersecting;
-          if (inViewport) start();
-          else stop();
-        }, { rootMargin: '120px' });
+    const visibilityObserver =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(
+            ([entry]) => {
+              inViewport = entry.isIntersecting;
+              if (inViewport) start();
+              else stop();
+            },
+            { rootMargin: '120px' }
+          );
     visibilityObserver?.observe(canvas);
 
-    const resizeObserver = typeof ResizeObserver === 'undefined'
-      ? null
-      : new ResizeObserver(resize);
+    const resizeObserver =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
     resizeObserver?.observe(canvas);
     window.addEventListener('resize', resize, { passive: true });
 
@@ -165,379 +179,12 @@ const HeroParticleNetwork = () => {
     };
   }, [prefersReducedMotion]);
 
-  return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full opacity-70" aria-hidden="true" />;
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// MAIN HERO
-// ─────────────────────────────────────────────────────────────────────────────
-const Hero = () => {
-  const heroRef = useRef<HTMLElement>(null);
-  const scanRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
-  const entranceAnimation = prefersReducedMotion
-    ? { initial: false, animate: { opacity: 1, y: 0 } }
-    : fadeUp;
-
-  useEffect(() => {
-    let frame = 0;
-
-    const updateScrollProgress = () => {
-      const hero = heroRef.current;
-      if (!hero) return;
-      const bounds = hero.getBoundingClientRect();
-      const traveled = Math.max(0, -bounds.top);
-      const range = Math.max(1, bounds.height - window.innerHeight);
-      scanRef.current?.style.setProperty('--hero-scan-progress', `${Math.min(1, traveled / range) * 500}%`);
-    };
-
-    const scheduleUpdate = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        updateScrollProgress();
-      });
-    };
-
-    // Defer scroll listener initialization to avoid blocking initial render
-    requestAnimationFrame(() => {
-      updateScrollProgress();
-      window.addEventListener('scroll', scheduleUpdate, { passive: true });
-      window.addEventListener('resize', scheduleUpdate);
-    });
-
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
-    };
-  }, []);
-
   return (
-    <>
-      {/* Keyframe injections */}
-      <style>{`
-        @keyframes velnix-shimmer {
-          from { transform: translateX(-50%); }
-          to   { transform: translateX(50%); }
-        }
-        @keyframes velnix-headline {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
-        }
-        @keyframes velnix-scroll-line {
-          from { transform: translateY(-120%); }
-          to   { transform: translateY(420%); }
-        }
-        @keyframes velnix-system-scan {
-          from { opacity: 0; transform: translateX(-18%); }
-          50% { opacity: 1; }
-          to { opacity: 0; transform: translateX(18%); }
-        }
-        @keyframes velnix-image-scan {
-          from { opacity: 0; top: 0%; }
-          12% { opacity: 1; }
-          88% { opacity: 1; }
-          to { opacity: 0; top: 100%; }
-        }
-        @keyframes velnix-topic-float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-5px); }
-        }
-        @keyframes velnix-orbit-spin {
-          from { transform: rotateX(64deg) rotateZ(0deg); }
-          to { transform: rotateX(64deg) rotateZ(360deg); }
-        }
-        @keyframes velnix-object-drift {
-          0%, 100% { transform: translate(0, -8px); }
-          25% { transform: translate(8px, 0); }
-          50% { transform: translate(0, 8px); }
-          75% { transform: translate(-8px, 0); }
-        }
-        @keyframes velnix-core-pulse {
-          0%, 100% { opacity: .35; transform: scale(.92); }
-          50% { opacity: .75; transform: scale(1); }
-        }
-        @keyframes hero-aurora-drift {
-          from { transform: translate3d(-1.5%, -1%, 0) scale(.98); }
-          to { transform: translate3d(1.5%, 1%, 0) scale(1.04); }
-        }
-        @keyframes hero-aurora-drift-reverse {
-          from { transform: translate3d(1%, 1%, 0) scale(1.02); }
-          to { transform: translate3d(-1%, -1%, 0) scale(.98); }
-        }
-        .hero-aurora {
-          position: absolute;
-          inset: -18%;
-          filter: blur(42px);
-          will-change: transform;
-        }
-        .hero-aurora-primary {
-          background:
-            radial-gradient(ellipse 42% 34% at 24% 32%, rgba(182,255,0,.14), transparent 76%),
-            radial-gradient(ellipse 34% 30% at 72% 60%, rgba(125,204,0,.12), transparent 78%);
-          animation: hero-aurora-drift 34s ease-in-out infinite alternate;
-        }
-        .hero-aurora-secondary {
-          background:
-            radial-gradient(ellipse 35% 30% at 78% 24%, rgba(182,255,0,.08), transparent 78%),
-            radial-gradient(ellipse 38% 32% at 28% 78%, rgba(125,204,0,.08), transparent 80%);
-          animation: hero-aurora-drift-reverse 46s ease-in-out infinite alternate;
-        }
-        .hero-light {
-          position: absolute;
-          inset: 0;
-          background: radial-gradient(ellipse 68% 58% at 50% 40%, rgba(182,255,0,.055), transparent 72%);
-        }
-        .hero-grid {
-          position: absolute;
-          inset: 0;
-          background-image:
-            linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
-          background-size: 72px 72px;
-          mask-image: linear-gradient(to bottom, rgba(0,0,0,.72), transparent 86%);
-        }
-        .hero-noise {
-          position: absolute;
-          inset: 0;
-          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
-          background-size: 180px 180px;
-          opacity: .12;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .hero-aurora {
-            animation: none !important;
-            will-change: auto;
-          }
-        }
-      `}</style>
-
-      <section
-        id="hero"
-        ref={heroRef}
-        className="relative isolate w-full overflow-hidden font-display"
-        style={{
-          background: C.black,
-        }}
-        aria-label="Velnix Solutions hero section"
-      >
-        <div
-          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-          aria-hidden="true"
-        >
-          <div className="hero-aurora hero-aurora-primary" />
-          <div className="hero-aurora hero-aurora-secondary" />
-          <div className="hero-light" />
-          <div className="hero-grid" />
-          <HeroParticleNetwork />
-          <div className="hero-noise" />
-          <div className="absolute bottom-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${C.limeAlpha(0.2)}, transparent)` }} />
-        </div>
-
-        {/* ── MAIN CONTENT ── */}
-        <div
-          className="relative z-10 mx-auto flex max-w-7xl justify-start px-6 pt-24 pb-12 sm:pt-28 sm:pb-16 lg:px-8 lg:pt-28 lg:pb-20"
-        >
-
-          {/* ═══════════════════════════════════════════
-              LEFT COLUMN — Messaging
-          ═══════════════════════════════════════════ */}
-          <div className="flex w-full max-w-4xl flex-col items-start text-left lg:ml-[20%]">
-
-            <motion.div
-              {...entranceAnimation}
-              transition={{ delay: 0.05, duration: 0.55, ease }}
-              className="mb-7 flex flex-wrap items-center justify-start gap-3 text-left text-[11px] font-bold uppercase tracking-[0.2em] sm:tracking-[0.24em]"
-              style={{ color: C.lime }}
-            >
-              <span className="h-px w-8" style={{ background: C.lime }} aria-hidden="true" />
-              AI Innovation · Product Engineering · Strategic Consulting
-            </motion.div>
-
-            {/* H1 */}
-            <motion.h1
-              {...entranceAnimation}
-              transition={{ delay: 0.15, duration: 0.65, ease }}
-              className="mb-6 max-w-[18ch] self-start text-left text-4xl font-black leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-6xl"
-              style={{ WebkitFontSmoothing: 'antialiased' }}
-            >
-              Building the{' '}
-              <motion.span
-                initial={prefersReducedMotion ? false : { y: 5 }}
-                animate={prefersReducedMotion ? { y: 0 } : { y: [5, -1, 0] }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 1.2,
-                  delay: prefersReducedMotion ? 0 : 0.25,
-                  ease: 'easeInOut',
-                }}
-                style={{ color: C.lime, display: 'inline-block' }}
-              >
-                future
-              </motion.span>{' '}
-              of intelligent business.
-            </motion.h1>
-
-            {/* Supporting copy */}
-            <motion.p
-              {...entranceAnimation}
-              transition={{ delay: 0.25, duration: 0.65, ease }}
-              className="mb-8 max-w-[42rem] space-y-3 text-base leading-7 sm:text-lg sm:leading-8"
-              style={{ color: C.whiteAlpha(0.64) }}
-            >
-              <span className="block">
-                Velnix Solutions is an AI-native technology company delivering AI-powered digital solutions,
-                custom AI development, and intelligent workflow automation. We help businesses transform
-                operations, improve productivity, and scale through practical technology.
-              </span>
-              <strong className="block font-bold text-[#B6FF00]">
-                We don't just talk about AI. We build it into business.
-              </strong>
-            </motion.p>
-
-            {/* CTA Row */}
-            <motion.div
-              {...entranceAnimation}
-              transition={{ delay: 0.35, duration: 0.55, ease }}
-              className="mb-8 flex flex-wrap items-center justify-start gap-4"
-            >
-              <a
-                href="/contact"
-                className="group inline-flex min-h-12 items-center gap-3 rounded-md text-[13px] font-semibold font-inter"
-                style={{
-                  background: C.lime,
-                  color: C.black,
-                  padding: '0.75rem 1rem',
-                  textDecoration: 'none',
-                  borderRadius: 6,
-                  transition: 'background 0.2s',
-                  lineHeight: 1,
-                }}
-                onMouseEnter={e => { e.currentTarget.style.background = C.green; }}
-                onMouseLeave={e => { e.currentTarget.style.background = C.lime; }}
-                aria-label="Find your AI opportunity with Velnix"
-              >
-                <span>Find Your AI Opportunity</span>
-                <ArrowRight size={17} strokeWidth={2.5} className="group-hover:translate-x-0.5 transition-transform duration-200" />
-              </a>
-
-              <a
-                href="/ai-audit"
-                className="inline-flex min-h-12 items-center gap-2 rounded-md text-[13px] font-semibold font-inter"
-                style={{
-                  background: C.lime,
-                  color: C.black,
-                  padding: '0.75rem 1rem',
-                  textDecoration: 'none',
-                  borderRadius: 6,
-                  transition: 'background 0.2s',
-                  lineHeight: 1,
-                }}
-                onMouseEnter={e => { e.currentTarget.style.background = C.green; }}
-                onMouseLeave={e => { e.currentTarget.style.background = C.lime; }}
-              >
-                Get the AI Audit — $1,000
-                <ArrowRight size={16} />
-              </a>
-
-            </motion.div>
-
-            <motion.a
-              href="/contact"
-              {...entranceAnimation}
-              transition={{ delay: 0.43, duration: 0.5, ease }}
-              className="mb-6 inline-flex items-center justify-start gap-2 text-left text-sm font-semibold transition-colors duration-200"
-              style={{ color: C.whiteAlpha(0.52), textDecoration: 'none' }}
-              onMouseEnter={e => { e.currentTarget.style.color = C.lime; }}
-              onMouseLeave={e => { e.currentTarget.style.color = C.whiteAlpha(0.52); }}
-            >
-              Not sure where AI fits in your business? Talk to our team <ArrowRight size={13} />
-            </motion.a>
-
-          </div>
-
-        </div>
-
-        {/* ── BOTTOM FEATURED IN STRIP ── */}
-        <FeaturedInStrip />
-      </section>
-    </>
-  );
-};
-
-export default Hero;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// PRIMARY BUTTON  (magnetic + shimmer)
-// ─────────────────────────────────────────────────────────────────────────────
-const PrimaryButton = () => {
-  const ref = useRef<HTMLAnchorElement>(null);
-
-  const handleMove = (e: React.MouseEvent) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left - rect.width / 2) * 0.18;
-    const y = (e.clientY - rect.top - rect.height / 2) * 0.18;
-    el.style.transform = `translate(${x}px, ${y}px)`;
-  };
-
-  const handleEnter = (e: React.MouseEvent) => {
-    const el = e.currentTarget as HTMLElement;
-    el.style.background = C.green;
-    el.style.boxShadow = `0 0 0 3px ${C.limeAlpha(0.2)}, 0 12px 36px ${C.limeAlpha(0.5)}`;
-  };
-
-  const handleLeave = (e: React.MouseEvent) => {
-    const el = e.currentTarget as HTMLElement;
-    el.style.transform = 'translate(0,0)';
-    el.style.background = C.lime;
-    el.style.boxShadow = `0 0 0 0 ${C.limeAlpha(0)}, 0 8px 28px ${C.limeAlpha(0.35)}`;
-  };
-
-  return (
-    <a
-      ref={ref}
-      href="https://calendar.app.google/F63aBoA5vxJdtihj7"
-      target="_blank"
-      rel="noopener noreferrer"
-      onMouseMove={handleMove}
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-      className="group relative inline-flex min-h-12 items-center gap-3 overflow-hidden rounded-full text-sm font-bold transition-transform duration-200"
-      style={{
-        background: C.lime,
-        color: C.black,
-        padding: '1rem 1.5rem',
-        textDecoration: 'none',
-        border: `1px solid ${C.limeAlpha(0.5)}`,
-        boxShadow: `0 0 0 0 ${C.limeAlpha(0)}, 0 8px 28px ${C.limeAlpha(0.35)}`,
-        transition: 'box-shadow 0.3s ease, transform 0.2s ease',
-        lineHeight: 1,
-      }}
-      aria-label="Identify what to automate — Book a strategy call with Velnix"
-    >
-      {/* Shimmer sweep */}
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          width: '200%',
-          left: '-50%',
-          right: 'auto',
-          background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.28) 50%, transparent 60%)',
-          animation: 'velnix-shimmer 2.8s linear infinite',
-          willChange: 'transform',
-        }}
-      />
-
-      <span className="relative z-10">Identify What to Automate</span>
-      <ArrowRight
-        size={17}
-        strokeWidth={2.5}
-        className="relative z-10 group-hover:translate-x-0.5 transition-transform duration-200"
-      />
-    </a>
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 h-full w-full opacity-60"
+      aria-hidden="true"
+    />
   );
 };
 
@@ -545,51 +192,482 @@ const PrimaryButton = () => {
 // FEATURED IN STRIP
 // ─────────────────────────────────────────────────────────────────────────────
 const PUBLICATIONS = [
-  { name: 'Business Insider', style: { fontWeight: 700, fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase' as const } },
-  { name: 'Mashable',         style: { fontWeight: 900, fontSize: '1.05rem', letterSpacing: '-0.02em' } },
-  { name: 'Khaleej Times',    style: { fontFamily: 'Georgia, serif', fontStyle: 'italic', fontWeight: 700, fontSize: '1rem' } },
-  { name: 'yahoo! finance',   style: { fontWeight: 800, fontSize: '0.95rem', letterSpacing: '-0.01em' } },
-  { name: 'New York Weekly',  style: { fontFamily: 'Times New Roman, serif', fontSize: '0.85rem', letterSpacing: '0.06em' } },
+  {
+    name: 'Business Insider',
+    style: {
+      fontWeight: 700,
+      fontSize: '0.7rem',
+      letterSpacing: '0.12em',
+      textTransform: 'uppercase' as const,
+    },
+  },
+  {
+    name: 'Mashable',
+    style: { fontWeight: 900, fontSize: '1.05rem', letterSpacing: '-0.02em' },
+  },
+  {
+    name: 'Khaleej Times',
+    style: {
+      fontFamily: 'Georgia, serif',
+      fontStyle: 'italic',
+      fontWeight: 700,
+      fontSize: '1rem',
+    },
+  },
+  {
+    name: 'yahoo! finance',
+    style: { fontWeight: 800, fontSize: '0.95rem', letterSpacing: '-0.01em' },
+  },
+  {
+    name: 'New York Weekly',
+    style: {
+      fontFamily: 'Times New Roman, serif',
+      fontSize: '0.85rem',
+      letterSpacing: '0.06em',
+    },
+  },
 ];
 
 const FeaturedInStrip = () => {
-  const shouldReduce = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion() ?? false;
   const publicationTrack = [...PUBLICATIONS, ...PUBLICATIONS];
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.8, duration: 0.6 }}
+      transition={{
+        delay: prefersReducedMotion ? 0 : 0.48,
+        duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.base,
+        ease: MOTION_EASING.out,
+      }}
       className="relative z-10 w-full overflow-hidden border-t"
       style={{ borderColor: C.lime, background: C.lime }}
       aria-label="As featured in"
     >
-
-          <div
-            className="flex w-max items-center gap-6 py-3 pr-6 sm:gap-10 sm:py-4 sm:pr-10"
+      <div
+        className="flex w-max items-center gap-6 py-2.5 pr-6 sm:gap-10 sm:py-3.5 sm:pr-10"
+        style={{
+          animation: prefersReducedMotion
+            ? 'none'
+            : 'velnix-marquee 26s linear infinite',
+        }}
+      >
+        {publicationTrack.map((publication, index) => (
+          <span
+            key={`${publication.name}-${index}`}
+            aria-hidden={index >= PUBLICATIONS.length}
             style={{
-              animation: shouldReduce ? 'none' : 'velnix-headline 24s linear infinite',
+              color: C.black,
+              ...publication.style,
+              cursor: 'default',
+              whiteSpace: 'nowrap',
             }}
           >
-            {publicationTrack.map((publication, index) => (
-              <span
-                key={`${publication.name}-${index}`}
-                aria-hidden={index >= PUBLICATIONS.length}
-                style={{
-                  color: C.black,
-                  ...publication.style,
-                  transition: 'color 0.3s',
-                  cursor: 'default',
-                  whiteSpace: 'nowrap',
-                }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = C.black; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = C.black; }}
-              >
-                {publication.name}
-              </span>
-            ))}
-          </div>
+            {publication.name}
+          </span>
+        ))}
+      </div>
     </motion.div>
   );
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MAIN CINEMATIC HERO
+// ─────────────────────────────────────────────────────────────────────────────
+const Hero = () => {
+  const heroRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const [enablePointerFx, setEnablePointerFx] = useState(false);
+
+  // Motion values for zero-rerender pointer-reactive ambient light (desktop fine pointer only)
+  const pointerX = useMotionValue(50);
+  const pointerY = useMotionValue(36);
+  const smoothX = useSpring(pointerX, { stiffness: 90, damping: 24, mass: 0.8 });
+  const smoothY = useSpring(pointerY, { stiffness: 90, damping: 24, mass: 0.8 });
+
+  const ambientSpotlight = useMotionTemplate`radial-gradient(620px circle at ${smoothX}% ${smoothY}%, rgba(182, 255, 0, 0.085), rgba(125, 204, 0, 0.03) 38%, transparent 72%)`;
+
+  useEffect(() => {
+    if (prefersReducedMotion || typeof window === 'undefined') {
+      setEnablePointerFx(false);
+      return;
+    }
+
+    const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const updatePointerCapability = () => {
+      setEnablePointerFx(finePointerQuery.matches);
+    };
+
+    updatePointerCapability();
+    finePointerQuery.addEventListener('change', updatePointerCapability);
+    return () => {
+      finePointerQuery.removeEventListener('change', updatePointerCapability);
+    };
+  }, [prefersReducedMotion]);
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (!enablePointerFx || event.pointerType !== 'mouse' || !heroRef.current) {
+      return;
+    }
+    const rect = heroRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const xPct = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+    const yPct = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+    pointerX.set(xPct);
+    pointerY.set(yPct);
+  };
+
+  const handlePointerLeave = () => {
+    if (!enablePointerFx) return;
+    pointerX.set(50);
+    pointerY.set(36);
+  };
+
+  const handleScrollToServices = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const target = document.getElementById('services');
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
+  return (
+    <>
+      <style>{`
+        @keyframes velnix-marquee {
+          from { transform: translate3d(0, 0, 0); }
+          to   { transform: translate3d(-50%, 0, 0); }
+        }
+        .velnix-hero-grid {
+          background-image:
+            linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+          background-size: 72px 72px;
+          mask-image: radial-gradient(ellipse 85% 75% at 50% 42%, rgba(0, 0, 0, 0.88), transparent 95%);
+        }
+        .velnix-hero-grain {
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+          background-size: 180px 180px;
+          opacity: 0.09;
+        }
+      `}</style>
+
+      <section
+        id="hero"
+        ref={heroRef}
+        onPointerMove={enablePointerFx ? handlePointerMove : undefined}
+        onPointerLeave={enablePointerFx ? handlePointerLeave : undefined}
+        className="relative isolate flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip overflow-y-hidden font-display"
+        style={{ background: C.black }}
+        aria-label="Velnix Solutions hero section"
+      >
+        {/* ── 1. HERO BACKGROUND REVEAL & AMBIENT LIGHTING ── */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{
+            duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.base,
+            ease: MOTION_EASING.out,
+          }}
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          {/* Base ambient studio radial illumination (no heavy CSS blur filters) */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 64% 48% at 24% 26%, rgba(182, 255, 0, 0.08), transparent 72%), radial-gradient(ellipse 52% 46% at 78% 68%, rgba(125, 204, 0, 0.055), transparent 76%)',
+            }}
+          />
+
+          {/* Pointer-reactive spotlight on desktop fine-pointer devices */}
+          {enablePointerFx && (
+            <motion.div
+              className="absolute inset-0"
+              style={{ background: ambientSpotlight }}
+            />
+          )}
+
+          {/* Architectural hairline grid */}
+          <div className="velnix-hero-grid absolute inset-0" />
+
+          {/* ── 6. DECORATIVE GEOMETRIC ELEMENTS & PARTICLE NETWORK ── */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{
+              delay: prefersReducedMotion ? 0 : 0.34,
+              duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.slow,
+              ease: MOTION_EASING.out,
+            }}
+            className="absolute inset-0"
+          >
+            <HeroParticleNetwork />
+
+            {/* Minimal geometric architectural framing lines */}
+            <div
+              className="absolute right-[7%] top-[20%] hidden h-32 w-32 border-r border-t lg:block"
+              style={{ borderColor: C.limeAlpha(0.16) }}
+            />
+            <div
+              className="absolute right-[7%] top-[20%] hidden h-1.5 w-1.5 -translate-y-1/2 translate-x-1/2 rounded-full lg:block"
+              style={{ background: C.lime }}
+            />
+            <div
+              className="absolute bottom-[18%] left-[7%] hidden h-20 w-20 border-b border-l md:block"
+              style={{ borderColor: C.whiteAlpha(0.1) }}
+            />
+            <div
+              className="absolute inset-x-0 top-0 h-px"
+              style={{
+                background: `linear-gradient(90deg, transparent, ${C.limeAlpha(0.14)}, transparent)`,
+              }}
+            />
+          </motion.div>
+
+          {/* Subtle surface grain */}
+          <div className="velnix-hero-grain absolute inset-0" />
+        </motion.div>
+
+        {/* ── MAIN HERO CONTENT (STRONG NEGATIVE SPACE) ── */}
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-4 pt-20 sm:px-8 sm:pb-12 sm:pt-28 lg:px-10 lg:pb-14 lg:pt-32">
+          <div className="flex w-full max-w-4xl flex-col items-start text-left lg:ml-[14%]">
+            {/* ── 2. EYEBROW LABEL ── */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: prefersReducedMotion ? 0 : 0.06,
+                duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.base,
+                ease: MOTION_EASING.out,
+              }}
+              className="mb-3.5 flex flex-wrap items-center justify-start gap-3 text-left text-[10.5px] font-bold uppercase tracking-[0.18em] sm:mb-7 sm:text-[11px] sm:tracking-[0.24em]"
+              style={{ color: C.lime }}
+            >
+              <motion.span
+                initial={prefersReducedMotion ? false : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{
+                  delay: prefersReducedMotion ? 0 : 0.08,
+                  duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.base,
+                  ease: MOTION_EASING.out,
+                }}
+                className="h-px w-8 origin-left"
+                style={{ background: C.lime }}
+                aria-hidden="true"
+              />
+              <span>AI Innovation · Product Engineering · Strategic Consulting</span>
+            </motion.div>
+
+            {/* ── 3. STAGGERED MAIN HEADLINE (EXISTING APPROVED COPY) ── */}
+            <h1
+              className="mb-4 max-w-[16ch] self-start text-left text-[2.15rem] font-black leading-[1.06] tracking-[-0.045em] text-white sm:mb-6 sm:text-5xl sm:leading-[1.04] md:text-6xl lg:text-[4.25rem]"
+              style={{ WebkitFontSmoothing: 'antialiased' }}
+            >
+              {HEADLINE_LINES.map((line, index) => (
+                <span key={line.id} className="block overflow-hidden pb-[0.06em]">
+                  <motion.span
+                    className="block will-change-transform"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: '100%' }}
+                    animate={{ opacity: 1, y: '0%' }}
+                    transition={{
+                      delay: prefersReducedMotion ? 0 : 0.1 + index * 0.08,
+                      duration: prefersReducedMotion ? 0.01 : 0.55,
+                      ease: MOTION_EASING.out,
+                    }}
+                  >
+                    {line.text}
+                    {line.accent && (
+                      <>
+                        {' '}
+                        <span style={{ color: C.lime }}>{line.accent}</span>
+                      </>
+                    )}
+                    {line.suffix === ' ' ? ' ' : line.suffix ? ` ${line.suffix}` : ''}
+                  </motion.span>
+                </span>
+              ))}
+            </h1>
+
+            {/* ── 4. SUPPORTING DESCRIPTION (EXISTING APPROVED COPY) ── */}
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: prefersReducedMotion ? 0 : 0.22,
+                duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.base,
+                ease: MOTION_EASING.out,
+              }}
+              className="mb-6 max-w-[40rem] space-y-2.5 text-[15px] leading-6 sm:mb-8 sm:space-y-3 sm:text-lg sm:leading-8"
+              style={{ color: C.secondary }}
+            >
+              <span className="block">
+                Velnix Solutions is an AI-native technology company delivering
+                AI-powered digital solutions, custom AI development, and
+                intelligent workflow automation. We help businesses transform
+                operations, improve productivity, and scale through practical
+                technology.
+              </span>
+              <strong className="block font-bold" style={{ color: C.lime }}>
+                We don&apos;t just talk about AI. We build it into business.
+              </strong>
+            </motion.p>
+
+            {/* ── 5. CTA BUTTONS (PRESERVED LINKS & ACCESSIBLE INTERACTION) ── */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: prefersReducedMotion ? 0 : 0.29,
+                duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.base,
+                ease: MOTION_EASING.out,
+              }}
+              className="mb-4 flex w-full flex-wrap items-center justify-start gap-3 sm:mb-6 sm:gap-4"
+            >
+              <HoverMotion
+                preset="glow"
+                liftY={-2}
+                tapScale={0.98}
+                className="inline-block"
+              >
+                <Link
+                  to="/contact"
+                  className="group velnix-focus-ring inline-flex min-h-12 items-center gap-3 rounded-[6px] px-5 py-3.5 font-inter text-[13px] font-semibold transition-colors duration-200 hover:bg-[#7DCC00]"
+                  style={{
+                    background: C.lime,
+                    color: C.black,
+                    lineHeight: 1,
+                  }}
+                  aria-label="Find your AI opportunity with Velnix"
+                >
+                  <span>Find Your AI Opportunity</span>
+                  <ArrowRight
+                    size={17}
+                    strokeWidth={2.5}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </HoverMotion>
+
+              <HoverMotion
+                preset="subtle"
+                liftY={-2}
+                tapScale={0.98}
+                className="inline-block"
+              >
+                <Link
+                  to="/ai-audit"
+                  className="group velnix-focus-ring inline-flex min-h-12 items-center gap-2.5 rounded-[6px] border px-5 py-3.5 font-inter text-[13px] font-semibold text-white transition-colors duration-200 hover:border-[#B6FF00] hover:text-[#B6FF00]"
+                  style={{
+                    background: 'rgba(17, 17, 17, 0.85)',
+                    borderColor: C.limeAlpha(0.35),
+                    lineHeight: 1,
+                  }}
+                >
+                  <span>Get the AI Audit — $1,000</span>
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </HoverMotion>
+            </motion.div>
+
+            {/* Secondary text link */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: prefersReducedMotion ? 0 : 0.36,
+                duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.base,
+                ease: MOTION_EASING.out,
+              }}
+            >
+              <Link
+                to="/contact"
+                className="group velnix-focus-ring inline-flex items-center justify-start gap-2 text-left text-sm font-semibold transition-colors duration-200 hover:text-[#B6FF00]"
+                style={{ color: C.secondary }}
+              >
+                <span>Not sure where AI fits in your business? Talk to our team</span>
+                <ArrowRight
+                  size={13}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* ── 7. BOTTOM SCROLL INDICATOR + FEATURED IN STRIP ── */}
+        <div className="relative z-10 w-full">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              delay: prefersReducedMotion ? 0 : 0.42,
+              duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.base,
+              ease: MOTION_EASING.out,
+            }}
+            className="mx-auto flex max-w-7xl items-center justify-between px-5 pb-4 sm:px-8 lg:px-10"
+          >
+            <a
+              href="#services"
+              onClick={handleScrollToServices}
+              aria-label="Scroll down to explore services"
+              className="group velnix-focus-ring inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] transition-colors duration-200 hover:text-[#B6FF00]"
+              style={{ color: C.secondary }}
+            >
+              <span
+                className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-[6px] border"
+                style={{
+                  borderColor: C.limeAlpha(0.28),
+                  background: C.graphite,
+                }}
+              >
+                <motion.span
+                  aria-hidden="true"
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : { y: [-2, 2, -2] }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? undefined
+                      : {
+                          duration: 2.2,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                        }
+                  }
+                  className="inline-flex"
+                >
+                  <ArrowDown size={13} style={{ color: C.lime }} />
+                </motion.span>
+              </span>
+              <span>Scroll to explore</span>
+            </a>
+
+            <span
+              className="hidden font-mono text-[11px] uppercase tracking-[0.2em] sm:inline-block"
+              style={{ color: C.whiteAlpha(0.36) }}
+            >
+              AI-Native Engineering
+            </span>
+          </motion.div>
+
+          <FeaturedInStrip />
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default Hero;

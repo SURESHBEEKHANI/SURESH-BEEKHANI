@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   Linkedin, Twitter, Instagram, Facebook,
   MapPin, Mail, Phone,
@@ -8,6 +8,12 @@ import {
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib';
+import {
+  MOTION_DISTANCE,
+  MOTION_STAGGER,
+  StaggerContainer,
+  StaggerItem,
+} from '@/components/animations';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BRAND TOKENS
@@ -439,15 +445,13 @@ const Footer = () => {
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16">
 
               {/* Brand column - more prominent */}
-              <div className="lg:col-span-2 flex flex-col gap-8">
+              <StaggerContainer
+                staggerDelay={MOTION_STAGGER.tight}
+                className="lg:col-span-2 flex flex-col gap-8"
+              >
 
                 {/* Logo */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, ease }}
-                >
+                <StaggerItem direction="up" distance={MOTION_DISTANCE.xs}>
                   <Link to="/" aria-label="Velnix Solutions home">
                     <img
                       src="/image/logo/logo1.png"
@@ -459,38 +463,31 @@ const Footer = () => {
                       decoding="async"
                     />
                   </Link>
-                </motion.div>
+                </StaggerItem>
 
                 {/* Brand statement */}
-                <motion.p
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.08, duration: 0.5, ease }}
+                <StaggerItem
+                  direction="up"
+                  distance={MOTION_DISTANCE.xs}
                   className="max-w-[42ch] text-base leading-7 font-inter"
                   style={{ color: C.wa(0.65) }}
                 >
-                  Engineering intelligent systems that transform business operations. 
-                  We build AI solutions, automation platforms, and enterprise software 
-                  for forward-thinking organizations.
-                </motion.p>
+                  <p>
+                    Engineering intelligent systems that transform business operations. 
+                    We build AI solutions, automation platforms, and enterprise software 
+                    for forward-thinking organizations.
+                  </p>
+                </StaggerItem>
 
                 {/* Newsletter */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.16, duration: 0.5, ease }}
-                >
+                <StaggerItem direction="up" distance={MOTION_DISTANCE.xs}>
                   <NewsletterForm />
-                </motion.div>
+                </StaggerItem>
 
                 {/* Social links - more refined */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2, duration: 0.5, ease }}
+                <StaggerItem
+                  direction="up"
+                  distance={MOTION_DISTANCE.xs}
                   className="flex items-center gap-3"
                 >
                   {SOCIAL_LINKS.map(s => (
@@ -524,32 +521,28 @@ const Footer = () => {
                       {s.icon}
                     </a>
                   ))}
-                </motion.div>
-              </div>
+                </StaggerItem>
+              </StaggerContainer>
 
               {/* Navigation columns - refined grid */}
               <div className="lg:col-span-3">
-                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8 md:gap-10">
-                  {NAV_COLS.map((col, i) => (
-                    <motion.div
+                <StaggerContainer
+                  staggerDelay={MOTION_STAGGER.tight}
+                  className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8 md:gap-10"
+                >
+                  {NAV_COLS.map((col) => (
+                    <StaggerItem
                       key={col.title}
-                      initial={{ opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.05 * i, duration: 0.5, ease }}
+                      direction="up"
+                      distance={MOTION_DISTANCE.sm}
                     >
                       <FooterCol title={col.title} links={col.links} />
-                    </motion.div>
+                    </StaggerItem>
                   ))}
-                  <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.15, duration: 0.5, ease }}
-                  >
+                  <StaggerItem direction="up" distance={MOTION_DISTANCE.sm}>
                     <FooterContactCol />
-                  </motion.div>
-                </div>
+                  </StaggerItem>
+                </StaggerContainer>
               </div>
             </div>
           </div>

@@ -2,7 +2,17 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, ArrowRight, Clock, Zap } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
-import { motion } from "framer-motion";
+import {
+  EditorialEyebrow,
+  EditorialHeading,
+  EditorialSubtext,
+  ImageReveal,
+  MOTION_DISTANCE,
+  MOTION_STAGGER,
+  Reveal,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/animations";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BRAND TOKENS — Velnix Locked Color System
@@ -81,11 +91,10 @@ const BlogCard: React.FC<{ blog: Blog; index: number }> = ({ blog, index }) => {
   const [hovered, setHovered] = useState(false);
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.1, duration: 0.5 }}
+    <StaggerItem
+      as="article"
+      direction="up"
+      distance={MOTION_DISTANCE.sm}
     >
       <Link
         to={`/blogs?article=${blog.id}`}
@@ -102,9 +111,11 @@ const BlogCard: React.FC<{ blog: Blog; index: number }> = ({ blog, index }) => {
         {/* Image */}
         <div className="relative overflow-hidden" style={{ height: '200px' }}>
           {getBlogImageUrl(blog) ? (
-            <img
+            <ImageReveal
               src={getBlogImageUrl(blog)}
               alt={blog.title}
+              delay={index * 0.06}
+              containerClassName="h-full w-full"
               className="w-full h-full object-cover"
             />
           ) : (
@@ -158,7 +169,7 @@ const BlogCard: React.FC<{ blog: Blog; index: number }> = ({ blog, index }) => {
           </div>
         </div>
       </Link>
-    </motion.article>
+    </StaggerItem>
   );
 };
 
@@ -235,56 +246,58 @@ const LatestBlogs: React.FC = () => {
         ══════════════════════════════════════════════════════ */}
         <div className="mb-10 flex flex-col justify-between gap-6 border-b border-white/10 pb-6 md:flex-row md:items-end">
           <div>
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em]"
-              style={{ color: C.lime }}
-            >
-              <span className="h-px w-8" style={{ background: C.lime }} aria-hidden="true" />
+            <EditorialEyebrow className="mb-7">
               Latest Insights
-            </motion.div>
+            </EditorialEyebrow>
 
-            <h2 id="insights-heading" className="text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl whitespace-nowrap">
-              Insights on technology, <span style={{ color: C.lime }}>AI and innovation</span>
-            </h2>
-            <p className="mt-3 max-w-lg text-base text-white/60 leading-relaxed">
+            <EditorialHeading
+              id="insights-heading"
+              as="h2"
+              variant="words"
+              text="Insights on technology,"
+              accentText="AI and innovation"
+              className="text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl sm:whitespace-nowrap"
+            />
+            <EditorialSubtext className="mt-3 max-w-lg text-base text-white/60 leading-relaxed">
               Explore expert articles, technical breakdowns, and deep dives into engineering & AI.
-            </p>
+            </EditorialSubtext>
           </div>
 
           {/* View All CTA */}
-          <Link
-            to="/blogs"
-            className="inline-flex shrink-0 items-center gap-3 rounded-full px-6 py-4 text-sm font-bold"
-            style={{
-              color: viewAllHovered ? C.black : C.black,
-              background: viewAllHovered ? C.lime : C.lime,
-              border: `1px solid ${C.la(0.4)}`,
-              boxShadow: viewAllHovered ? `0 8px 24px ${C.la(0.4)}` : `0 4px 12px ${C.la(0.15)}`,
-              transition: 'all 0.3s cubic-bezier(0.22,1,0.36,1)',
-            }}
-            aria-label="View all insights and articles"
-            onMouseEnter={() => setViewAllHovered(true)}
-            onMouseLeave={() => setViewAllHovered(false)}
-          >
-            Explore More
-            <ArrowRight
-              size={17}
+          <Reveal direction="left" distance={MOTION_DISTANCE.sm} delay={0.1}>
+            <Link
+              to="/blogs"
+              className="inline-flex shrink-0 items-center gap-3 rounded-full px-6 py-4 text-sm font-bold"
               style={{
-                transform: viewAllHovered ? 'translateX(6px)' : 'translateX(0)',
-                transition: 'transform 0.3s ease',
+                color: viewAllHovered ? C.black : C.black,
+                background: viewAllHovered ? C.lime : C.lime,
+                border: `1px solid ${C.la(0.4)}`,
+                boxShadow: viewAllHovered ? `0 8px 24px ${C.la(0.4)}` : `0 4px 12px ${C.la(0.15)}`,
+                transition: 'all 0.3s cubic-bezier(0.22,1,0.36,1)',
               }}
-            />
-          </Link>
+              aria-label="View all insights and articles"
+              onMouseEnter={() => setViewAllHovered(true)}
+              onMouseLeave={() => setViewAllHovered(false)}
+            >
+              Explore More
+              <ArrowRight
+                size={17}
+                style={{
+                  transform: viewAllHovered ? 'translateX(6px)' : 'translateX(0)',
+                  transition: 'transform 0.3s ease',
+                }}
+              />
+            </Link>
+          </Reveal>
         </div>
 
         {/* ══════════════════════════════════════════════════════
             ARTICLE GRID — 3 Card Layout
         ══════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerContainer
+          staggerDelay={MOTION_STAGGER.base}
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {displayBlogs.map((blog, index) => (
             <BlogCard key={blog.id} blog={blog} index={index} />
           ))}
@@ -302,7 +315,7 @@ const LatestBlogs: React.FC = () => {
               More articles coming soon.
             </div>
           )}
-        </div>
+        </StaggerContainer>
       </div>
     </section>
   );

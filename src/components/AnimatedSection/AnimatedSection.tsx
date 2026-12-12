@@ -1,7 +1,5 @@
 import { ReactNode } from 'react';
-import { motion } from 'framer-motion';
-import { useScrollAnimation, useReducedMotion } from '@/hooks/useAnimations';
-import { fadeInUp, staggerContainer } from '@/lib/animations';
+import { Reveal, StaggerContainer } from '@/components/animations';
 
 interface AnimatedSectionProps {
   children: ReactNode;
@@ -13,8 +11,7 @@ interface AnimatedSectionProps {
 }
 
 /**
- * Professional animated section wrapper that respects user preferences
- * and provides consistent animation behavior across the app
+ * Scroll-triggered section wrapper backed by the centralized Velnix motion system.
  */
 export const AnimatedSection = ({
   children,
@@ -22,24 +19,30 @@ export const AnimatedSection = ({
   id,
   delay = 0,
   stagger = false,
-  threshold = 0.1
+  threshold = 0.1,
 }: AnimatedSectionProps) => {
-  const { ref, isInView } = useScrollAnimation({ threshold, triggerOnce: true });
-  const prefersReducedMotion = useReducedMotion();
-
-  const variants = stagger ? staggerContainer : fadeInUp;
+  if (stagger) {
+    return (
+      <StaggerContainer
+        id={id}
+        className={className}
+        delayChildren={delay}
+        amount={threshold}
+      >
+        {children}
+      </StaggerContainer>
+    );
+  }
 
   return (
-    <motion.div
-      ref={ref}
+    <Reveal
       id={id}
       className={className}
-      variants={prefersReducedMotion ? undefined : variants}
-      initial={prefersReducedMotion ? false : 'hidden'}
-      animate={isInView && !prefersReducedMotion ? 'visible' : prefersReducedMotion ? false : 'hidden'}
-      transition={{ delay }}
+      direction="up"
+      delay={delay}
+      amount={threshold}
     >
       {children}
-    </motion.div>
+    </Reveal>
   );
 };

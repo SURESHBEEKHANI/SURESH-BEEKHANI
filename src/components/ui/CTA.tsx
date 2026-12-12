@@ -1,6 +1,12 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import {
+  EditorialEyebrow,
+  EditorialHeading,
+  EditorialSubtext,
+  MOTION_DISTANCE,
+  Reveal,
+} from '@/components/animations';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // VELNIX BRAND TOKENS
@@ -144,51 +150,40 @@ const CTA: React.FC<CTAProps> = ({
           
           {/* Eyebrow */}
           {eyebrow && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className={`inline-flex items-center gap-3 font-bold uppercase ${config.eyebrow}`}
-              style={{ color: C.lime }}
+            <EditorialEyebrow
+              centered={variant === 'centered'}
+              className={config.eyebrow}
             >
-              <span className="h-px w-8" style={{ background: C.lime }} aria-hidden="true" />
               {eyebrow}
-            </motion.div>
+            </EditorialEyebrow>
           )}
 
           {/* Title */}
-          <motion.h2
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
+          <EditorialHeading
+            as="h2"
+            variant="words"
+            text={title}
+            delay={0.06}
             className={`font-black leading-tight tracking-[-0.04em] mb-6 ${config.title}`}
             style={{ color: C.white }}
-          >
-            {title}
-          </motion.h2>
+          />
 
           {/* Description */}
           {description && (
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+            <EditorialSubtext
+              delay={0.14}
               className={`leading-relaxed mb-8 max-w-2xl ${variant === 'centered' ? 'mx-auto' : ''} ${config.description}`}
               style={{ color: C.wa(0.7) }}
             >
               {description}
-            </motion.p>
+            </EditorialSubtext>
           )}
 
           {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
+          <Reveal
+            direction="up"
+            distance={MOTION_DISTANCE.sm}
+            delay={0.18}
             className={`flex flex-col sm:flex-row gap-4 ${variant === 'centered' ? 'justify-center' : 'justify-start'}`}
           >
             {/* Primary CTA */}
@@ -235,7 +230,7 @@ const CTA: React.FC<CTAProps> = ({
                 <span>{secondaryLabel}</span>
               </a>
             )}
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>

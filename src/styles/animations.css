@@ -1,0 +1,191 @@
+/* ==========================================================================
+   VELNIX SOLUTIONS — CENTRALIZED MOTION & ANIMATION FOUNDATION
+   GPU-composited (transform & opacity only), accessible, reduced-motion safe
+   ========================================================================== */
+
+:root {
+  /* Brand Identity Tokens */
+  --velnix-bg-black: #050505;
+  --velnix-bg-graphite: #111111;
+  --velnix-accent-lime: #B6FF00;
+  --velnix-text-white: #FFFFFF;
+  --velnix-text-secondary: #A3A3A3;
+
+  /* Motion Durations */
+  --velnix-duration-instant: 120ms;
+  --velnix-duration-fast: 200ms;
+  --velnix-duration-base: 450ms;
+  --velnix-duration-slow: 650ms;
+  --velnix-duration-dramatic: 850ms;
+
+  /* Motion Easings */
+  --velnix-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --velnix-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --velnix-ease-sharp: cubic-bezier(0.2, 0, 0, 1);
+  --velnix-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Motion Distances */
+  --velnix-distance-xs: 8px;
+  --velnix-distance-sm: 16px;
+  --velnix-distance-md: 24px;
+  --velnix-distance-lg: 40px;
+
+  /* Stagger Delays */
+  --velnix-stagger-tight: 40ms;
+  --velnix-stagger-base: 80ms;
+  --velnix-stagger-relaxed: 120ms;
+}
+
+/* --------------------------------------------------------------------------
+   GPU Compositing & Performance Helpers
+   -------------------------------------------------------------------------- */
+.velnix-gpu {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.velnix-transition-transform {
+  transition-property: transform, opacity;
+  transition-duration: var(--velnix-duration-fast);
+  transition-timing-function: var(--velnix-ease-out);
+}
+
+/* --------------------------------------------------------------------------
+   Reusable CSS Keyframes (Transform & Opacity Only)
+   -------------------------------------------------------------------------- */
+@keyframes velnixFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes velnixFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--velnix-distance-md), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes velnixFadeDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--velnix-distance-md) * -1), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes velnixScaleIn {
+  from {
+    opacity: 0;
+    transform: scale3d(0.96, 0.96, 1);
+  }
+  to {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes velnixShimmer {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Utility Animation Classes
+   -------------------------------------------------------------------------- */
+.velnix-animate-fade-in {
+  animation: velnixFadeIn var(--velnix-duration-base) var(--velnix-ease-out) both;
+}
+
+.velnix-animate-fade-up {
+  animation: velnixFadeUp var(--velnix-duration-base) var(--velnix-ease-out) both;
+}
+
+.velnix-animate-fade-down {
+  animation: velnixFadeDown var(--velnix-duration-base) var(--velnix-ease-out) both;
+}
+
+.velnix-animate-scale-in {
+  animation: velnixScaleIn var(--velnix-duration-base) var(--velnix-ease-out) both;
+}
+
+/* Interactive Lift Utility (hover only on fine pointer devices) */
+.velnix-hover-lift {
+  transition: transform var(--velnix-duration-fast) var(--velnix-ease-out),
+    border-color var(--velnix-duration-fast) var(--velnix-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .velnix-hover-lift:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.velnix-hover-lift:active {
+  transform: translate3d(0, 0, 0) scale(0.985);
+}
+
+/* Accessible Velnix Lime Focus Ring */
+.velnix-focus-ring:focus-visible {
+  outline: 2px solid var(--velnix-accent-lime);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion Accessibility
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .velnix-gpu {
+    will-change: auto;
+  }
+
+  .velnix-animate-fade-in,
+  .velnix-animate-fade-up,
+  .velnix-animate-fade-down,
+  .velnix-animate-scale-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .velnix-transition-transform,
+  .velnix-hover-lift {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+
+  .velnix-hover-lift:hover,
+  .velnix-hover-lift:active {
+    transform: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   No-JS Progressive Visibility Fallback
+   -------------------------------------------------------------------------- */
+@media (scripting: none) {
+  .velnix-animate-fade-in,
+  .velnix-animate-fade-up,
+  .velnix-animate-fade-down,
+  .velnix-animate-scale-in,
+  [data-velnix-reveal] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

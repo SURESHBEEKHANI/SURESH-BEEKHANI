@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  EditorialEyebrow,
+  EditorialHeading,
+  EditorialSubtext,
+  MOTION_DISTANCE,
+  Reveal,
+} from '@/components/animations';
 // ─────────────────────────────────────────────────────────────────────────────
 // BRAND TOKENS (Velnix Locked Color System)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -256,6 +263,7 @@ const Testimonials = () => {
 
   return (
     <section
+      id="testimonials"
       className="relative overflow-hidden py-16 font-display antialiased sm:py-20 lg:py-24"
       style={{ color: C.white }}
       aria-label="Client Proof & Testimonials"
@@ -267,24 +275,20 @@ const Testimonials = () => {
         ══════════════════════════════════════════════════════ */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-6 border-b border-white/10">
           <div>
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em]"
-              style={{ color: C.lime }}
-            >
-              <span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />
+            <EditorialEyebrow className="mb-7">
               Client Testimonials
-            </motion.div>
+            </EditorialEyebrow>
 
-            <h2 className="max-w-2xl text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl">
-              Built with Velnix. <span style={{ color: C.lime }}>Proven in the real world</span>
-            </h2>
-            <p className="mt-3 max-w-lg text-base text-white/60 leading-relaxed">
+            <EditorialHeading
+              as="h2"
+              variant="words"
+              text="Built with Velnix."
+              accentText="Proven in the real world"
+              className="max-w-2xl text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl"
+            />
+            <EditorialSubtext className="mt-3 max-w-lg text-base text-white/60 leading-relaxed">
               Real stories from leaders who trust Velnix to build and scale high-impact software.
-            </p>
+            </EditorialSubtext>
           </div>
 
         </div>
@@ -292,10 +296,11 @@ const Testimonials = () => {
         {/* ══════════════════════════════════════════════════════
             TESTIMONIAL CARDS (AUTO-PLAY 5s)
         ══════════════════════════════════════════════════════ */}
-        <div
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
+        <Reveal direction="up" distance={MOTION_DISTANCE.sm} amount="some">
+          <div
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
           <AnimatePresence mode="wait">
             <motion.div
               key={activeIndex}
@@ -354,7 +359,8 @@ const Testimonials = () => {
               <ChevronRight size={16} />
             </button>
           </div>
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

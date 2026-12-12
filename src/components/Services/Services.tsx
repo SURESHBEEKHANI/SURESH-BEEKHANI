@@ -1,12 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Sparkles, Zap, Shield, Target, Users, TrendingUp,
-  Globe, Smartphone, Cloud, Server, Database, Bot, ArrowRight, CheckCircle2,
-  Brain, MessageSquare, Eye, FileText, Cpu, Workflow
+  Sparkles, Zap, Shield, Target,
+  Smartphone, Cloud, Server, Database, Bot, ArrowRight,
+  Brain, MessageSquare, Workflow
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { useScrollAnimation, useReducedMotion } from '@/hooks/useAnimations';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Link } from 'react-router-dom';
+import {
+  EditorialEyebrow,
+  EditorialHeading,
+  EditorialSubtext,
+  MOTION_DISTANCE,
+  MOTION_DURATION,
+  MOTION_EASING,
+  MOTION_SPRING,
+  MOTION_STAGGER,
+  Reveal,
+  StaggerContainer,
+  StaggerItem,
+} from '@/components/animations';
 
 /* ─────────────────────────────────────────────────────────────
    VELNIX COLOR SYSTEM — LOCKED
@@ -223,143 +235,248 @@ const CORE_SERVICES: CoreService[] = [
 ];
 
 /* ─────────────────────────────────────────────────────────────
-   SERVICE SVG VISUALIZATIONS
-   Each service gets a unique, purpose-built SVG using only
-   Velnix colors. All decorative → aria-hidden.
+   SERVICE CARD — Dark Graphite Editorial Card Motion
 ───────────────────────────────────────────────────────────── */
-const ServiceVisual: React.FC<{ serviceId: string; featured?: boolean }> = ({ serviceId, featured }) => {
-  const s = featured ? 160 : 64;
-  const stroke = featured ? 1.5 : 1;
-  const nodeR = featured ? 4 : 2.5;
-
-  const commonProps = {
-    width: s,
-    height: s,
-    viewBox: `0 0 ${s} ${s}`,
-    fill: 'none',
-    'aria-hidden': true as const,
-    className: 'flex-shrink-0',
-  };
-
-  switch (serviceId) {
-    /* Shield with checkmarks — AI Audit */
-    case 'ai-audit':
-      return (
-        <svg {...commonProps}>
-          <path d={`M${s * 0.5},${s * 0.15} L${s * 0.75},${s * 0.3} L${s * 0.7},${s * 0.7} L${s * 0.5},${s * 0.85} L${s * 0.3},${s * 0.7} L${s * 0.25},${s * 0.3} Z`} stroke={C.LIME} strokeWidth={stroke} opacity={0.7} fill={C.LIME} fillOpacity={0.1} />
-          <path d={`M${s * 0.38},${s * 0.46} L${s * 0.44},${s * 0.52} L${s * 0.54},${s * 0.38}`} stroke={C.LIME} strokeWidth={stroke * 1.2} strokeLinecap="round" strokeLinejoin="round" />
-          <path d={`M${s * 0.38},${s * 0.58} L${s * 0.44},${s * 0.64} L${s * 0.54},${s * 0.5}`} stroke={C.DEEP_GREEN} strokeWidth={stroke * 1.2} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-
-    /* Robot head — Agentic AI */
-    case 'agentic-ai':
-      return (
-        <svg {...commonProps}>
-          <rect x={s * 0.25} y={s * 0.3} width={s * 0.5} height={s * 0.45} rx={s * 0.08} stroke={C.LIME} strokeWidth={stroke} opacity={0.7} fill={C.LIME} fillOpacity={0.08} />
-          <circle cx={s * 0.38} cy={s * 0.45} r={nodeR * 1.2} fill={C.LIME} opacity={0.9} />
-          <circle cx={s * 0.62} cy={s * 0.45} r={nodeR * 1.2} fill={C.LIME} opacity={0.9} />
-          <line x1={s * 0.5} y1={s * 0.3} x2={s * 0.5} y2={s * 0.2} stroke={C.LIME} strokeWidth={stroke * 0.6} opacity={0.6} />
-          <circle cx={s * 0.5} cy={s * 0.2} r={nodeR * 0.8} fill={C.DEEP_GREEN} opacity={0.8} />
-        </svg>
-      );
-
-    /* Workflow chain — AI Automation */
-    case 'ai-automation':
-      return (
-        <svg {...commonProps}>
-          {[[0.15, 0.5], [0.4, 0.3], [0.4, 0.7], [0.65, 0.5], [0.88, 0.5]].map(([x, y], i) => (
-            <React.Fragment key={`auto-${i}`}>
-              <circle cx={s * x} cy={s * y} r={nodeR * 1.3} fill={i === 4 ? C.DEEP_GREEN : C.LIME} opacity={0.9} />
-              {i < 4 && (
-                <circle cx={s * x} cy={s * y} r={nodeR * 2.2} stroke={C.LIME} strokeWidth={stroke * 0.5} opacity={0.3} fill="none" />
-              )}
-            </React.Fragment>
-          ))}
-          <line x1={s * 0.15} y1={s * 0.5} x2={s * 0.4} y2={s * 0.3} stroke={C.LIME} strokeWidth={stroke * 0.6} opacity={0.5} />
-          <line x1={s * 0.15} y1={s * 0.5} x2={s * 0.4} y2={s * 0.7} stroke={C.LIME} strokeWidth={stroke * 0.6} opacity={0.5} />
-          <line x1={s * 0.4} y1={s * 0.3} x2={s * 0.65} y2={s * 0.5} stroke={C.LIME} strokeWidth={stroke * 0.6} opacity={0.5} />
-          <line x1={s * 0.4} y1={s * 0.7} x2={s * 0.65} y2={s * 0.5} stroke={C.LIME} strokeWidth={stroke * 0.6} opacity={0.5} />
-          <line x1={s * 0.65} y1={s * 0.5} x2={s * 0.85} y2={s * 0.5} stroke={C.DEEP_GREEN} strokeWidth={stroke} opacity={0.6} />
-          <polygon points={`${s * 0.83},${s * 0.46} ${s * 0.9},${s * 0.5} ${s * 0.83},${s * 0.54}`} fill={C.DEEP_GREEN} opacity={0.6} />
-        </svg>
-      );
-
-    /* Neural network — AI Development */
-    case 'ai-development':
-      return (
-        <svg {...commonProps}>
-          {[0.2, 0.4, 0.6, 0.8].map((y, i) => (
-            <circle key={`l1-${i}`} cx={s * 0.2} cy={s * y} r={nodeR * 1.2} fill={C.LIME} opacity={0.9} />
-          ))}
-          {[0.25, 0.5, 0.75].map((y, i) => (
-            <circle key={`l2-${i}`} cx={s * 0.5} cy={s * y} r={nodeR * 1.4} fill={C.LIME} />
-          ))}
-          {[0.35, 0.65].map((y, i) => (
-            <circle key={`l3-${i}`} cx={s * 0.8} cy={s * y} r={nodeR * 1.2} fill={C.DEEP_GREEN} opacity={0.95} />
-          ))}
-        </svg>
-      );
-
-    default:
-      return (
-        <svg {...commonProps}>
-          <circle cx={s * 0.5} cy={s * 0.5} r={s * 0.2} stroke={C.LIME} strokeWidth={stroke} opacity={0.3} fill="none" />
-          <circle cx={s * 0.5} cy={s * 0.5} r={s * 0.06} fill={C.LIME} opacity={0.5} />
-        </svg>
-      );
-  }
-};
-/* ─────────────────────────────────────────────────────────────
-   SERVICE ROW - Direct Navigation (No Expansion)
-───────────────────────────────────────────────────────────── */
-const ServiceRow: React.FC<{
+const ServiceCard: React.FC<{
   service: CoreService;
   index: number;
-  prefersReducedMotion: boolean;
-  isInView: boolean;
-  onNavigate: (route: string) => void;
-}> = ({ service, index, prefersReducedMotion, isInView, onNavigate }) => {
-  const handleClick = () => {
-    const firstCapabilityWithRoute = service.capabilities.find(cap => cap.route);
-    if (firstCapabilityWithRoute) {
-      onNavigate(firstCapabilityWithRoute.route!);
-    }
-  };
+  isExpandedCard: boolean;
+  canHover: boolean;
+}> = ({ service, index, isExpandedCard, canHover }) => {
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
 
-  return (
-    <motion.article
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.45, delay: 0.12 + index * 0.045, ease: [0.22, 1, 0.36, 1] }}
-      className="group w-full border-t last:border-b transition-all duration-300 hover:border-[#B6FF00]/40 hover:bg-[#B6FF00]/5 cursor-pointer"
-      style={{
-        borderColor: 'rgba(255, 255, 255, 0.14)',
+  const isActive = (canHover && isHovered) || isFocused;
+  const primaryRoute = service.capabilities.find((cap) => cap.route)?.route ?? '/contact';
+  const ServiceIcon = service.icon;
+  const previewCapabilities = service.capabilities.slice(0, 3);
+
+  const cardInner = (
+    <motion.div
+      className="relative h-full"
+      animate={
+        prefersReducedMotion
+          ? undefined
+          : isActive
+            ? { y: -4, scale: 1.01 }
+            : { y: 0, scale: 1 }
+      }
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASING.out }}
+      onHoverStart={() => {
+        if (canHover) setIsHovered(true);
       }}
-      onClick={handleClick}
+      onHoverEnd={() => setIsHovered(false)}
     >
-      <div className="flex w-full items-center gap-4 px-4 py-6 text-left sm:gap-8 sm:px-6 sm:py-8 lg:gap-12 lg:px-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))] lg:py-9">
-        <span className="w-8 shrink-0 font-mono text-xs tracking-[0.12em] transition-colors duration-300 group-hover:text-[#B6FF00] sm:w-10 sm:text-xs" style={{ color: 'rgba(255,255,255,0.38)' }}>
-          {service.num}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.24em] transition-colors duration-300 group-hover:text-[#B6FF00]" style={{ color: 'rgba(255,255,255,0.38)' }}>
-            {service.tag}
-          </span>
-          <span className="block text-lg font-black leading-tight tracking-[-0.04em] text-white transition-colors duration-300 group-hover:text-[#B6FF00] sm:text-xl lg:text-2xl">
+      <Link
+        to={primaryRoute}
+        aria-label={`${service.title} — ${service.tag}`}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className="group relative flex h-full flex-col overflow-hidden rounded-xl border p-6 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] sm:p-7"
+        style={{
+          backgroundColor: isActive ? '#151515' : C.GRAPHITE,
+          borderColor: isActive ? 'rgba(182, 255, 0, 0.45)' : 'rgba(255, 255, 255, 0.09)',
+        }}
+      >
+        {/* Subtle controlled ambient surface wash */}
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          initial={false}
+          animate={{ opacity: isActive ? 1 : 0 }}
+          transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASING.out }}
+          style={{
+            background:
+              'radial-gradient(120% 90% at 0% 0%, rgba(182, 255, 0, 0.065) 0%, rgba(182, 255, 0, 0.015) 45%, transparent 72%)',
+          }}
+        />
+
+        {/* Animated lime top hairline border */}
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left"
+          initial={false}
+          animate={{
+            scaleX: isActive ? 1 : 0,
+            opacity: isActive ? 1 : 0,
+          }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0.01 }
+              : { duration: MOTION_DURATION.fast, ease: MOTION_EASING.out }
+          }
+          style={{ backgroundColor: C.LIME }}
+        />
+
+        {/* Card Top Row: Number + Animated Icon */}
+        <div className="relative z-10 mb-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span
+              className="font-mono text-xs font-semibold tracking-[0.16em] transition-colors duration-200"
+              style={{ color: isActive ? C.LIME : 'rgba(255, 255, 255, 0.42)' }}
+            >
+              {service.num}
+            </span>
+            <span
+              className="text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-200"
+              style={{ color: isActive ? 'rgba(182, 255, 0, 0.9)' : 'rgba(255, 255, 255, 0.48)' }}
+            >
+              {service.tag}
+            </span>
+          </div>
+
+          <motion.div
+            aria-hidden="true"
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : isActive
+                  ? { y: -2, scale: 1.06 }
+                  : { y: 0, scale: 1 }
+            }
+            transition={MOTION_SPRING.snappy}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200"
+            style={{
+              backgroundColor: isActive ? 'rgba(182, 255, 0, 0.12)' : '#0A0A0A',
+              borderColor: isActive ? 'rgba(182, 255, 0, 0.45)' : 'rgba(255, 255, 255, 0.1)',
+              color: isActive ? C.LIME : 'rgba(255, 255, 255, 0.78)',
+            }}
+          >
+            <motion.span
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : isActive
+                    ? { rotate: -6 }
+                    : { rotate: 0 }
+              }
+              transition={MOTION_SPRING.snappy}
+              className="inline-flex items-center justify-center"
+            >
+              <ServiceIcon size={18} strokeWidth={1.8} />
+            </motion.span>
+          </motion.div>
+        </div>
+
+        {/* Title & Description */}
+        <div className="relative z-10 flex-1">
+          <h3
+            className="mb-3 text-xl font-black leading-snug tracking-[-0.03em] transition-colors duration-200 sm:text-[22px]"
+            style={{ color: isActive ? C.LIME : C.WHITE }}
+          >
             {service.title}
-          </span>
-        </span>
-        <span className="hidden md:block min-w-0 flex-1 max-w-md">
-          <p className="text-sm leading-relaxed transition-colors duration-300" style={{ color: 'rgba(255,255,255,0.65)' }}>
+          </h3>
+
+          <p
+            className="text-sm leading-relaxed transition-colors duration-200"
+            style={{ color: isActive ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.58)' }}
+          >
             {service.description}
           </p>
-        </span>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 group-hover:bg-[#B6FF00] group-hover:text-[#050505] sm:h-10 sm:w-10" style={{ borderColor: C.DEEP_GREEN, background: C.DEEP_GREEN, color: C.BLACK }}>
-          <ArrowRight size={16} />
-        </span>
-      </div>
-    </motion.article>
+
+          {/* Subtle Capability Tags Reveal */}
+          <div className="mt-5 flex flex-wrap gap-1.5">
+            {previewCapabilities.map((cap) => (
+              <span
+                key={cap.name}
+                className="rounded border px-2.5 py-1 text-[11px] font-medium transition-colors duration-200"
+                style={{
+                  borderColor: isActive ? 'rgba(182, 255, 0, 0.24)' : 'rgba(255, 255, 255, 0.08)',
+                  backgroundColor: isActive ? 'rgba(182, 255, 0, 0.06)' : 'rgba(255, 255, 255, 0.025)',
+                  color: isActive ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.58)',
+                }}
+              >
+                {cap.name}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Footer Action Row — Aligned across cards */}
+        <div
+          className="relative z-10 mt-6 flex items-center justify-between border-t pt-4 transition-colors duration-200"
+          style={{
+            borderColor: isActive ? 'rgba(182, 255, 0, 0.22)' : 'rgba(255, 255, 255, 0.08)',
+          }}
+        >
+          <motion.span
+            initial={false}
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : canHover
+                  ? { opacity: isActive ? 1 : 0.7, x: isActive ? 2 : 0 }
+                  : { opacity: 0.9, x: 0 }
+            }
+            transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASING.out }}
+            className="text-xs font-bold uppercase tracking-[0.16em] transition-colors duration-200"
+            style={{ color: isActive ? C.LIME : 'rgba(255, 255, 255, 0.65)' }}
+          >
+            Explore Service
+          </motion.span>
+
+          <motion.span
+            aria-hidden="true"
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : isActive
+                  ? { scale: 1.05 }
+                  : { scale: 1 }
+            }
+            transition={MOTION_SPRING.snappy}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-200"
+            style={{
+              backgroundColor: isActive ? C.LIME : 'rgba(255, 255, 255, 0.04)',
+              borderColor: isActive ? C.LIME : 'rgba(255, 255, 255, 0.14)',
+              color: isActive ? C.BLACK : C.LIME,
+            }}
+          >
+            <motion.span
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : isActive
+                    ? { x: 2 }
+                    : { x: 0 }
+              }
+              transition={MOTION_SPRING.snappy}
+              className="inline-flex items-center justify-center"
+            >
+              <ArrowRight size={15} strokeWidth={2.2} />
+            </motion.span>
+          </motion.span>
+        </div>
+      </Link>
+    </motion.div>
+  );
+
+  if (isExpandedCard) {
+    return (
+      <Reveal
+        as="article"
+        immediate
+        direction="up"
+        distance={MOTION_DISTANCE.sm}
+        delay={Math.max(0, index - 6) * MOTION_STAGGER.tight}
+        className="h-full"
+      >
+        {cardInner}
+      </Reveal>
+    );
+  }
+
+  return (
+    <StaggerItem
+      as="article"
+      direction="up"
+      distance={MOTION_DISTANCE.sm}
+      className="h-full"
+    >
+      {cardInner}
+    </StaggerItem>
   );
 };
 
@@ -367,23 +484,25 @@ const ServiceRow: React.FC<{
    MAIN SERVICES COMPONENT
 ───────────────────────────────────────────────────────────── */
 const Services = () => {
-  const navigate = useNavigate();
-  const prefersReducedMotion = useReducedMotion();
-  const { ref, isInView } = useScrollAnimation({ threshold: 0.05, triggerOnce: true });
   const [showAll, setShowAll] = useState(false);
+  const [canHover, setCanHover] = useState(false);
 
-  const handleNavigate = (route: string) => {
-    if (route) navigate(route);
-  };
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const sync = () => setCanHover(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
-  const displayedServices = showAll ? CORE_SERVICES : CORE_SERVICES.slice(0, 5);
-  const hasMore = CORE_SERVICES.length > 5;
+  const displayedServices = showAll ? CORE_SERVICES : CORE_SERVICES.slice(0, 6);
+  const hasMore = CORE_SERVICES.length > 6;
 
   return (
     <section
-      ref={ref}
       id="services"
-      className="relative overflow-hidden pb-8 pt-12 font-display scroll-mt-20 md:pb-10 md:pt-16 lg:pb-12 lg:pt-20"
+      className="relative overflow-hidden py-16 font-display scroll-mt-20 sm:py-20 lg:py-24"
       style={{ background: C.BLACK }}
       aria-label="Services We Offer"
     >
@@ -392,82 +511,76 @@ const Services = () => {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
-          background: 'radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.22) 0%, rgba(125,204,0,0.07) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.12) 0%, rgba(125,204,0,0.035) 42%, transparent 76%)',
-          filter: 'blur(10px)',
+          background:
+            'radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.16) 0%, rgba(125,204,0,0.05) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.08) 0%, rgba(125,204,0,0.025) 42%, transparent 76%)',
         }}
       />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <motion.div
-          className="mb-4 grid gap-x-8 gap-y-2 pb-0 sm:mb-6 sm:gap-y-3 sm:pb-0 lg:mb-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-x-16 lg:gap-y-3 lg:pb-0"
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#B6FF00] lg:col-span-2">
-            <span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />
+        <div className="mb-10 grid gap-x-8 gap-y-2 pb-0 sm:mb-12 sm:gap-y-3 lg:mb-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-x-16 lg:gap-y-3">
+          <EditorialEyebrow className="mb-5 lg:col-span-2">
             Our Services
-          </div>
+          </EditorialEyebrow>
 
-          <h2
+          <EditorialHeading
+            as="h2"
+            variant="chars"
+            text="Services"
+            accentText="We Offer."
             className="max-w-[18ch] text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl"
             style={{ color: C.WHITE }}
-          >
-            Services{' '}
-            <span style={{ color: C.LIME }}>We Offer.</span>
-          </h2>
+          />
 
           <div className="lg:col-start-1">
-            <p
+            <EditorialSubtext
               className="max-w-xl text-left text-lg leading-8 sm:text-xl"
               style={{ color: 'rgba(255, 255, 255, 0.64)' }}
             >
               From intelligence to automation. Systems that scale.
-            </p>
+            </EditorialSubtext>
           </div>
-        </motion.div>
+        </div>
 
-        <div className="relative left-1/2 w-screen -translate-x-1/2">
+        {/* Aligned Dark Graphite Service Cards Grid */}
+        <StaggerContainer
+          staggerDelay={MOTION_STAGGER.tight}
+          delayChildren={0.06}
+          className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3"
+        >
           <AnimatePresence initial={false}>
             {displayedServices.map((service, index) => (
-              <ServiceRow
+              <ServiceCard
                 key={service.id}
                 service={service}
                 index={index}
-                prefersReducedMotion={prefersReducedMotion}
-                isInView={isInView}
-                onNavigate={handleNavigate}
+                isExpandedCard={index >= 6}
+                canHover={canHover}
               />
             ))}
           </AnimatePresence>
-        </div>
+        </StaggerContainer>
 
         {/* See More Button */}
         {hasMore && (
-          <div className="mt-8 flex justify-center">
+          <Reveal direction="up" distance={MOTION_DISTANCE.sm} delay={0.1} className="mt-10 flex justify-center">
             <button
               type="button"
               onClick={() => setShowAll((prev) => !prev)}
-              className="group inline-flex items-center gap-2.5 rounded-full border-2 px-7 py-3.5 text-sm font-extrabold transition-all duration-300 hover:-translate-y-0.5"
+              className="group inline-flex items-center gap-2.5 rounded-full border-2 px-7 py-3.5 text-sm font-extrabold transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
               style={{
                 borderColor: showAll ? 'rgba(255,255,255,0.2)' : C.LIME,
                 background: showAll ? C.BLACK : C.LIME,
                 color: showAll ? C.WHITE : C.BLACK,
-                boxShadow: showAll ? 'none' : '0 0 30px rgba(182,255,0,0.25)',
               }}
               onMouseEnter={(e) => {
-                if (!showAll) {
-                  e.currentTarget.style.boxShadow = '0 0 45px rgba(182,255,0,0.45)';
-                } else {
+                if (showAll) {
                   e.currentTarget.style.borderColor = C.LIME;
                   e.currentTarget.style.color = C.LIME;
                 }
               }}
               onMouseLeave={(e) => {
-                if (!showAll) {
-                  e.currentTarget.style.boxShadow = '0 0 30px rgba(182,255,0,0.25)';
-                } else {
+                if (showAll) {
                   e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
                   e.currentTarget.style.color = C.WHITE;
                 }
@@ -480,7 +593,7 @@ const Services = () => {
                 style={{ transform: showAll ? 'rotate(180deg)' : 'rotate(0deg)' }}
               />
             </button>
-          </div>
+          </Reveal>
         )}
       </div>
     </section>

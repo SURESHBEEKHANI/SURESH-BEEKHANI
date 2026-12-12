@@ -399,7 +399,7 @@ const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                 src={project.image}
                 alt={`${project.title} project preview`}
                 loading="eager"
-                fetchPriority="high"
+                {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
                 className="max-h-full max-w-full object-contain"
               />
             </div>
