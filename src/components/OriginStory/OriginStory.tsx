@@ -16,6 +16,7 @@ import {
 import { Link } from 'react-router-dom';
 import AnimatedNumber from '@/components/AnimatedNumber';
 import {
+  AnimatedCounter,
   EditorialEyebrow,
   EditorialHeading,
   EditorialSubtext,
@@ -399,7 +400,7 @@ const ImpactMetricRow = ({
 
         <div className="flex items-baseline justify-between gap-3 pl-2">
           <p className="text-3xl font-black leading-none text-[#B6FF00] sm:text-4xl lg:text-[2.75rem]">
-            <AnimatedNumber number={number} />
+            <AnimatedNumber number={number} delay={index * 0.08} />
           </p>
           <span
             aria-hidden="true"
@@ -536,34 +537,33 @@ const IndustryProof = ({
 
 export const ImpactStatsBanner = ({ flush = false }: { flush?: boolean }) => {
   return (
-    <Reveal
-      direction="up"
-      distance={MOTION_DISTANCE.sm}
+    <StaggerContainer
+      staggerDelay={MOTION_STAGGER.base}
       className={
         flush
           ? 'relative w-full bg-[#B6FF00]'
           : 'relative mt-16 w-full bg-[#B6FF00] sm:mt-20 lg:mt-24'
       }
+      aria-label="Company impact statistics"
     >
-      <div
-        className="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-[#050505]/15 sm:grid-cols-4"
-        aria-label="Company impact statistics"
-      >
-        {IMPACT_STATS.map(({ number, label }) => (
-          <div
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-[#050505]/15 sm:grid-cols-4">
+        {IMPACT_STATS.map(({ number, label }, index) => (
+          <StaggerItem
             key={label}
+            direction="up"
+            distance={MOTION_DISTANCE.sm}
             className="bg-[#B6FF00] px-5 py-8 text-center sm:px-6 sm:py-10"
           >
             <p className="text-4xl font-black leading-none tracking-[-0.06em] text-black sm:text-5xl">
-              {number}
+              <AnimatedCounter value={number} delay={index * 0.08} />
             </p>
             <p className="mx-auto mt-3 max-w-[16ch] text-[0.62rem] font-bold uppercase leading-5 tracking-[0.16em] text-black sm:text-[0.7rem]">
               {label}
             </p>
-          </div>
+          </StaggerItem>
         ))}
       </div>
-    </Reveal>
+    </StaggerContainer>
   );
 };
 

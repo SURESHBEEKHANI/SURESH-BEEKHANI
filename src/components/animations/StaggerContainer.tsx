@@ -34,6 +34,7 @@ export interface StaggerContainerProps {
   className?: string;
   style?: CSSProperties;
   id?: string;
+  'aria-label'?: string;
 }
 
 export interface StaggerItemProps {
@@ -78,6 +79,7 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   className,
   style,
   id,
+  'aria-label': ariaLabel,
 }) => {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const shouldDisableMotion =
@@ -97,7 +99,7 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
 
   if (shouldDisableMotion) {
     return (
-      <MotionTag id={id} className={className} style={style}>
+      <MotionTag id={id} aria-label={ariaLabel} className={className} style={style}>
         {children}
       </MotionTag>
     );
@@ -107,6 +109,7 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
     return (
       <MotionTag
         id={id}
+        aria-label={ariaLabel}
         className={className}
         style={style}
         variants={variants}
@@ -121,6 +124,7 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   return (
     <MotionTag
       id={id}
+      aria-label={ariaLabel}
       className={className}
       style={style}
       variants={variants}

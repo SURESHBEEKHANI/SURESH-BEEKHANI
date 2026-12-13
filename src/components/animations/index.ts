@@ -16,6 +16,10 @@ export {
   type ImageRevealProps,
 } from './ImageReveal';
 export {
+  AnimatedCounter,
+  type AnimatedCounterProps,
+} from './AnimatedCounter';
+export {
   EditorialEyebrow,
   EditorialHeading,
   EditorialSubtext,
