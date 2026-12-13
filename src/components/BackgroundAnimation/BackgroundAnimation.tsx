@@ -1978,15 +1978,51 @@ const BackgroundAnimation =
         }
       };
 
+      let inViewport =
+        typeof IntersectionObserver === 'undefined';
+
       const animate = (
         time: number,
       ) => {
+        animationFrame = 0;
+
+        if (
+          !inViewport ||
+          document.hidden ||
+          reducedMotion
+        ) {
+          return;
+        }
+
         draw(time);
 
         animationFrame =
           window.requestAnimationFrame(
             animate,
           );
+      };
+
+      const start = () => {
+        if (
+          !animationFrame &&
+          inViewport &&
+          !document.hidden &&
+          !reducedMotion
+        ) {
+          animationFrame =
+            window.requestAnimationFrame(
+              animate,
+            );
+        }
+      };
+
+      const stop = () => {
+        if (animationFrame) {
+          window.cancelAnimationFrame(
+            animationFrame,
+          );
+          animationFrame = 0;
+        }
       };
 
       const handleMotionPreference =
@@ -2001,10 +2037,37 @@ const BackgroundAnimation =
           ) {
             pointer.targetActive =
               0;
-
+            stop();
             draw(0);
+          } else {
+            start();
           }
         };
+
+      const handleVisibilityChange = () => {
+        if (document.hidden) {
+          stop();
+        } else {
+          start();
+        }
+      };
+
+      const visibilityObserver =
+        typeof IntersectionObserver === 'undefined'
+          ? null
+          : new IntersectionObserver(
+              ([entry]) => {
+                inViewport = entry.isIntersecting;
+                if (inViewport) {
+                  start();
+                } else {
+                  stop();
+                }
+              },
+              { rootMargin: '120px' },
+            );
+
+      visibilityObserver?.observe(canvas);
 
       resize();
 
@@ -2036,20 +2099,22 @@ const BackgroundAnimation =
         clearPointer,
       );
 
+      document.addEventListener(
+        'visibilitychange',
+        handleVisibilityChange,
+      );
+
       reducedMotionQuery.addEventListener(
         'change',
         handleMotionPreference,
       );
 
-      animationFrame =
-        window.requestAnimationFrame(
-          animate,
-        );
+      start();
 
       return () => {
-        window.cancelAnimationFrame(
-          animationFrame,
-        );
+        stop();
+
+        visibilityObserver?.disconnect();
 
         window.removeEventListener(
           'resize',
@@ -2071,6 +2136,11 @@ const BackgroundAnimation =
           clearPointer,
         );
 
+        document.removeEventListener(
+          'visibilitychange',
+          handleVisibilityChange,
+        );
+
         reducedMotionQuery.removeEventListener(
           'change',
           handleMotionPreference,
@@ -2085,6 +2155,7 @@ const BackgroundAnimation =
       >
         <canvas
           ref={canvasRef}
+          data-testid="hero-particle-network"
           className="absolute inset-0 h-full w-full"
         />
 

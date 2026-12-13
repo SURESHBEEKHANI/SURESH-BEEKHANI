@@ -14,6 +14,7 @@ import {
   MOTION_DURATION,
   MOTION_EASING,
 } from '@/components/animations';
+import BackgroundAnimation from '@/components/BackgroundAnimation';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BRAND TOKENS (Velnix Locked Color System)
@@ -33,231 +34,6 @@ const HEADLINE_LINES = [
   { id: 'line-1', text: 'Building the', accent: 'future', suffix: ' ' },
   { id: 'line-2', text: 'of intelligent', accent: '', suffix: 'business.' },
 ] as const;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// SUBTLE AMBIENT PARTICLE NETWORK (CANVAS, GPU-FRIENDLY, PAUSES OFF-SCREEN)
-// ─────────────────────────────────────────────────────────────────────────────
-interface HeroParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  alpha: number;
-  isHub: boolean;
-  phase: number;
-}
-
-interface PointerCoords {
-  x: number;
-  y: number;
-  active: boolean;
-}
-
-const HeroParticleNetwork = ({
-  pointerRef,
-}: {
-  pointerRef: React.MutableRefObject<PointerCoords>;
-}) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const prefersReducedMotion = useReducedMotion() ?? false;
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext('2d', { alpha: true });
-    if (!canvas || !context) return;
-
-    let width = 0;
-    let height = 0;
-    let particles: HeroParticle[] = [];
-    let frameId = 0;
-    let lastFrame = 0;
-    let inViewport = typeof IntersectionObserver === 'undefined';
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-
-    const draw = (delta = 0, timeMs = 0) => {
-      context.clearRect(0, 0, width, height);
-
-      for (const particle of particles) {
-        if (delta > 0) {
-          particle.x += particle.vx * delta;
-          particle.y += particle.vy * delta;
-
-          if (particle.x < -12) particle.x = width + 12;
-          else if (particle.x > width + 12) particle.x = -12;
-          if (particle.y < -12) particle.y = height + 12;
-          else if (particle.y > height + 12) particle.y = -12;
-        }
-      }
-
-      const pointer = pointerRef.current;
-      const pointerRadius = 175;
-      const maxLinkDistance = Math.min(175, Math.max(115, width * 0.125));
-
-      for (let i = 0; i < particles.length; i += 1) {
-        const particle = particles[i];
-
-        for (let j = i + 1; j < particles.length; j += 1) {
-          const other = particles[j];
-          const dx = particle.x - other.x;
-          const dy = particle.y - other.y;
-          const distance = Math.hypot(dx, dy);
-          if (distance >= maxLinkDistance) continue;
-
-          const baseAlpha = (1 - distance / maxLinkDistance) * 0.22;
-          let boostAlpha = 0;
-
-          if (pointer.active) {
-            const midX = (particle.x + other.x) * 0.5;
-            const midY = (particle.y + other.y) * 0.5;
-            const ptrDist = Math.hypot(midX - pointer.x, midY - pointer.y);
-            if (ptrDist < pointerRadius) {
-              boostAlpha = (1 - ptrDist / pointerRadius) * 0.22;
-            }
-          }
-
-          context.beginPath();
-          context.moveTo(particle.x, particle.y);
-          context.lineTo(other.x, other.y);
-          context.strokeStyle =
-            particle.isHub || other.isHub
-              ? `rgba(182, 255, 0, ${Math.min(0.45, baseAlpha * 1.2 + boostAlpha)})`
-              : `rgba(125, 204, 0, ${Math.min(0.38, baseAlpha + boostAlpha)})`;
-          context.lineWidth = particle.isHub && other.isHub ? 0.9 : 0.7;
-          context.stroke();
-        }
-
-        const pulse = prefersReducedMotion
-          ? 0
-          : Math.sin(timeMs * 0.0014 + particle.phase) * 0.12;
-
-        let pointerBoost = 0;
-        if (pointer.active) {
-          const ptrDist = Math.hypot(particle.x - pointer.x, particle.y - pointer.y);
-          if (ptrDist < pointerRadius) {
-            pointerBoost = (1 - ptrDist / pointerRadius) * 0.35;
-          }
-        }
-
-        const nodeAlpha = Math.max(
-          0.2,
-          Math.min(0.95, particle.alpha + pulse + pointerBoost)
-        );
-
-        if (particle.isHub || pointerBoost > 0.12) {
-          context.beginPath();
-          context.arc(
-            particle.x,
-            particle.y,
-            particle.radius * (particle.isHub ? 2.7 : 2.2),
-            0,
-            Math.PI * 2
-          );
-          context.fillStyle = `rgba(182, 255, 0, ${nodeAlpha * 0.14})`;
-          context.fill();
-        }
-
-        context.beginPath();
-        context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-        context.fillStyle = `rgba(182, 255, 0, ${nodeAlpha})`;
-        context.fill();
-      }
-    };
-
-    const resize = () => {
-      const bounds = canvas.getBoundingClientRect();
-      width = bounds.width;
-      height = bounds.height;
-      canvas.width = Math.round(width * pixelRatio);
-      canvas.height = Math.round(height * pixelRatio);
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-      const particleCount = Math.min(72, Math.max(24, Math.round(width / 22)));
-      particles = Array.from({ length: particleCount }, (_, idx) => {
-        const isHub = idx % 5 === 0;
-        return {
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.16,
-          vy: (Math.random() - 0.5) * 0.16,
-          radius: isHub ? 1.85 + Math.random() * 0.65 : 0.9 + Math.random() * 0.8,
-          alpha: isHub ? 0.66 + Math.random() * 0.18 : 0.36 + Math.random() * 0.22,
-          isHub,
-          phase: Math.random() * Math.PI * 2,
-        };
-      });
-      draw(0, performance.now());
-    };
-
-    const render = (time: number) => {
-      frameId = 0;
-      if (!inViewport || document.hidden || prefersReducedMotion) return;
-
-      if (time - lastFrame >= 33) {
-        const delta = lastFrame ? Math.min((time - lastFrame) / 16.67, 2.5) : 1;
-        draw(delta, time);
-        lastFrame = time;
-      }
-      frameId = window.requestAnimationFrame(render);
-    };
-
-    const start = () => {
-      if (!frameId && inViewport && !document.hidden && !prefersReducedMotion) {
-        frameId = window.requestAnimationFrame(render);
-      }
-    };
-
-    const stop = () => {
-      if (frameId) window.cancelAnimationFrame(frameId);
-      frameId = 0;
-      lastFrame = 0;
-    };
-
-    const visibilityObserver =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(
-            ([entry]) => {
-              inViewport = entry.isIntersecting;
-              if (inViewport) start();
-              else stop();
-            },
-            { rootMargin: '120px' }
-          );
-    visibilityObserver?.observe(canvas);
-
-    const resizeObserver =
-      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
-    resizeObserver?.observe(canvas);
-    window.addEventListener('resize', resize, { passive: true });
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) stop();
-      else start();
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    resize();
-    start();
-
-    return () => {
-      stop();
-      visibilityObserver?.disconnect();
-      resizeObserver?.disconnect();
-      window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, [prefersReducedMotion, pointerRef]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      data-testid="hero-particle-network"
-      className="absolute inset-0 h-full w-full opacity-85"
-      aria-hidden="true"
-    />
-  );
-};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FEATURED IN STRIP
@@ -352,7 +128,6 @@ const Hero = () => {
   const [enablePointerFx, setEnablePointerFx] = useState(false);
 
   // Motion values for zero-rerender pointer-reactive ambient light (desktop fine pointer only)
-  const pointerCoordsRef = useRef<PointerCoords>({ x: 0, y: 0, active: false });
   const pointerX = useMotionValue(50);
   const pointerY = useMotionValue(36);
   const smoothX = useSpring(pointerX, { stiffness: 90, damping: 24, mass: 0.8 });
@@ -363,16 +138,12 @@ const Hero = () => {
   useEffect(() => {
     if (prefersReducedMotion || typeof window === 'undefined') {
       setEnablePointerFx(false);
-      pointerCoordsRef.current.active = false;
       return;
     }
 
     const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
     const updatePointerCapability = () => {
       setEnablePointerFx(finePointerQuery.matches);
-      if (!finePointerQuery.matches) {
-        pointerCoordsRef.current.active = false;
-      }
     };
 
     updatePointerCapability();
@@ -390,7 +161,6 @@ const Hero = () => {
     if (!rect.width || !rect.height) return;
     const localX = event.clientX - rect.left;
     const localY = event.clientY - rect.top;
-    pointerCoordsRef.current = { x: localX, y: localY, active: true };
     const xPct = Math.max(0, Math.min(100, (localX / rect.width) * 100));
     const yPct = Math.max(0, Math.min(100, (localY / rect.height) * 100));
     pointerX.set(xPct);
@@ -398,7 +168,6 @@ const Hero = () => {
   };
 
   const handlePointerLeave = () => {
-    pointerCoordsRef.current.active = false;
     if (!enablePointerFx) return;
     pointerX.set(50);
     pointerY.set(36);
@@ -455,12 +224,15 @@ const Hero = () => {
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
           aria-hidden="true"
         >
-          {/* Base ambient studio radial illumination (no heavy CSS blur filters) */}
+          {/* Original 3D constellation network background */}
+          <BackgroundAnimation />
+
+          {/* Base ambient studio radial illumination */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 64% 48% at 24% 26%, rgba(182, 255, 0, 0.08), transparent 72%), radial-gradient(ellipse 52% 46% at 78% 68%, rgba(125, 204, 0, 0.055), transparent 76%)',
+                'radial-gradient(ellipse 64% 48% at 24% 26%, rgba(182, 255, 0, 0.065), transparent 72%), radial-gradient(ellipse 52% 46% at 78% 68%, rgba(125, 204, 0, 0.045), transparent 76%)',
             }}
           />
 
@@ -475,26 +247,12 @@ const Hero = () => {
           {/* Architectural hairline grid */}
           <div className="velnix-hero-grid absolute inset-0" />
 
-          {/* ── 6. DECORATIVE GEOMETRIC ELEMENTS & PARTICLE NETWORK ── */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{
-              delay: prefersReducedMotion ? 0 : 0.34,
-              duration: prefersReducedMotion ? 0.01 : MOTION_DURATION.slow,
-              ease: MOTION_EASING.out,
+          <div
+            className="absolute inset-x-0 top-0 h-px"
+            style={{
+              background: `linear-gradient(90deg, transparent, ${C.limeAlpha(0.14)}, transparent)`,
             }}
-            className="absolute inset-0"
-          >
-            <HeroParticleNetwork pointerRef={pointerCoordsRef} />
-
-            <div
-              className="absolute inset-x-0 top-0 h-px"
-              style={{
-                background: `linear-gradient(90deg, transparent, ${C.limeAlpha(0.14)}, transparent)`,
-              }}
-            />
-          </motion.div>
+          />
 
           {/* Subtle surface grain */}
           <div className="velnix-hero-grain absolute inset-0" />
