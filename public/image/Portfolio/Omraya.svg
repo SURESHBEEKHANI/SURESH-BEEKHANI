@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="omrayaBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11191a"/>
+      <stop offset="1" stop-color="#050707"/>
+    </linearGradient>
+    <linearGradient id="omrayaLime" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d5ff72"/>
+      <stop offset="1" stop-color="#91d72b"/>
+    </linearGradient>
+    <filter id="omrayaShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#000" flood-opacity=".42"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#omrayaBg)"/>
+  <circle cx="1340" cy="165" r="270" fill="#b6ff00" opacity=".05"/>
+  <circle cx="190" cy="825" r="300" fill="#b6ff00" opacity=".04"/>
+  <text x="105" y="120" fill="#f4f7f5" font-family="Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="2">OMRAYA</text>
+  <text x="105" y="158" fill="#9da9a5" font-family="Arial, sans-serif" font-size="18">AI property intelligence &amp; portfolio operations.</text>
+  <g filter="url(#omrayaShadow)">
+    <rect x="105" y="210" width="1390" height="580" rx="36" fill="#101514" stroke="#26302e" stroke-width="2"/>
+    <rect x="105" y="210" width="330" height="580" rx="36" fill="#151c1b"/>
+    <rect x="435" y="210" width="1060" height="580" fill="#0b0f0e"/>
+    <rect x="145" y="255" width="250" height="48" rx="14" fill="#b6ff00" opacity=".12"/>
+    <g fill="#eef4f1" font-family="Arial, sans-serif">
+      <text x="165" y="286" font-size="22" font-weight="700" fill="#b6ff00">Portfolio Hub</text>
+      <text x="165" y="350" font-size="17" opacity=".76">Properties</text>
+      <text x="165" y="398" font-size="17" opacity=".76">Leases &amp; Tenants</text>
+      <text x="165" y="446" font-size="17" opacity=".76">Lead Concierge</text>
+      <text x="165" y="494" font-size="17" opacity=".76">Inspections</text>
+      <text x="165" y="542" font-size="17" opacity=".76">Yield Reports</text>
+      <text x="165" y="590" font-size="17" opacity=".76">AI Insights</text>
+    </g>
+    <text x="480" y="290" fill="#f5f8f6" font-family="Arial, sans-serif" font-size="25" font-weight="700">Portfolio Command</text>
+    <text x="480" y="322" fill="#87938f" font-family="Arial, sans-serif" font-size="16">Unified occupancy, lease renewals, and AI property brief</text>
+    <rect x="480" y="365" width="300" height="155" rx="22" fill="#151d1b" stroke="#29332f"/>
+    <text x="510" y="406" fill="#95a29d" font-family="Arial, sans-serif" font-size="15">Active Portfolio</text>
+    <text x="510" y="462" fill="#f7faf8" font-family="Arial, sans-serif" font-size="36" font-weight="700">142 Units</text>
+    <rect x="510" y="487" width="112" height="24" rx="12" fill="url(#omrayaLime)"/>
+    <text x="526" y="504" fill="#18200f" font-family="Arial, sans-serif" font-size="12" font-weight="700">AI Synced</text>
+    <rect x="805" y="365" width="300" height="155" rx="22" fill="#151d1b" stroke="#29332f"/>
+    <text x="835" y="406" fill="#95a29d" font-family="Arial, sans-serif" font-size="15">Occupancy Rate</text>
+    <text x="835" y="462" fill="#f7faf8" font-family="Arial, sans-serif" font-size="36" font-weight="700">94.2%</text>
+    <rect x="835" y="487" width="240" height="8" rx="4" fill="#29332f"/>
+    <rect x="835" y="487" width="218" height="8" rx="4" fill="url(#omrayaLime)"/>
+    <rect x="1130" y="365" width="320" height="155" rx="22" fill="#151d1b" stroke="#29332f"/>
+    <text x="1160" y="406" fill="#95a29d" font-family="Arial, sans-serif" font-size="15">Lease Readiness</text>
+    <text x="1160" y="462" fill="#f7faf8" font-family="Arial, sans-serif" font-size="36" font-weight="700">86%</text>
+    <circle cx="1400" cy="447" r="42" fill="none" stroke="#29332f" stroke-width="10"/>
+    <circle cx="1400" cy="447" r="42" fill="none" stroke="#b6ff00" stroke-width="10" stroke-linecap="round" stroke-dasharray="224 264" transform="rotate(-90 1400 447)"/>
+    <rect x="480" y="548" width="625" height="205" rx="22" fill="#151d1b" stroke="#29332f"/>
+    <text x="510" y="590" fill="#f5f8f6" font-family="Arial, sans-serif" font-size="18" font-weight="700">Net portfolio yield trend</text>
+    <g stroke="#29332f" stroke-width="1">
+      <line x1="510" y1="625" x2="1068" y2="625"/>
+      <line x1="510" y1="670" x2="1068" y2="670"/>
+      <line x1="510" y1="715" x2="1068" y2="715"/>
+    </g>
+    <polyline points="510,708 585,688 660,674 735,650 810,658 885,622 960,608 1068,586" fill="none" stroke="#b6ff00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1068" cy="586" r="8" fill="#d5ff72"/>
+    <rect x="1130" y="548" width="320" height="205" rx="22" fill="#151d1b" stroke="#29332f"/>
+    <text x="1160" y="590" fill="#f5f8f6" font-family="Arial, sans-serif" font-size="18" font-weight="700">Priority actions</text>
+    <g fill="#eef4f1" font-family="Arial, sans-serif">
+      <circle cx="1180" cy="645" r="20" fill="#b6ff00" opacity=".16"/>
+      <text x="1210" y="641" font-size="15" font-weight="700">Marina Tower 14B</text>
+      <text x="1210" y="662" fill="#87938f" font-size="13">Renewal review</text>
+      <text x="1420" y="653" text-anchor="end" font-size="14" font-weight="700" fill="#b6ff00">Due</text>
+      <circle cx="1180" cy="710" r="20" fill="#b6ff00" opacity=".16"/>
+      <text x="1210" y="706" font-size="15" font-weight="700">Creek View 08A</text>
+      <text x="1210" y="727" fill="#87938f" font-size="13">AI prospect brief</text>
+      <text x="1420" y="718" text-anchor="end" font-size="14" font-weight="700" fill="#b6ff00">Ready</text>
+    </g>
+  </g>
+</svg>

@@ -7,6 +7,9 @@ import {
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import {
+  EditorialEyebrow,
+  EditorialHeading,
+  EditorialSubtext,
   MOTION_EASING,
   supportsScrollObserver,
 } from '@/components/animations';
@@ -235,24 +238,52 @@ const ServiceRow: React.FC<{
 }> = ({ service, index, shouldDisableMotion }) => {
   const targetRoute = service.capabilities.find((cap) => cap.route)?.route ?? '/contact';
   const isExpandedRow = index >= 5;
+  const rowDelay = shouldDisableMotion
+    ? 0
+    : isExpandedRow
+      ? Math.max(0, index - 5) * 0.045
+      : 0.1 + index * 0.045;
+
+  const rowTriggerProps = shouldDisableMotion
+    ? {}
+    : isExpandedRow
+      ? { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 } }
+      : {
+          initial: { opacity: 0, y: 18 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, amount: 'some' as const },
+        };
+
+  const textTriggerProps = (offset: number, yFrom: number | string) =>
+    shouldDisableMotion
+      ? {}
+      : isExpandedRow
+        ? {
+            initial: { opacity: 0, y: yFrom },
+            animate: { opacity: 1, y: typeof yFrom === 'string' ? '0%' : 0 },
+            transition: {
+              duration: 0.46,
+              delay: rowDelay + offset,
+              ease: MOTION_EASING.out,
+            },
+          }
+        : {
+            initial: { opacity: 0, y: yFrom },
+            whileInView: { opacity: 1, y: typeof yFrom === 'string' ? '0%' : 0 },
+            viewport: { once: true, amount: 'some' as const },
+            transition: {
+              duration: 0.46,
+              delay: rowDelay + offset,
+              ease: MOTION_EASING.out,
+            },
+          };
 
   return (
     <motion.article
-      initial={shouldDisableMotion ? false : { opacity: 0, y: 18 }}
-      animate={isExpandedRow && !shouldDisableMotion ? { opacity: 1, y: 0 } : undefined}
-      whileInView={!isExpandedRow && !shouldDisableMotion ? { opacity: 1, y: 0 } : undefined}
-      viewport={
-        isExpandedRow || shouldDisableMotion
-          ? undefined
-          : { once: true, amount: 'some' }
-      }
+      {...rowTriggerProps}
       transition={{
         duration: shouldDisableMotion ? 0.01 : 0.45,
-        delay: shouldDisableMotion
-          ? 0
-          : isExpandedRow
-            ? Math.max(0, index - 5) * 0.045
-            : 0.12 + index * 0.045,
+        delay: rowDelay,
         ease: MOTION_EASING.out,
       }}
       className="group w-full border-t last:border-b transition-all duration-300 hover:border-[#B6FF00]/40 hover:bg-[#B6FF00]/5"
@@ -264,30 +295,40 @@ const ServiceRow: React.FC<{
         to={targetRoute}
         className="flex w-full items-center gap-4 px-4 py-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B6FF00] sm:gap-8 sm:px-6 sm:py-8 lg:gap-12 lg:px-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))] lg:py-9"
       >
-        <span
+        <motion.span
+          {...textTriggerProps(0.03, 8)}
           className="w-8 shrink-0 font-mono text-xs tracking-[0.12em] transition-colors duration-300 group-hover:text-[#B6FF00] group-focus-visible:text-[#B6FF00] sm:w-10 sm:text-xs"
           style={{ color: 'rgba(255,255,255,0.38)' }}
         >
           {service.num}
-        </span>
+        </motion.span>
         <span className="min-w-0 flex-1">
-          <span
-            className="mb-1 block text-[10px] font-bold uppercase tracking-[0.24em] transition-colors duration-300 group-hover:text-[#B6FF00] group-focus-visible:text-[#B6FF00]"
-            style={{ color: 'rgba(255,255,255,0.38)' }}
-          >
-            {service.tag}
+          <span className="mb-1 block overflow-hidden">
+            <motion.span
+              {...textTriggerProps(0.05, '100%')}
+              className="block text-[10px] font-bold uppercase tracking-[0.24em] transition-colors duration-300 group-hover:text-[#B6FF00] group-focus-visible:text-[#B6FF00]"
+              style={{ color: 'rgba(255,255,255,0.38)' }}
+            >
+              {service.tag}
+            </motion.span>
           </span>
-          <span className="block text-lg font-black leading-tight tracking-[-0.04em] text-white transition-colors duration-300 group-hover:text-[#B6FF00] group-focus-visible:text-[#B6FF00] sm:text-xl lg:text-2xl">
-            {service.title}
+          <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+            <motion.span
+              {...textTriggerProps(0.09, '100%')}
+              className="block text-lg font-black leading-tight tracking-[-0.04em] text-white transition-all duration-300 group-hover:translate-x-1 group-hover:text-[#B6FF00] group-focus-visible:translate-x-1 group-focus-visible:text-[#B6FF00] sm:text-xl lg:text-2xl will-change-transform"
+            >
+              {service.title}
+            </motion.span>
           </span>
         </span>
         <span className="hidden md:block min-w-0 flex-1 max-w-md">
-          <p
-            className="text-sm leading-relaxed transition-colors duration-300 group-hover:text-white/80"
+          <motion.p
+            {...textTriggerProps(0.13, 10)}
+            className="text-sm leading-relaxed transition-colors duration-300 group-hover:text-white/85"
             style={{ color: 'rgba(255,255,255,0.65)' }}
           >
             {service.description}
-          </p>
+          </motion.p>
         </span>
         <span
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 group-hover:bg-[#B6FF00] group-hover:text-[#050505] group-focus-visible:bg-[#B6FF00] group-focus-visible:text-[#050505] sm:h-10 sm:w-10"
@@ -334,35 +375,65 @@ const Services = () => {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
         {/* Section Header */}
-        <motion.div
-          className="mb-4 grid gap-x-8 gap-y-2 pb-0 sm:mb-6 sm:gap-y-3 sm:pb-0 lg:mb-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-x-16 lg:gap-y-3 lg:pb-0"
-          initial={shouldDisableMotion ? false : { opacity: 0, y: 24 }}
-          whileInView={shouldDisableMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={shouldDisableMotion ? undefined : { once: true, amount: 'some' }}
-          transition={{ duration: 0.5, ease: MOTION_EASING.out }}
-        >
-          <div className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#B6FF00] lg:col-span-2">
-            <span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />
+        <div className="mb-4 grid gap-x-8 gap-y-2 pb-0 sm:mb-6 sm:gap-y-3 sm:pb-0 lg:mb-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-x-16 lg:gap-y-3 lg:pb-0">
+          <EditorialEyebrow className="mb-7 lg:col-span-2">
             Our Services
-          </div>
+          </EditorialEyebrow>
 
-          <h2
+          <EditorialHeading
+            as="h2"
+            variant="chars"
+            text="Services"
+            accentText="We Offer."
             className="max-w-[18ch] text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl"
             style={{ color: C.WHITE }}
-          >
-            Services{' '}
-            <span style={{ color: C.LIME }}>We Offer.</span>
-          </h2>
+          />
 
           <div className="lg:col-start-1">
-            <p
+            <EditorialSubtext
+              delay={0.18}
               className="max-w-xl text-left text-lg leading-8 sm:text-xl"
               style={{ color: 'rgba(255, 255, 255, 0.64)' }}
             >
-              From intelligence to automation. Systems that scale.
-            </p>
+              {shouldDisableMotion ? (
+                'From intelligence to automation. Systems that scale.'
+              ) : (
+                <>
+                  <span className="inline-block overflow-hidden align-bottom">
+                    <motion.span
+                      className="inline-block will-change-transform"
+                      initial={{ opacity: 0, y: '100%' }}
+                      whileInView={{ opacity: 1, y: '0%' }}
+                      viewport={{ once: true, amount: 'some' }}
+                      transition={{
+                        delay: 0.16,
+                        duration: 0.48,
+                        ease: MOTION_EASING.out,
+                      }}
+                    >
+                      From intelligence to automation.
+                    </motion.span>
+                  </span>{' '}
+                  <span className="inline-block overflow-hidden align-bottom">
+                    <motion.span
+                      className="inline-block will-change-transform"
+                      initial={{ opacity: 0, y: '100%' }}
+                      whileInView={{ opacity: 1, y: '0%' }}
+                      viewport={{ once: true, amount: 'some' }}
+                      transition={{
+                        delay: 0.25,
+                        duration: 0.48,
+                        ease: MOTION_EASING.out,
+                      }}
+                    >
+                      Systems that scale.
+                    </motion.span>
+                  </span>
+                </>
+              )}
+            </EditorialSubtext>
           </div>
-        </motion.div>
+        </div>
 
         <div id="services-rows" className="relative left-1/2 w-screen -translate-x-1/2">
           <AnimatePresence initial={false}>

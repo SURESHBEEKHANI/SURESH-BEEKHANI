@@ -67,6 +67,15 @@ const PROJECTS: PortfolioShowcaseProject[] = [
     image: "/image/Portfolio/Velnora.svg",
     link: "/portfolio/velnora",
   },
+  {
+    id: "omraya-property-platform",
+    title: "OMRAYA",
+    category: "AI & PropTech",
+    problem: "Property teams often manage listings, leases, renewals, inspections, and inquiries across disconnected spreadsheets and tools.",
+    featureCount: 9,
+    image: "/image/Portfolio/Omraya.svg",
+    link: "/portfolio/omraya",
+  },
 ];
 
 // ─── COMPONENT ───────────────────────────────────────────────────────────────

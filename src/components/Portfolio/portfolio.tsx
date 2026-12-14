@@ -149,6 +149,23 @@ const PROJECTS: Project[] = [
     image: "/image/Portfolio/VELNORA AI Fintech.avif",
     link: "/portfolio/velnora",
   },
+  {
+    id: "omraya-property-platform",
+    title: "OMRAYA",
+    category: "AI & PropTech",
+    industry: "Property Technology",
+    problem:
+      "Property teams often manage listings, leases, renewals, inspections, and prospect inquiries across disconnected spreadsheets and tools.",
+    solution:
+      "An AI-assisted property intelligence workspace uniting portfolio oversight, lease document extraction, inquiry qualification, and maintenance coordination.",
+    outcome:
+      "Faster leasing coordination and clearer operational visibility across managed real estate portfolios.",
+    metrics: [],
+    tags: ["PropTech", "AI", "Property Management", "Portfolio Analytics"],
+    featureCount: 9,
+    image: "/image/Portfolio/Omraya.svg",
+    link: "/portfolio/omraya",
+  },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
