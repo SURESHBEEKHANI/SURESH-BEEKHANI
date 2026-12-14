@@ -10,7 +10,6 @@ import {
   EditorialEyebrow,
   EditorialHeading,
   EditorialSubtext,
-  MOTION_DURATION,
   MOTION_EASING,
   MOTION_SPRING,
   supportsScrollObserver,
@@ -193,23 +192,6 @@ const Approach: React.FC<ApproachProps> = ({
                   ease: MOTION_EASING.out,
                 }}
               >
-                {/* Animated active/hover connecting hairline along bottom border */}
-                {!shouldDisableMotion && (
-                  <motion.span
-                    aria-hidden="true"
-                    initial={false}
-                    animate={{
-                      scaleX: isActive ? 1 : 0,
-                      opacity: isActive ? 0.75 : 0,
-                    }}
-                    transition={{
-                      duration: MOTION_DURATION.base,
-                      ease: MOTION_EASING.out,
-                    }}
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-[#B6FF00]"
-                  />
-                )}
-
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
                   {/* Step Number */}
                   <div className="lg:col-span-1">
