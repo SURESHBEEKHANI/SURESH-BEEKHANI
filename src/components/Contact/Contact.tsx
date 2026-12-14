@@ -1,14 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
-  Upload,
   ChevronDown,
   ArrowRight,
   CheckCircle2,
   Globe2,
-  FileText,
-  X,
   MailCheck,
   PhoneCall,
   MapPinned,
@@ -67,8 +64,6 @@ const inputStyle = {
 // ─────────────────────────────────────────────────────────────────────────────
 const Contact = () => {
   const prefersReducedMotion = useReducedMotion();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -77,7 +72,6 @@ const Contact = () => {
     message: '',
     terms: true,
   });
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted,  setIsSubmitted]  = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
@@ -92,15 +86,6 @@ const Contact = () => {
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) setSelectedFile(e.target.files[0]);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    if (e.dataTransfer.files?.[0]) setSelectedFile(e.dataTransfer.files[0]);
   };
 
   const validateForm = () => {
@@ -132,10 +117,6 @@ const Contact = () => {
       let combinedMessage = `[Tech Stack / Service: ${techStackLabel}]\n\n${
         formData.message || 'No additional project details provided.'
       }`;
-      if (selectedFile) {
-        combinedMessage += `\n\n[Attached File: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)]`;
-      }
-
       const { error } = await supabase.from('Contact Us').insert([{
         first_name:           firstName,
         last_name:            lastName,
@@ -319,7 +300,6 @@ const Contact = () => {
                         message: '',
                         terms: true,
                       });
-                      setSelectedFile(null);
                     }}
                     className="mt-4 rounded-lg px-6 py-2.5 text-xs font-bold uppercase tracking-wider transition-all hover:scale-[1.02]"
                     style={{ background: C.lime, color: C.black }}
@@ -476,61 +456,6 @@ const Contact = () => {
                         boxShadow: focusedField === 'message' ? `0 0 0 3px ${C.la(0.1)}` : 'none',
                       }}
                     />
-                  </div>
-
-                  {/* ROW 5: OPTIONAL ATTACHMENT */}
-                  <div>
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileChange}
-                      className="hidden"
-                      accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.zip"
-                    />
-                    <div
-                      onClick={() => fileInputRef.current?.click()}
-                      onDragOver={e => e.preventDefault()}
-                      onDrop={handleDrop}
-                      className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-4 py-3 transition-all duration-200"
-                      style={{
-                        background: C.graphite,
-                        border: `1px dashed ${C.wa(0.16)}`,
-                      }}
-                      onMouseEnter={e => (e.currentTarget.style.borderColor = C.la(0.45))}
-                      onMouseLeave={e => (e.currentTarget.style.borderColor = C.wa(0.16))}
-                    >
-                      {selectedFile ? (
-                        <div className="flex min-w-0 flex-1 items-center gap-2.5 text-xs font-semibold text-white">
-                          <FileText size={15} style={{ color: C.lime }} className="shrink-0" />
-                          <span className="truncate">{selectedFile.name}</span>
-                          <span className="shrink-0 text-white/40">
-                            ({(selectedFile.size / 1024).toFixed(1)} KB)
-                          </span>
-                          <button
-                            type="button"
-                            aria-label="Remove attachment"
-                            onClick={e => {
-                              e.stopPropagation();
-                              setSelectedFile(null);
-                            }}
-                            className="ml-auto p-1 text-white/45 transition-colors hover:text-red-400"
-                          >
-                            <X size={14} />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2.5 text-xs text-white/55">
-                          <Upload size={15} style={{ color: C.lime }} className="shrink-0" />
-                          <span>
-                            Attach project brief (optional) —{' '}
-                            <span className="font-semibold" style={{ color: C.lime }}>
-                              Browse file
-                            </span>{' '}
-                            or drag &amp; drop
-                          </span>
-                        </div>
-                      )}
-                    </div>
                   </div>
 
                   {/* TERMS CHECKBOX */}
