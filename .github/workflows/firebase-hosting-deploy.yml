@@ -31,12 +31,57 @@ jobs:
       - name: Install Firebase Function dependencies
         run: npm ci --prefix functions
 
-      - name: Authenticate to Google Cloud
+      - name: Authenticate to Google Cloud (Service Account JSON)
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          project_id: velnixsolutions-f7456
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT == '' }}
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.FIREBASE_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_EMAIL }}
           project_id: velnixsolutions-f7456
+
+      - name: Verify Google Cloud credentials
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const { GoogleAuth } = require("google-auth-library");
+            (async () => {
+              const credPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+              if (!credPath || !fs.existsSync(credPath)) {
+                console.error("GOOGLE_APPLICATION_CREDENTIALS is not set or missing.");
+                process.exit(1);
+              }
+              const creds = JSON.parse(fs.readFileSync(credPath, "utf8"));
+              console.log("Credential type:", creds.type || "unknown");
+              if (creds.type === "external_account") {
+                console.log("WIF audience:", creds.audience || "(missing)");
+                console.log("SA impersonation configured:", Boolean(creds.service_account_impersonation_url));
+              } else if (creds.client_email) {
+                console.log("Service account:", creds.client_email);
+              }
+              const auth = new GoogleAuth({
+                scopes: ["https://www.googleapis.com/auth/cloud-platform"],
+                projectId: "velnixsolutions-f7456",
+              });
+              const token = await auth.getAccessToken();
+              if (!token) {
+                throw new Error("GoogleAuth returned an empty access token.");
+              }
+              console.log("Google Cloud access token acquired successfully.");
+            })().catch((err) => {
+              console.error("Google Cloud auth check failed:", err.message);
+              if (err.response && err.response.data) {
+                console.error("Response details:", JSON.stringify(err.response.data));
+              }
+              process.exit(1);
+            });
+          '
 
       - name: Deploy Hosting, Functions, and Firestore rules
         run: npx --no-install firebase deploy --only hosting,functions,firestore:rules --project velnixsolutions-f7456 --non-interactive
