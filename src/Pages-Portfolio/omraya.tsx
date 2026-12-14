@@ -13,7 +13,7 @@ const OmrayaPropertyPlatform = () => (
     }}
     project={{
       title: "OMRAYA",
-      image: "/image/Portfolio/Omraya.svg",
+      image: "/image/Portfolio/Omraya AI Real Estate Leads.avif",
       category: "AI & PropTech",
       industry: "Property Technology",
       solutionStatus: "AI-assisted property operations workspace",

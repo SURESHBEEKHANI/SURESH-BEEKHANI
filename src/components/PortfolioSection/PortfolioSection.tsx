@@ -64,7 +64,7 @@ const PROJECTS: PortfolioShowcaseProject[] = [
     category: "FinTech & Mobile",
     problem: "Money information, bills, budgets, savings goals, and spending reports can be difficult to review together.",
     featureCount: 12,
-    image: "/image/Portfolio/Velnora.svg",
+    image: "/image/Portfolio/VELNORA AI Fintech.avif",
     link: "/portfolio/velnora",
   },
   {
@@ -73,7 +73,7 @@ const PROJECTS: PortfolioShowcaseProject[] = [
     category: "AI & PropTech",
     problem: "Property teams often manage listings, leases, renewals, inspections, and inquiries across disconnected spreadsheets and tools.",
     featureCount: 9,
-    image: "/image/Portfolio/Omraya.svg",
+    image: "/image/Portfolio/Omraya AI Real Estate Leads.avif",
     link: "/portfolio/omraya",
   },
 ];

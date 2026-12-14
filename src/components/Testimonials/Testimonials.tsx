@@ -283,7 +283,7 @@ const Testimonials = () => {
               as="h2"
               variant="words"
               text="Built with Velnix."
-              accentText="Proven in the real world"
+              accentText="Proven in the real world ."
               className="max-w-2xl text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl"
             />
             <EditorialSubtext className="mt-3 max-w-lg text-base text-white/60 leading-relaxed">

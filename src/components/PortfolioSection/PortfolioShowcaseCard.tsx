@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
 import {
   ImageReveal,
   MOTION_COLORS,
@@ -277,71 +276,6 @@ export const PortfolioShowcaseCard: React.FC<PortfolioShowcaseCardProps> = ({
               </p>
             </div>
 
-            {/* Case-Study Navigation Row */}
-            <div
-              className="mt-5 flex items-center justify-between border-t pt-4 transition-colors duration-200"
-              style={{
-                borderColor: isActive
-                  ? 'rgba(182, 255, 0, 0.22)'
-                  : 'rgba(255, 255, 255, 0.08)',
-              }}
-            >
-              <motion.span
-                initial={false}
-                animate={
-                  prefersReducedMotion
-                    ? undefined
-                    : canHover
-                      ? { opacity: isActive ? 1 : 0.7, x: isActive ? 2 : 0 }
-                      : { opacity: 0.9, x: 0 }
-                }
-                transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASING.out }}
-                className="text-xs font-bold uppercase tracking-[0.16em] transition-colors duration-200"
-                style={{
-                  color: isActive
-                    ? MOTION_COLORS.lime
-                    : 'rgba(255, 255, 255, 0.65)',
-                }}
-              >
-                View Case Study
-              </motion.span>
-
-              <motion.span
-                aria-hidden="true"
-                animate={
-                  prefersReducedMotion
-                    ? undefined
-                    : isActive
-                      ? { scale: 1.06 }
-                      : { scale: 1 }
-                }
-                transition={MOTION_SPRING.snappy}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-200"
-                style={{
-                  backgroundColor: isActive
-                    ? MOTION_COLORS.lime
-                    : 'rgba(255, 255, 255, 0.04)',
-                  borderColor: isActive
-                    ? MOTION_COLORS.lime
-                    : 'rgba(255, 255, 255, 0.14)',
-                  color: isActive ? MOTION_COLORS.richBlack : MOTION_COLORS.lime,
-                }}
-              >
-                <motion.span
-                  animate={
-                    prefersReducedMotion
-                      ? undefined
-                      : isActive
-                        ? { x: 2, y: -2 }
-                        : { x: 0, y: 0 }
-                  }
-                  transition={MOTION_SPRING.snappy}
-                  className="inline-flex items-center justify-center"
-                >
-                  <ArrowUpRight size={15} strokeWidth={2.2} />
-                </motion.span>
-              </motion.span>
-            </div>
           </div>
         </Link>
       </motion.div>

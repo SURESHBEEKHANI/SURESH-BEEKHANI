@@ -71,7 +71,7 @@ const EngagementModels = () => (
           as="h2"
           variant="chars"
           text="Engagement"
-          accentText="Models"
+          accentText="Models ."
           className="max-w-[18ch] text-3xl font-black text-white tracking-tight leading-tight mb-4 sm:text-4xl"
         />
 

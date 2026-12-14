@@ -163,7 +163,7 @@ const PROJECTS: Project[] = [
     metrics: [],
     tags: ["PropTech", "AI", "Property Management", "Portfolio Analytics"],
     featureCount: 9,
-    image: "/image/Portfolio/Omraya.svg",
+    image: "/image/Portfolio/Omraya AI Real Estate Leads.avif",
     link: "/portfolio/omraya",
   },
 ];
