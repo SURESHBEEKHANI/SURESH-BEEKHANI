@@ -273,7 +273,7 @@ Acceptance:
 
 - Velnix leadership approval of company positioning, factual claims, and public content.
 - Product/marketing owner for content and conversion goals.
-- Netlify hosting and Functions configuration.
+- Firebase Hosting and Cloud Functions configuration.
 - Supabase project, schema, authentication, storage, and access policies.
 - Google Analytics configuration and approved consent behavior.
 - Domain, search, social sharing, and content publishing ownership.

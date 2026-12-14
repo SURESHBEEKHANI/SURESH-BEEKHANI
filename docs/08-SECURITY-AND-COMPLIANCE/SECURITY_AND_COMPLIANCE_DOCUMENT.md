@@ -27,7 +27,7 @@ The application is a public-facing marketing website with several sensitive oper
 - blog content administration,
 - newsletter signups,
 - Supabase-backed data operations,
-- Netlify functions serving dynamic site content,
+- Firebase Cloud Functions processing newsletter subscriptions,
 - analytics and consent logic,
 - and environment-specific deployment configuration.
 
@@ -87,9 +87,9 @@ The project uses `VITE_` environment variables for the browser. This is expected
 
 These values are visible in the client bundle. The repository must therefore never treat them as privileged secrets. Any service-role or write-capable secret must remain in server-side configuration only.
 
-### 4.4 Serverless functions use fallback public configuration values
+### 4.4 SEO build scripts use fallback public configuration values
 
-The Netlify function files include fallback Supabase URL and anon-key values. This is a configuration smell for production environments because it may cause a live environment to use default or public values if environment variables are not set correctly.
+SEO build scripts include fallback Supabase URL and anon-key values. This is public configuration, not a privileged credential, but production builds should still use the intended project configuration.
 
 Example concern:
 
@@ -98,17 +98,17 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://korkozxilsxaslokck
 const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_...";
 ```
 
-These values are intended for public readonly operations, and they should be managed under an explicit deployment model rather than hidden inside code.
+These values are intended for public readonly operations. Never replace them with a service-role key.
 
 ### 4.5 Sensitive deployment secrets may exist in environment config
 
 The deployment document references optional secrets such as:
 
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `NETLIFY_BUILD_HOOK`
-- `VITE_NETLIFY_BUILD_HOOK`
+- `FIREBASE_WORKLOAD_IDENTITY_PROVIDER`
+- `FIREBASE_SERVICE_ACCOUNT_EMAIL`
 
-These values are privileged or sensitive and should be treated as server-side-only configuration. They must not be exposed to frontend build output or logs.
+The deployment uses GitHub OIDC with the `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` and `FIREBASE_SERVICE_ACCOUNT_EMAIL` repository secrets. `SUPABASE_SERVICE_ROLE_KEY`, if used by any server-side integration, must remain in trusted server-side configuration. No private Firebase service-account key is stored.
 
 ### 4.6 Analytics and consent handling require validation
 
@@ -134,7 +134,7 @@ The project has a clear distinction between client-safe and server-safe environm
 
 ### Static hosting model
 
-Netlify static hosting reduces the attack surface compared with running a custom server. It also makes it easier to isolate application responsibilities.
+Firebase Hosting static hosting reduces the attack surface compared with running a custom server. It also makes it easier to isolate application responsibilities.
 
 ### Serverless functions
 
@@ -162,7 +162,7 @@ Accessibility is not only a usability issue; it can also be part of broader comp
 
 ### Security policy ownership
 
-Operational security controls such as Netlify settings, Supabase policies, analytics configuration, and admin authorization should be assigned to named owners. Lack of clear ownership is itself a governance compliance risk.
+Operational security controls such as Firebase Hosting settings, Supabase policies, analytics configuration, and admin authorization should be assigned to named owners. Lack of clear ownership is itself a governance compliance risk.
 
 ## 7. Recommended Security Improvements
 
@@ -255,8 +255,8 @@ A stronger governance model should include:
 
 - `supabase/blogs-authenticated-write-policy.sql` — broad blog write policy example.
 - `supabase/blog-images-storage-policies.sql` — blog image bucket permissions.
-- `netlify.toml` — hosting and redirect configuration.
-- `netlify/functions/` — serverless data endpoints and metadata generation.
+- `firebase.json` — hosting and redirect configuration.
+- `functions/` — newsletter endpoint and Firestore data writes.
 - `src/lib/supabaseClient.ts` — browser Supabase initialization.
 - `src/components/Contact.tsx` — user-submitted data handling.
 - `src/pages-Blogs/BlogAdmin.tsx` — admin-facing content workflow.
@@ -264,4 +264,4 @@ A stronger governance model should include:
 
 ---
 
-**Review note:** This document identifies the most important security and compliance considerations visible in the current repository. Production security sign-off requires validation of the actual deployed Supabase policies, Netlify settings, analytics implementation, and legal/privacy approvals outside the source repository.
+**Review note:** This document identifies the most important security and compliance considerations visible in the current repository. Production security sign-off requires validation of the actual deployed Supabase policies, Firebase Hosting settings, analytics implementation, and legal/privacy approvals outside the source repository.

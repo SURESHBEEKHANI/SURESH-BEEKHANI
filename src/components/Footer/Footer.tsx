@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
-import { supabase } from '@/lib';
+import { subscribeToNewsletter } from '@/lib/newsletterSubscription';
 import {
   MOTION_DISTANCE,
   MOTION_STAGGER,
@@ -300,17 +300,17 @@ const NewsletterForm = () => {
 
     setSubmitting(true);
     try {
-      const { error } = await supabase.from('newsletter_signups').insert([{ email: val }]);
-      if (error) {
-        if ((error as { code?: string })?.code === '23505') {
-          setAlreadySubscribed(true);
-          setEmail(''); return;
-        }
-        throw error;
+      const result = await subscribeToNewsletter(val, 'footer');
+      if (result.alreadySubscribed) {
+        setAlreadySubscribed(true);
+        setEmail('');
+        return;
       }
       toast.success('Subscribed!', { style: { background: C.lime, color: C.black, border: 'none' } });
       setEmail(''); setDone(true);
-    } catch { toast.error('Could not subscribe. Please try again.'); }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not subscribe. Please try again.');
+    }
     finally { setSubmitting(false); }
   };
 
@@ -338,6 +338,14 @@ const NewsletterForm = () => {
           <div style={{ position: 'relative' }}>
             <input
               type="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="send"
+              required
               value={email}
               onChange={e => {
                 setEmail(e.target.value);

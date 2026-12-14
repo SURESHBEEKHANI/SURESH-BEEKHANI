@@ -146,8 +146,8 @@ The repository indicates the following implementation:
 
 - **Frontend:** React 18, TypeScript, and Vite 5.
 - **Routing and UI:** React Router, Tailwind CSS, Radix-based UI components, and Framer Motion.
-- **Data and services:** Supabase is used for operations including contact inquiries, blog content, and newsletter signups.
-- **Hosting and server-side endpoints:** Netlify configuration builds the frontend and routes requests to Netlify Functions. Repository functions include RSS, sitemap, `llms.txt`, and SEO synchronization endpoints.
+- **Data and services:** Supabase is used for contact inquiries and blog content; Technology Insights newsletter signups are stored in Firestore.
+- **Hosting and server-side endpoints:** Firebase Hosting serves the Vite build and routes the newsletter API to Firebase Cloud Functions. RSS, sitemap, and `llms.txt` are static public assets generated or maintained in the repository.
 - **Analytics:** Google Analytics page tracking is present in the application and the HTML entry point.
 - **SEO:** The project contains page metadata and scripts for generating SEO-related files.
 
@@ -162,13 +162,13 @@ The package manifest also includes AI and vector-search libraries, and the websi
 | Founder and CEO | Suresh Beekhani is named on the site | Leadership content and company-level approvals |
 | Engineering team | Maintains the React/TypeScript application and integrations | Implementation, testing, security, deployments, and technical operations |
 | Content/editorial owner | Blog administration is present; owner is unconfirmed | Blog publishing, factual review, and content maintenance |
-| Hosting and service administrators | Netlify and Supabase are part of the implementation | Access control, configuration, backups, service monitoring, and incident response |
+| Hosting and service administrators | Firebase Hosting and Supabase are part of the implementation | Access control, configuration, backups, service monitoring, and incident response |
 
 ## 11. Assumptions and Dependencies
 
 - Velnix leadership is the authority for business facts, service descriptions, and marketing claims.
 - The configured public domain and hosting setup remain current and under company control.
-- Supabase and Netlify projects, credentials, permissions, and production environments are managed outside this repository.
+- Supabase and Firebase Hosting projects, credentials, permissions, and production environments are managed outside this repository.
 - Blog and contact data structures are available and maintained in the connected Supabase project.
 - Analytics collection, cookies, newsletter handling, and privacy disclosures receive appropriate business and legal review.
 - Service and portfolio content is supplied or approved by the relevant business owner.
@@ -179,7 +179,7 @@ The package manifest also includes AI and vector-search libraries, and the websi
 2. **Illustrative versus delivered work:** Some portfolio pages explicitly describe concepts or proposed pilots. Each portfolio item should clearly distinguish a concept, prototype, internal demo, and production client delivery.
 3. **Privacy and consent:** Contact and newsletter submissions, cookie behavior, and analytics involve personal data. Confirm retention, lawful basis, consent, data access, and policy accuracy with qualified owners.
 4. **Administrative security:** Confirm that blog administration is protected by server-side authorization and that data policies prevent unauthorized changes.
-5. **Integration and configuration ownership:** Confirm who owns Netlify, Supabase, analytics, domain, and environment configuration, including incident escalation and backup responsibilities.
+5. **Integration and configuration ownership:** Confirm who owns Firebase Hosting, Supabase, analytics, domain, and environment configuration, including incident escalation and backup responsibilities.
 6. **Business targets:** No approved lead-generation, traffic, conversion, uptime, or performance targets were found in the reviewed project materials.
 7. **Scope and roadmap:** Confirm whether the brief covers only the public website or also future client deliverables and internal business systems.
 
@@ -207,7 +207,7 @@ The brief was prepared from the implementation and content in the following proj
 - `src/components/Contact.tsx` — inquiry form and Supabase submission flow.
 - `src/components/portfolio.tsx` and `src/Pages-Portfolio/` — portfolio content and case-study pages.
 - `src/pages-Blogs/` and `src/components/LatestBlogs.tsx` — blog and newsletter functionality.
-- `netlify.toml` and `netlify/functions/` — deployment and serverless endpoint configuration.
+- `firebase.json`, `functions/`, and `.github/workflows/firebase-hosting-deploy.yml` — Firebase deployment and newsletter endpoint configuration.
 - `package.json` — declared application dependencies and scripts.
 
 ---

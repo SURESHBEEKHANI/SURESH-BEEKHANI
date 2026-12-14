@@ -61,9 +61,6 @@ node_modules/.vite/
 # NYC coverage output
 .nyc_output/
 
-# Netlify local state
-.netlify/
-
 # Transformers / HuggingFace caches
 .cache/
 .cache/hf/

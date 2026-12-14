@@ -56,7 +56,7 @@ The system does not include client project delivery software, a customer SaaS po
 
 ### 2.1 Product perspective
 
-The website is a React single-page application with client-side routes, static assets, and serverless endpoint integrations. The repository configures Netlify to publish the Vite build and route requests to Netlify Functions. Supabase is used by frontend features for contact, blog, newsletter, authentication, and image-storage operations. Google Analytics is configured for page tracking.
+The website is a React single-page application with client-side routes, static assets, and a serverless newsletter endpoint. Firebase Hosting publishes the Vite build and routes newsletter requests to Firebase Cloud Functions. Supabase remains in use for contact, blog, authentication, and image-storage features. Google Analytics is configured for page tracking.
 
 ### 2.2 User classes
 
@@ -71,7 +71,7 @@ The website is a React single-page application with client-side routes, static a
 **Observed implementation**
 
 - React 18, TypeScript, Vite 5, and React Router DOM v6.
-- Netlify build/deployment configuration and Netlify Functions.
+- Firebase Hosting build/deployment configuration and Firebase Cloud Functions.
 - Supabase JavaScript client, Auth, database, and Storage calls.
 - Google Analytics (`gtag.js`) integration.
 - Responsive HTML/CSS and modern browser APIs.
@@ -82,13 +82,13 @@ The current supported browser/version matrix and formal service-level objectives
 
 - The application requires `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` at frontend initialization; missing values currently cause an explicit error.
 - The browser-visible Supabase key must be treated as a public/anonymous key; access control must be enforced by Supabase Auth and Row Level Security (RLS), not by hiding the key.
-- Production routing, serverless runtime, and build behavior depend on Netlify configuration.
+- Production routing, serverless runtime, and build behavior depend on Firebase Hosting configuration.
 - Public content, privacy statements, consent behavior, testimonials, and outcome metrics require business approval.
 - The project is private/proprietary according to the README.
 
 ### 2.5 Assumptions and external dependencies
 
-- Netlify, Supabase, domain/DNS, and analytics accounts are operated outside the repository.
+- Firebase Hosting, Supabase, domain/DNS, and analytics accounts are operated outside the repository.
 - Database tables, RPC functions, Storage buckets, Auth configuration, and RLS policies are provisioned in the connected Supabase project.
 - Published content is reviewed by an authorized Velnix owner.
 - The organization will define a supported browser matrix, data retention rules, and incident contacts.
@@ -107,24 +107,24 @@ The application shall provide a responsive website with:
 
 The observed visual identity uses a dark background and lime-green accent palette. This SRS does not prescribe a redesign.
 
-### 3.2 Supabase interface
+### 3.2 Data service interfaces
 
-Repository usage identifies the following data interfaces:
+Repository usage identifies the following Supabase and Firestore data interfaces:
 
 | Interface | Observed operation |
 |---|---|
 | `Contact Us` table | Contact form inserts inquiry fields such as name, email, phone, subject, message, help topic, and agreement. |
 | `blogs` table | Public page reads records filtered to `status = published`; the admin page reads and manages blog records. |
-| `newsletter_signups` table | Newsletter forms insert email addresses. |
+| `velnix_subscribers` collection | Newsletter forms call a trusted Firebase Cloud Function, which validates and stores subscriptions. |
 | `blog-images` Storage bucket | Blog admin uploads cover/content images and generates public URLs. |
 | Supabase Auth | Blog admin code checks sessions and supports sign-in and sign-up. |
 | `increment_blog_view` RPC | Blog views are incremented through an RPC, with a table update fallback in the current client code. |
 
-The actual schema, RLS policy, Auth allowlist, retention, and backup configuration are external to this repository and must be reviewed in the deployed Supabase project.
+The actual schema, RLS policy, Auth allowlist, retention, and backup configuration for Supabase are external to this repository and must be reviewed in the deployed project. Newsletter subscriptions are stored in Firestore through a trusted Cloud Function.
 
-### 3.3 Netlify interface
+### 3.3 Firebase Hosting interface
 
-The repository configures Netlify to run `npm run build`, publish `dist`, and use `netlify/functions`. Functions include RSS, sitemap, `llms.txt`, and SEO synchronization endpoints. Production behavior depends on environment variables and deployment configuration.
+The repository configures Firebase Hosting to publish the Vite build in `dist` and route `/api/subscribe-newsletter` to a Firebase Cloud Function. The RSS feed, sitemap, and `llms.txt` are static public assets. Production deployment is automated by GitHub Actions on pushes to `main`.
 
 ### 3.4 Analytics interface
 
@@ -139,7 +139,7 @@ Google Analytics is configured through `VITE_GA_MEASUREMENT_ID`, with a measurem
 | SRS-F-001 | P0 | The system shall expose the approved public routes for home, service, industry, portfolio, blog, company, contact, and policy pages. | Route smoke test against the approved route inventory. |
 | SRS-F-002 | P0 | The system shall render a not-found page for an unknown route and shall not leave the application blank. | Navigate to an unknown path and verify not-found content. |
 | SRS-F-003 | P0 | The navigation and page content shall remain usable at the approved mobile, tablet, and desktop viewport sizes. | Responsive browser test at the approved viewport matrix. |
-| SRS-F-004 | P1 | Direct navigation and refresh on supported client-side routes shall resolve to the intended page in production hosting. | Test direct URL and refresh on Netlify preview/deployment. |
+| SRS-F-004 | P1 | Direct navigation and refresh on supported client-side routes shall resolve to the intended page in production hosting. | Test direct URL and refresh on Firebase Hosting preview/deployment. |
 
 ### 4.2 Service, industry, and portfolio discovery
 
@@ -215,7 +215,7 @@ Google Analytics is configured through `VITE_GA_MEASUREMENT_ID`, with a measurem
 | SRS-F-070 | P0 | Public routes shall provide a meaningful page title, description, canonical URL, and relevant social metadata according to the approved SEO policy. | Crawl representative pages and validate metadata. |
 | SRS-F-071 | P0 | The sitemap shall contain valid canonical public URLs and shall not expose localhost or non-public preview URLs. | Generate/fetch sitemap and parse all locations. |
 | SRS-F-072 | P1 | RSS output shall include published articles with valid links and publication metadata. | Fetch RSS endpoint and validate XML and article records. |
-| SRS-F-073 | P1 | `llms.txt` and SEO synchronization endpoints shall return valid, current content or an explicit error when dependencies fail. | Exercise endpoint success and failure cases. |
+| SRS-F-073 | P1 | `llms.txt`, sitemap, and RSS assets shall be valid, and build-time SEO refresh failures shall be visible while preserving existing files. | Parse generated assets and exercise the build refresh failure path. |
 
 ## 5. Data Requirements
 
@@ -272,7 +272,7 @@ The repository does not establish approved service-level targets. Numeric target
 
 ## 8. Security and Privacy Requirements
 
-- Supabase RLS shall be enabled and reviewed for contact, blogs, newsletter signups, and any user/profile data touched by the application.
+- Supabase RLS shall be enabled and reviewed for contact, blogs, and any user/profile data touched by the application. Firestore rules shall deny browser access to newsletter documents.
 - Administrative permissions shall be assigned through a documented, controlled process; public sign-up shall not imply administrator access.
 - Storage policies shall constrain upload identity, path, type, and size; public read access shall be intentional and approved.
 - Authentication errors shall not reveal whether arbitrary accounts exist beyond the approved identity flow.
@@ -287,7 +287,7 @@ This section defines software controls to verify; it is not a claim of legal com
 | Test level | Minimum verification |
 |---|---|
 | Unit/component | Form validation, consent state transitions, route selection, article query parsing, and error/success state logic. |
-| Integration | Supabase success/failure, duplicate newsletter behavior, authentication roles, RLS, Storage restrictions, and article view update behavior. |
+| Integration | Supabase success/failure, Firestore duplicate newsletter behavior, authentication roles, RLS, Storage restrictions, and article view update behavior. |
 | End-to-end | Visitor journeys for service discovery, portfolio-to-contact, contact submission, article deep link, newsletter signup, and unauthorized admin access. |
 | Accessibility | Keyboard navigation, focus visibility, semantic structure, form announcements, contrast, reduced motion, and representative screen-reader checks. |
 | SEO/content | Metadata, canonical URLs, sitemap XML, RSS XML, redirect behavior, and crawlable public route inventory. |

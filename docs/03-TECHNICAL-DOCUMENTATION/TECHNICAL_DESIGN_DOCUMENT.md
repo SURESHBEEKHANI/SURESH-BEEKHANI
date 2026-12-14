@@ -16,40 +16,40 @@
 
 This document describes the architecture and technical design visible in the repository, along with integration boundaries and key implementation risks. It is intended for engineering, QA, operations, and product stakeholders.
 
-The design is repository-grounded, not an assurance of production configuration. Deployed Netlify settings, Supabase schema and policies, analytics consent behavior, DNS, access controls, backup settings, and service-level targets require verification in their respective accounts.
+The design is repository-grounded, not an assurance of production configuration. Deployed Firebase Hosting settings, Supabase schema and policies, analytics consent behavior, DNS, access controls, backup settings, and service-level targets require verification in their respective accounts.
 
 ## 2. System Overview
 
-The website is a React single-page application built with Vite and TypeScript. React Router selects page content on the client. Netlify serves the compiled static application, routes client-side paths to the application entry point, and exposes serverless functions for dynamic SEO-related resources. The browser application communicates directly with Supabase for selected application features. Static assets and SEO files are included in the repository's `public/` directory.
+The website is a React single-page application built with Vite and TypeScript. React Router selects page content on the client. Firebase Hosting serves the compiled static application and routes client-side paths to the application entry point. The browser application communicates directly with Supabase for selected application features. Newsletter writes go through a Firebase Cloud Function to Firestore. Static assets and SEO files are included in the repository's `public/` directory.
 
 ```text
 Visitor browser
-  ├── Static application and assets ───────> Netlify CDN / published dist
+  ├── Static application and assets ───────> Firebase Hosting CDN / published dist
   ├── Client-side routes and UI ───────────> React + React Router
-  ├── Contact/blog/newsletter requests ────> Supabase Auth / PostgREST / Storage
+  ├── Contact/blog requests ────────────────> Supabase Auth / PostgREST / Storage
+  ├── Newsletter subscription ─────────────> Firebase Cloud Function -> Firestore
   └── Page analytics ──────────────────────> Google Analytics (configured)
 
 Build / deployment
   ├── npm run build
   │     └── prebuild: generate-seo-files.mjs
   ├── Vite production build ────────────────> dist/
-  └── Netlify publish + serverless functions
-        ├── /sitemap.xml ───────────────────> sitemap function
-        ├── /rss.xml ───────────────────────> RSS function
-        ├── /llms.txt ──────────────────────> llms function
-        └── /api/sync-seo ──────────────────> SEO sync function
+  └── Firebase Hosting publish
+        ├── /api/subscribe-newsletter ──────> Firebase Cloud Function
+        ├── /sitemap.xml, /rss.xml ─────────> static public assets
+        └── /llms.txt ──────────────────────> static public asset
 ```
 
 The diagram represents configured code paths. Actual production routing, credentials, permissions, consent handling, and endpoint availability must be confirmed in the deployed environment.
 
 ## 3. Architectural Style and Design Principles
 
-- **Static-first web delivery:** Vite builds browser assets into `dist/`; Netlify publishes the build.
-- **Client-side page routing:** React Router owns route selection; Netlify's catch-all redirect returns the SPA entry point for page paths.
+- **Static-first web delivery:** Vite builds browser assets into `dist/`; Firebase Hosting publishes the build.
+- **Client-side page routing:** React Router owns route selection; Firebase Hosting's catch-all rewrite returns the SPA entry point for page paths.
 - **Feature-oriented composition:** The route shell loads page components, and the homepage composes reusable sections.
 - **Selective lazy loading:** Below-the-fold homepage sections and route pages are loaded with React lazy imports and `Suspense`.
 - **Managed data services:** Supabase provides browser-facing authentication, database, and storage interfaces.
-- **Serverless content endpoints:** Netlify Functions generate or serve RSS, sitemap, `llms.txt`, and SEO synchronization responses.
+- **Server-side newsletter writes:** Firebase Cloud Functions validate subscriptions and use the Admin SDK to prevent duplicates in Firestore.
 - **Explicit data boundaries:** Browser requests use the Supabase client and public/anonymous configuration; privileged authorization must be enforced by RLS and Storage policies, not by frontend visibility.
 - **Performance and accessibility:** Image loading helpers, reduced-motion handling, semantic markup, and interactive status should be maintained and verified as features evolve.
 
@@ -58,7 +58,7 @@ The diagram represents configured code paths. Actual production routing, credent
 | Layer | Current implementation |
 |---|---|
 | UI runtime | React 18, React DOM 18 |
-| Language | TypeScript; JavaScript modules also appear in build scripts and Netlify Functions |
+| Language | TypeScript; JavaScript modules also appear in build scripts and Firebase Cloud Functions |
 | Build and development server | Vite 5 with the SWC React plugin |
 | Routing | React Router DOM v6 |
 | Styling | Tailwind CSS, PostCSS, project CSS, Radix UI-based components |
@@ -66,7 +66,7 @@ The diagram represents configured code paths. Actual production routing, credent
 | Client data/cache | TanStack React Query is installed and configured in the app shell |
 | Forms and validation | React Hook Form and Zod are dependencies; individual forms also contain local validation |
 | Backend services | Supabase JavaScript client, Auth, database, and Storage calls |
-| Hosting/serverless | Netlify static hosting and Netlify Functions using Node bundling |
+| Hosting/serverless | Firebase Hosting and Firebase Cloud Functions |
 | Analytics | Google Analytics `gtag.js` |
 | SEO build utilities | Node.js scripts that fetch published blog metadata and update static discovery files |
 
@@ -88,7 +88,7 @@ Groq and Pinecone packages are declared in `package.json` and related technology
 | `src/lib/` | Supabase client, performance helpers, and shared utilities. |
 | `public/` | Static images, icons, sitemap, robots, RSS, and `llms.txt` baseline files. |
 | `scripts/` | SEO generation and related build/test utilities. |
-| `netlify/functions/` | Dynamic RSS, sitemap, `llms.txt`, and SEO sync handlers. |
+| `functions/` | Firebase Cloud Function for newsletter subscription writes. |
 | `supabase/` | SQL scripts for blog fields, write policies, image policies, and production data audit. |
 
 ## 6. Route Design
@@ -118,7 +118,7 @@ Observed operations:
 | Contact | `Contact Us` table insert | `src/components/Contact.tsx` |
 | Public articles | `blogs` query filtered to published status | `src/pages-Blogs/Blogs.tsx`, homepage blog components |
 | Blog views | `increment_blog_view` RPC with a client update fallback | `src/pages-Blogs/Blogs.tsx` |
-| Newsletter | `newsletter_signups` insert | Blog page and footer components |
+| Newsletter | `velnix_subscribers` create through Cloud Function | Blog page and footer components |
 | Blog administration | Supabase Auth and `blogs` read/write operations | `src/pages-Blogs/BlogAdmin.tsx` |
 | Blog images | `blog-images` Storage upload and public URL | Blog administration |
 
@@ -135,13 +135,10 @@ Table definitions, constraints, production RLS, Auth role assignment, Storage se
 1. `npm run build` runs the `prebuild` script (`scripts/generate-seo-files.mjs`).
 2. The script calls `scripts/seo-generator-core.mjs`, which fetches published blog metadata and updates marked sections in `public/sitemap.xml` and `public/llms.txt`.
 3. If SEO generation fails, the prebuild script logs a warning and preserves existing files; it does not fail the build.
-4. In deployment, Netlify routes `/sitemap.xml`, `/rss.xml`, `/llms.txt`, and `/api/sync-seo` to corresponding functions.
-5. The sitemap and `llms.txt` functions fetch published blog metadata and merge it with a base static resource fetched from the public site.
-6. The sync function may trigger a Netlify build hook when configured; without a hook it returns a message indicating that a request was received.
+4. Firebase Hosting serves the generated sitemap and `llms.txt`, and serves the checked-in RSS file as static assets.
+5. The Vite development server exposes `/api/sync-seo` only for local/preview SEO generation; it is not a production hosting endpoint.
 
-SEO code references a production site URL and can use environment-provided Supabase configuration. The repository also contains hard-coded fallback Supabase URL and public-key configuration in SEO-generation/endpoint code. Treat those values as public configuration, avoid adding privileged keys there, and migrate to explicit deployment configuration as part of environment hardening.
-
-The RSS function queries a `published` boolean, whereas the public blog and sitemap code filter on `status = 'published'`. This may be intentional if both columns are maintained, but the schema and data consistency are not proven by this repository. Reconcile the canonical publication field and test generated feeds and sitemap output against the production schema.
+SEO generation references a production site URL and uses public Supabase configuration to refresh blog links at build time. Never place privileged keys in build scripts or client-visible variables.
 
 ### 7.4 Analytics and consent
 
@@ -161,30 +158,29 @@ The cookie banner stores a choice in local storage, but the Manage action curren
 
 - `npm run build` invokes the SEO prebuild script, then Vite builds to `dist/`.
 - `npm run build:prod` runs Vite with production mode.
-- `netlify.toml` configures `npm run build`, `dist`, Netlify Functions, Node bundling, SEO endpoint redirects, and a catch-all SPA redirect.
+- `firebase.json` configures the `dist` Hosting directory, the newsletter function rewrite, Firestore rules, and the catch-all SPA rewrite.
 - Vite production output uses hashed asset paths, Terser minification, CSS splitting, and no source maps.
 
 ### Deployment flow (proposed operational sequence)
 
 1. Review and merge a change through the repository's approved Git process.
 2. Run lint, the relevant test suites, and production build in CI or an approved local environment.
-3. Confirm required environment variables and Netlify function configuration are present without exposing their values.
+3. Confirm required environment variables and Firebase Cloud Function configuration are present without exposing their values.
 4. Deploy a preview and validate critical routes, forms, content retrieval, SEO endpoints, consent behavior, and administrative boundaries against non-production/test data where possible.
 5. Approve deployment, monitor errors and external-service health, and retain an agreed rollback path.
 
-The repository does not show a complete CI workflow, production monitoring configuration, rollback procedure, or approved environment matrix. These operational controls require confirmation.
+The repository includes automated production deployment; monitoring, rollback procedure, and approved environment matrix still require confirmation.
 
 ## 9. Configuration and Secrets
 
 | Variable | Use | Handling |
 |---|---|---|
-| `VITE_SUPABASE_URL` | Browser Supabase endpoint and some SEO function/build reads | Public endpoint configuration; set per environment. |
-| `VITE_SUPABASE_ANON_KEY` | Browser Supabase anonymous/publishable key and some SEO reads | Public/client key, not a service-role secret; rely on RLS. |
+| `VITE_SUPABASE_URL` | Browser Supabase endpoint and SEO build reads | Public endpoint configuration; set per environment. |
+| `VITE_SUPABASE_ANON_KEY` | Browser Supabase anonymous/publishable key and SEO build reads | Public/client key, not a service-role secret; rely on RLS. |
 | `VITE_GA_MEASUREMENT_ID` | Analytics measurement ID | Public identifier; consent behavior must be reviewed. |
 | `VITE_DEV_PORT` | Local Vite server port | Local development configuration. |
-| `SUPABASE_URL` | RSS function Supabase endpoint override | Server-side environment configuration. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional privileged RSS function key override | Secret; store only in protected server-side environment and never expose to browser/build output. Prefer least privilege. |
-| `NETLIFY_BUILD_HOOK` / `VITE_NETLIFY_BUILD_HOOK` | Optional SEO synchronization build hook | Secret URL; configure only in protected server-side environment. |
+| `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` | GitHub Actions workload identity provider | Resource identifier stored as a GitHub Actions secret. |
+| `FIREBASE_SERVICE_ACCOUNT_EMAIL` | Google Cloud deployment identity | Service-account email stored as a GitHub Actions secret; authentication uses short-lived OIDC credentials. |
 
 Environment variable names are documented here; secret values must not be copied into this document, source control, build logs, or client bundles. Because Vite exposes `VITE_` variables to browser builds, never place privileged credentials under a `VITE_` name.
 
@@ -202,9 +198,9 @@ Logs must not include passwords, privileged keys, authentication tokens, or unne
 
 | Decision | Current approach | Rationale / status |
 |---|---|---|
-| SPA with static hosting | Vite build served by Netlify with catch-all route fallback | Fits a content-led site with many client-side routes; direct route handling must be tested. |
+| SPA with static hosting | Vite build served by Firebase Hosting with catch-all route fallback | Fits a content-led site with many client-side routes; direct route handling must be tested. |
 | Managed data services | Supabase accessed from the browser using an anonymous key | Avoids maintaining a custom application API for routine operations; requires robust RLS and storage policies. |
-| Dynamic SEO endpoints | Netlify Functions augment static SEO resources with blog records | Supports current published content; publication-field consistency and failure behavior need tests. |
+| Newsletter subscription | Firebase Cloud Function writes validated subscriptions to Firestore | Keeps privileged writes server-side and prevents duplicate subscriber documents. |
 | Lazy loading | Route pages and homepage sections use dynamic imports | Reduces initial application work; route and fallback states need regression coverage. |
 | Build-time SEO refresh | Prebuild updates static sitemap and `llms.txt` sections | Keeps static files current when Supabase is available; failures preserve prior files and should be visible in release checks. |
 
@@ -217,19 +213,19 @@ Logs must not include passwords, privileged keys, authentication tokens, or unne
 5. **SEO configuration:** Dynamic functions and build scripts use fallback project configuration; establish an environment-specific configuration policy and ensure no privileged values reach client assets.
 6. **Build signal:** SEO prebuild errors are warnings and do not fail the build. Decide whether stale SEO resources should block release or be surfaced in a deployment health check.
 7. **Environment differences:** No approved local/staging/production matrix was found. Document isolated projects, keys, data, and deployment ownership.
-8. **Operations:** Define monitoring, backups, incident response, and rollback responsibilities for Netlify, Supabase, domain, and analytics.
+8. **Operations:** Define monitoring, backups, incident response, and rollback responsibilities for Firebase Hosting, Supabase, domain, and analytics.
 
 ## 13. Repository References
 
 - `package.json` — dependencies and scripts.
 - `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json` — frontend build and TypeScript configuration.
-- `netlify.toml` — build, publishing, redirects, and function configuration.
+- `firebase.json` — build, publishing, redirects, and function configuration.
 - `src/App.tsx`, `src/Index.tsx` — router and page composition.
 - `src/lib/supabaseClient.ts` — browser Supabase initialization.
 - `src/components/Contact.tsx`, `src/pages-Blogs/Blogs.tsx`, `src/pages-Blogs/BlogAdmin.tsx` — main data and content flows.
 - `src/main.tsx`, `src/components/CookieBanner.tsx` — analytics bootstrap and consent UI.
 - `scripts/generate-seo-files.mjs`, `scripts/seo-generator-core.mjs` — build-time SEO file generation.
-- `netlify/functions/` — serverless SEO and feed handlers.
+- `functions/` — Firebase newsletter subscription handler.
 - `supabase/` — reviewed SQL scripts for blog schema and access configuration.
 
 ---

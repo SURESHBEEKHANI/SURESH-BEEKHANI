@@ -24,7 +24,7 @@ The system under consideration comprises:
 
 - The React/TypeScript browser application and static media.
 - Vite build scripts and generated SEO assets.
-- Netlify static hosting, routing, and serverless Functions.
+- Firebase Hosting static hosting and routing, with Firebase Cloud Functions for newsletter submissions.
 - Supabase Auth, database, Storage, and browser/client integrations.
 - Google Analytics and its consent/configuration boundary.
 
@@ -35,14 +35,14 @@ External systems are managed services. Their availability, schema, access polici
 | Area | Repository-observed baseline |
 |---|---|
 | Runtime/UI | React 18 and React DOM 18 |
-| Language | TypeScript; JavaScript ESM for scripts and Netlify Functions |
+| Language | TypeScript; JavaScript ESM for scripts and Firebase Cloud Functions |
 | Bundler/dev server | Vite 5 with `@vitejs/plugin-react-swc` |
 | Routing | React Router DOM v6 |
 | CSS/UI | Tailwind CSS 3, PostCSS, Radix UI primitives, project CSS |
 | Client services | Supabase JS v2; TanStack Query v5 is configured in the app |
 | Forms/motion | React Hook Form, Zod, Framer Motion |
 | Build output | `dist/`; hashed JS/assets; minification with Terser; source maps disabled |
-| Hosting | Netlify static publish and Netlify Functions bundled with esbuild |
+| Hosting | Firebase Hosting and Firebase Cloud Functions |
 | Analytics | Google Analytics `gtag.js` |
 | Application language target | ES2020 TypeScript configuration; Vite build target `esnext` |
 
@@ -68,9 +68,9 @@ Versions above describe declared dependency major lines in the current package m
 
 ### 4.3 Hosting environment
 
-- Netlify shall publish the `dist/` output and bundle functions under `netlify/functions/`.
+- Firebase Hosting shall publish the `dist/` output and route the newsletter endpoint to the `functions/` codebase.
 - SPA routes shall resolve to `index.html` through the configured fallback redirect.
-- `/rss.xml`, `/sitemap.xml`, `/llms.txt`, and `/api/sync-seo` shall resolve to their intended handlers in the deployed environment.
+- `/rss.xml`, `/sitemap.xml`, and `/llms.txt` shall resolve to static assets; `/api/subscribe-newsletter` shall resolve to the newsletter Cloud Function.
 - Required environment variables shall be configured independently per environment and must not be printed in logs.
 - Production and preview must use intentionally selected service projects and credentials; test records must not leak into production.
 
@@ -82,9 +82,8 @@ Versions above describe declared dependency major lines in the current package m
 | `VITE_SUPABASE_ANON_KEY` | Browser client and some SEO code | Use only the intended anonymous/publishable key; it is browser-visible. RLS must protect records and operations. |
 | `VITE_GA_MEASUREMENT_ID` | Browser analytics | Configure the approved analytics property and ensure loading follows the consent design. |
 | `VITE_DEV_PORT` | Local Vite server | Optional local port override. |
-| `SUPABASE_URL` | RSS serverless function override | Server-side endpoint configuration. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional RSS function override | Privileged secret, server-side only. Do not copy to `VITE_` variables, static assets, client bundles, logs, or documentation. Prefer read-only least-privilege access for feeds. |
-| `NETLIFY_BUILD_HOOK` or `VITE_NETLIFY_BUILD_HOOK` | SEO synchronization function | A build-hook URL is a secret capability; configure only in protected server-side settings and use one canonical variable name. |
+| `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` | GitHub Actions deployment | Store the Google workload identity provider resource name as a GitHub Actions secret. |
+| `FIREBASE_SERVICE_ACCOUNT_EMAIL` | GitHub Actions deployment | Store the deployment service account email as a GitHub Actions secret; use OIDC and do not create a service-account key. |
 
 **Configuration risk:** Several SEO files currently contain fallback Supabase endpoint and anonymous-key values. Treat them as public values, never replace them with a service-role key, and plan migration to explicit environment configuration with failure behavior that is observable and safe.
 
@@ -97,7 +96,7 @@ Priority: **P0** is a production safety or core operation requirement; **P1** is
 | ID | Priority | Requirement | Acceptance evidence |
 |---|---|---|---|
 | TR-001 | P0 | The production build shall be reproducible from the declared package manifest and committed lockfile using the project-approved Node/npm versions. | Clean install and build in CI. |
-| TR-002 | P0 | Client-side public routes shall resolve on direct navigation and refresh through production hosting. | Netlify preview smoke test for representative routes in every route family. |
+| TR-002 | P0 | Client-side public routes shall resolve on direct navigation and refresh through production hosting. | Firebase Hosting preview smoke test for representative routes in every route family. |
 | TR-003 | P1 | Route modules and non-critical homepage sections shall remain eligible for lazy loading unless a measured performance or UX reason justifies eager loading. | Bundle/route loading inspection and performance comparison. |
 | TR-004 | P1 | TypeScript path alias `@/` and module resolution shall behave consistently in editor, build, and test environments. | Build and test import-resolution checks. |
 | TR-005 | P1 | Shared route, content, and integration behavior shall have automated regression checks at appropriate unit, integration, or browser-test levels. | CI test report with critical journeys covered. |
@@ -121,18 +120,18 @@ Priority: **P0** is a production safety or core operation requirement; **P1** is
 
 | ID | Priority | Requirement | Acceptance evidence |
 |---|---|---|---|
-| TR-020 | P0 | Dynamic sitemap output shall be valid XML, use canonical public URLs, and exclude localhost, preview-only, and unpublished article URLs. | XML parser plus URL/status assertions. |
-| TR-021 | P0 | RSS output shall be valid XML and include only published records under the canonical publication-state contract. | RSS parser and test fixtures for every publication state. |
-| TR-022 | P1 | SEO generation failures shall be visible to release checks and shall not silently certify stale output as current. | Simulated upstream failure and build/deployment status assertion. |
-| TR-023 | P1 | SEO merge operations shall preserve valid static content and update only designated generated sections. | Fixture tests for marked, unmarked, and malformed input files. |
-| TR-024 | P1 | Build-hook synchronization shall accept only the intended HTTP method and shall not disclose hook URLs or credentials in responses/logs. | Function tests for method, success, and upstream failure. |
-| TR-025 | P1 | Dynamic function responses shall set an appropriate content type and explicit cache policy. | Header tests for XML, text, and error responses. |
+| TR-020 | P0 | The generated sitemap shall be valid XML and use canonical public URLs. | XML parser and canonical URL assertions. |
+| TR-021 | P0 | The static RSS output shall be valid XML and include only approved published content. | RSS parser and content review. |
+| TR-022 | P1 | SEO generation failures shall be visible and preserve the last valid static assets. | Simulated upstream failure and file-preservation check. |
+| TR-023 | P1 | SEO generation shall update only designated sections in sitemap and `llms.txt`. | Fixture tests for marked, unmarked, and malformed input files. |
+| TR-024 | P1 | Newsletter subscriptions shall be validated and written through the trusted Firebase Cloud Function, with normalized email hashes preventing duplicate records. | Function tests for invalid input, successful create, and duplicate submission. |
+| TR-025 | P1 | Newsletter subscription data shall contain only email, status, source, and server-generated subscribedAt values. | Firestore document inspection and function tests. |
 
 ### 6.4 Security, privacy, and browser behavior
 
 | ID | Priority | Requirement | Acceptance evidence |
 |---|---|---|---|
-| TR-030 | P0 | Privileged keys and build-hook URLs shall be stored in protected server-side environment configuration and excluded from client bundles and repository content. | Secret scanning, bundle scan, and deployment configuration review. |
+| TR-030 | P0 | Privileged credentials shall be restricted to trusted runtime/deployment identities and excluded from client bundles, source control, and logs. | Secret scanning, bundle scan, and deployment configuration review. |
 | TR-031 | P0 | Analytics initialization shall conform to the approved consent and privacy policy in actual browser network behavior. | Automated acceptance tests for each consent state. |
 | TR-032 | P0 | Application errors and logs shall not include passwords, tokens, privileged credentials, or unnecessary personal form content. | Error-path tests and log review. |
 | TR-033 | P0 | Administrative login and role assignment shall use a controlled authorization process; self-registration shall not grant administrative privileges. | Auth flow and role policy tests. |
@@ -154,7 +153,7 @@ Priority: **P0** is a production safety or core operation requirement; **P1** is
 | ID | Priority | Requirement | Acceptance evidence |
 |---|---|---|---|
 | TR-050 | P0 | Production deployments shall have a documented owner, environment separation, smoke-test checklist, and rollback procedure. | Approved release runbook and successful rehearsal. |
-| TR-051 | P1 | Netlify, Supabase, domain, and analytics ownership shall have named administrators and recovery contacts. | Access inventory maintained in an approved secure system. |
+| TR-051 | P1 | Firebase Hosting, Supabase, domain, and analytics ownership shall have named administrators and recovery contacts. | Access inventory maintained in an approved secure system. |
 | TR-052 | P1 | Production availability, error monitoring, alert thresholds, backups, and recovery objectives shall be defined by service owners. | Operations plan and configuration inspection. |
 | TR-053 | P1 | Deployment and runtime logs shall make build, function, and integration failures diagnosable without exposing sensitive data. | Test failures and redacted log samples. |
 | TR-054 | P1 | Supported browser versions and test devices shall be explicitly documented; proposed baseline is the latest two major versions of Chrome, Edge, Firefox, and Safari. | Approved browser support statement and CI/browser test results. |
@@ -171,7 +170,7 @@ Priority: **P0** is a production safety or core operation requirement; **P1** is
 
 ### 7.2 Blog publication contract
 
-The blog UI and sitemap generation select records with `status = 'published'`; the RSS Function selects records with `published = true`. Engineering shall verify the actual schema and select one canonical publication contract. Tests shall ensure that draft/unpublished records never appear in any public channel.
+The blog UI and sitemap generation select records with `status = 'published'`. The RSS feed is a static public asset rather than a runtime function. Engineering shall verify generated sitemap records and periodically refresh the RSS asset so draft/unpublished content is not exposed.
 
 ### 7.3 Contact file handling
 

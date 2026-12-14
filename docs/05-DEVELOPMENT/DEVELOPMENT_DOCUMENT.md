@@ -26,10 +26,10 @@ The repository is a Vite-based React TypeScript application that implements a ma
 - A client-side SPA with route-based page composition
 - Reusable UI components and section layouts
 - Marketing pages for services, industries, portfolio, blog, and company information
-- Supabase-backed data flows for contact, blog, and newsletter interactions
-- Netlify hosting and serverless support for SEO and syndication endpoints
+- Supabase-backed data flows for contact and blog interactions, with newsletter subscriptions stored in Firestore
+- Firebase Hosting and a Firebase Cloud Function for trusted newsletter subscriptions
 
-The project currently follows a front-end-first workflow with build-time SEO generation and simple serverless utilities for marketing content publication needs.
+The project uses build-time SEO generation and a serverless newsletter endpoint. Production builds deploy automatically to Firebase Hosting from the `main` branch through GitHub Actions.
 
 ## 3. Development Principles
 
@@ -54,10 +54,10 @@ The project currently follows a front-end-first workflow with build-time SEO gen
 | Forms | React Hook Form + Zod |
 | Animations | Framer Motion |
 | Backend support | Supabase JavaScript client |
-| Hosting | Netlify |
-| Serverless functions | Netlify Functions |
+| Hosting | Firebase Hosting |
+| Serverless functions | Firebase Cloud Functions |
 | Analytics | Google Analytics |
-| SEO generation | Node build scripts and Netlify functions |
+| SEO generation | Node build scripts and static assets in `public/` |
 
 ## 5. Local Development Setup
 
@@ -99,7 +99,7 @@ Important:
 ├── package.json
 ├── vite.config.ts
 ├── tailwind.config.ts
-├── netlify.toml
+├── firebase.json
 ├── public/
 ├── scripts/
 ├── src/
@@ -133,7 +133,7 @@ Important:
 | `src/lib/` | Shared utilities and data configuration |
 | `public/` | Static assets and SEO files |
 | `scripts/` | Build-time SEO generation helpers |
-| `netlify/functions/` | Serverless SEO and feed endpoints |
+| `functions/` | Newsletter subscription Cloud Function |
 | `supabase/` | Example database policies and schema scripts |
 
 ## 7. Development Scripts
@@ -150,7 +150,7 @@ The project defines the following key commands in `package.json`:
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Run ESLint checks |
 | `npm run serve` | Build and serve locally |
-| `npm run test:functions` | Run Netlify function validation checks |
+| `npm run test:functions` | Run Firebase Cloud Function validation checks |
 | `npm run test:js-functions` | Run JS function validation checks |
 
 ### Typical local workflow
@@ -182,14 +182,14 @@ This runs:
 - `node scripts/generate-seo-files.mjs`
 - Vite production build output
 
-### Netlify deployment flow
+### Firebase Hosting deployment flow
 
-The application is configured for Netlify static hosting with serverless functions. The deployment model expects:
+The application is configured for Firebase Hosting with automated GitHub Actions deployment. The deployment model expects:
 
 - static frontend hosting,
 - client-side routing fallback,
-- generated SEO outputs such as sitemap and RSS,
-- and serverless endpoints for dynamic content syncing.
+- generated SEO outputs such as sitemap and RSS as static assets,
+- and a Cloud Function for trusted Firestore newsletter writes.
 
 ## 9. Development Workflow
 
@@ -300,13 +300,13 @@ Even when the app is built with modern frontend tooling, the product's business 
 - `README.md` — overview and setup guidance.
 - `package.json` — scripts and dependencies.
 - `vite.config.ts` — build and dev configuration.
-- `netlify.toml` — deployment and route configuration.
+- `firebase.json` — deployment and route configuration.
 - `src/App.tsx` — application routes and shell.
 - `src/Index.tsx` — homepage structure.
 - `src/components/` — reusable UI and page sections.
 - `src/pages-Blogs/` — blog content and admin flows.
 - `scripts/` — SEO generation and build-time helpers.
-- `netlify/functions/` — serverless features.
+- `functions/` — Firebase newsletter subscription function.
 
 ---
 

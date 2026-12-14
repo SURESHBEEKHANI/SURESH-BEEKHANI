@@ -10,7 +10,7 @@ A modern, full-featured React application built with Vite, TypeScript, and ShadC
 - **Routing:** React Router DOM v6
 - **State Management:** TanStack Query (React Query)
 - **Animations:** Framer Motion
-- **Backend:** Supabase, Netlify Functions
+- **Backend:** Supabase, Firebase Cloud Functions
 - **AI Integration:** Groq SDK, Pinecone Vector Database
 - **Analytics:** Google Analytics 4
 - **Form Handling:** React Hook Form with Zod validation
@@ -95,7 +95,8 @@ npm run preview
 │   ├── App.tsx         # Main app component with routing
 │   ├── Index.tsx       # Landing page
 │   └── main.tsx        # App entry point
-├── netlify.toml        # Netlify deployment config
+├── firebase.json       # Firebase Hosting, Functions, and Firestore config
+├── functions/          # Firebase Cloud Functions
 └── vite.config.ts      # Vite configuration
 ```
 
@@ -107,7 +108,7 @@ npm run preview
 - `npm run build:prod` - Build for production
 - `npm run lint` - Run ESLint
 - `npm run preview` - Preview production build
-- `npm run deploy:frontend` - Deploy frontend to production
+- `npm run deploy:frontend` - Build frontend for deployment
 - `npm run serve` - Build and serve locally
 
 ## Services Offered
@@ -134,12 +135,9 @@ npm run preview
 
 ## Deployment
 
-This project is configured for deployment on Netlify. The `netlify.toml` file contains the deployment configuration.
+Production deploys to Firebase Hosting from the `main` branch through GitHub Actions. Hosting serves the Vite `dist` output and rewrites client routes to the SPA entry point.
 
-To deploy:
-```bash
-npm run deploy:frontend
-```
+See [Deployment and DevOps](docs/07-DEPLOYMENT-AND-DEVOPS/DEPLOYMENT_AND_DEVOPS_DOCUMENT.md) for Firebase setup, required GitHub secrets, and deployment verification.
 
 ## Performance Optimizations
 

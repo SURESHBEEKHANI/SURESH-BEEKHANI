@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useSearchParams } from "react-router-dom";
+import { subscribeToNewsletter } from "@/lib/newsletterSubscription";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BRAND TOKENS (Velnix Locked Color System)
@@ -211,17 +212,11 @@ const Blogs: React.FC = () => {
 
     setIsSidebarSubmitting(true);
     try {
-      const { error } = await supabase
-        .from('newsletter_signups')
-        .insert([{ email }]);
-
-      if (error) {
-        if ((error as { code?: string })?.code === '23505') {
-          toast.success('You’re already subscribed!', { style: { background: C.lime, color: C.black } });
-          setSidebarEmail('');
-          return;
-        }
-        throw error;
+      const result = await subscribeToNewsletter(email, 'blogs');
+      if (result.alreadySubscribed) {
+        toast.success('You’re already subscribed!', { style: { background: C.lime, color: C.black } });
+        setSidebarEmail('');
+        return;
       }
 
       toast.success('Subscribed successfully!', { style: { background: C.lime, color: C.black } });
@@ -229,7 +224,7 @@ const Blogs: React.FC = () => {
       setIsSidebarSubscribed(true);
     } catch (err) {
       console.error(err);
-      toast.error('Could not subscribe right now. Please try again.');
+      toast.error(err instanceof Error ? err.message : 'Could not subscribe right now. Please try again.');
     } finally {
       setIsSidebarSubmitting(false);
     }
@@ -699,6 +694,14 @@ const Blogs: React.FC = () => {
                       <form onSubmit={handleSidebarSubscribe} className="space-y-3.5">
                         <input
                           type="email"
+                          name="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          enterKeyHint="send"
+                          required
                           value={sidebarEmail}
                           onChange={(e) => setSidebarEmail(e.target.value)}
                           placeholder="Your work email"
