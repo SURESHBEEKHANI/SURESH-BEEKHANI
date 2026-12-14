@@ -152,7 +152,7 @@ const PROJECTS: Project[] = [
   {
     id: "omraya-property-platform",
     title: "OMRAYA",
-    category: "AI & PropTech",
+    category: "AI & Real Estate",
     industry: "Property Technology",
     problem:
       "Property teams often manage listings, leases, renewals, inspections, and prospect inquiries across disconnected spreadsheets and tools.",

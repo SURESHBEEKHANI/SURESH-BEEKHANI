@@ -70,7 +70,7 @@ const PROJECTS: PortfolioShowcaseProject[] = [
   {
     id: "omraya-property-platform",
     title: "OMRAYA",
-    category: "AI & PropTech",
+    category: "AI & Real Estate",
     problem: "Property teams often manage listings, leases, renewals, inspections, and inquiries across disconnected spreadsheets and tools.",
     featureCount: 9,
     image: "/image/Portfolio/Omraya AI Real Estate Leads.avif",
