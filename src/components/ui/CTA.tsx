@@ -30,6 +30,7 @@ interface CTAProps {
   eyebrow?: string;
   title: string;
   description?: string;
+  closingText?: string;
   
   // Primary CTA
   primaryLabel: string;
@@ -57,6 +58,7 @@ const CTA: React.FC<CTAProps> = ({
   eyebrow,
   title,
   description,
+  closingText,
   primaryLabel,
   primaryHref,
   primaryIcon = 'arrow-right',
@@ -177,6 +179,12 @@ const CTA: React.FC<CTAProps> = ({
             >
               {description}
             </EditorialSubtext>
+          )}
+
+          {closingText && (
+            <p className={`mb-8 max-w-2xl text-base font-semibold leading-7 text-white sm:text-lg sm:leading-8 ${variant === 'centered' ? 'mx-auto' : ''}`}>
+              {closingText}
+            </p>
           )}
 
           {/* CTA Buttons */}

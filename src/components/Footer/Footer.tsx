@@ -568,7 +568,7 @@ const Footer = () => {
             background: C.black 
           }}
         >
-          <div className="relative max-w-7xl mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
+          <div className="relative max-w-7xl mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6" style={{ paddingTop: '1rem', paddingBottom: '1rem' }}>
             {/* Copyright */}
             <p className="text-xs font-medium uppercase tracking-[0.12em] font-inter" style={{ color: C.wa(0.5) }}>
               © {new Date().getFullYear()}{' '}

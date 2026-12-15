@@ -10,9 +10,10 @@ const CTAExamples = ({ className = '' }: { className?: string }) => {
       
       {/* Example 1: Main Hero CTA */}
       <CTA
-        eyebrow="The Future We're Building"
-        title="We don't just advise on AI. We build it, ship it, and scale it, for you, and for the world."
-        description="Whether you're an enterprise, a founder, or an investor. Let's build your part of the future."
+        eyebrow="Building What Comes Next"
+        title="We turn ambitious ideas into intelligent technology—designed, built, and scaled to create real-world impact."
+        description="From startups to enterprises, we partner with those ready to solve bigger problems and build what's next."
+        closingText="Let's build the future together."
         primaryLabel="Start a Project"
         primaryHref="/contact"
         secondaryLabel="View Our Work →"

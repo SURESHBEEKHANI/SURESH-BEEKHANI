@@ -395,7 +395,7 @@ const Services = () => {
               className="max-w-xl text-left text-lg leading-8 sm:text-xl"
               style={{ color: 'rgba(255, 255, 255, 0.64)' }}
             >
-              AI-native digital solutions, custom AI development, and workflow automation systems.
+              We design AI-native digital solutions, custom AI development, and workflow automation systems.
             </EditorialSubtext>
           </div>
         </div>

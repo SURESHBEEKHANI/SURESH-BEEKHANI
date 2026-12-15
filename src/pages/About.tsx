@@ -410,9 +410,10 @@ const AboutPage = () => {
         <LatestBlogs />
 
         <CTA
-          eyebrow="Ready to build what's next?"
-          title="Turn your next big idea into a system that moves your business forward."
-          description="Let’s talk about the challenges you’re solving and how AI, automation, and thoughtful engineering can help."
+          eyebrow="Building What Comes Next"
+          title="We turn ambitious ideas into intelligent technology—designed, built, and scaled to create real-world impact."
+          description="From startups to enterprises, we partner with those ready to solve bigger problems and build what's next."
+          closingText="Let's build the future together."
           primaryLabel="Start a Conversation"
           primaryHref="/contact"
           secondaryLabel="Explore Our Work"
