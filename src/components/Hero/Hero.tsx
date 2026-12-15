@@ -452,8 +452,8 @@ const Hero = () => {
               <span
                 className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-[6px] border"
                 style={{
-                  borderColor: C.limeAlpha(0.28),
-                  background: C.graphite,
+                  borderColor: C.lime,
+                  background: C.lime,
                 }}
               >
                 <motion.span
@@ -474,7 +474,7 @@ const Hero = () => {
                   }
                   className="inline-flex"
                 >
-                  <ArrowDown size={13} style={{ color: C.lime }} />
+                  <ArrowDown size={13} style={{ color: C.black }} />
                 </motion.span>
               </span>
               <span>Scroll to explore</span>

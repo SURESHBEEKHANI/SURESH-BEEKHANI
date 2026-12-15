@@ -69,7 +69,7 @@ const getBlogImageUrl = (blog: Blog): string => blog.image_url;
 const SkeletonCard: React.FC = () => (
   <div
     className="animate-pulse rounded-2xl overflow-hidden"
-    style={{ background: C.graphite, border: `1px solid ${C.wa(0.08)}` }}
+    style={{ background: C.black, border: `1px solid ${C.wa(0.08)}` }}
   >
     <div
       style={{ background: C.wa(0.05) }}
@@ -101,7 +101,7 @@ const BlogCard: React.FC<{ blog: Blog; index: number }> = ({ blog, index }) => {
         aria-label={`Read article: ${blog.title}`}
         className="group flex flex-col h-full focus:outline-none rounded-2xl overflow-hidden"
         style={{
-          background: C.graphite,
+          background: C.black,
           border: `1px solid ${hovered ? C.la(0.3) : C.wa(0.08)}`,
           transition: 'border-color 0.3s',
         }}
@@ -263,32 +263,6 @@ const LatestBlogs: React.FC = () => {
             </EditorialSubtext>
           </div>
 
-          {/* View All CTA */}
-          <Reveal direction="left" distance={MOTION_DISTANCE.sm} delay={0.1}>
-            <Link
-              to="/blogs"
-              className="inline-flex shrink-0 items-center gap-3 rounded-full px-6 py-4 text-sm font-bold"
-              style={{
-                color: viewAllHovered ? C.black : C.black,
-                background: viewAllHovered ? C.lime : C.lime,
-                border: `1px solid ${C.la(0.4)}`,
-                boxShadow: viewAllHovered ? `0 8px 24px ${C.la(0.4)}` : `0 4px 12px ${C.la(0.15)}`,
-                transition: 'all 0.3s cubic-bezier(0.22,1,0.36,1)',
-              }}
-              aria-label="View all insights and articles"
-              onMouseEnter={() => setViewAllHovered(true)}
-              onMouseLeave={() => setViewAllHovered(false)}
-            >
-              Explore More
-              <ArrowRight
-                size={17}
-                style={{
-                  transform: viewAllHovered ? 'translateX(6px)' : 'translateX(0)',
-                  transition: 'transform 0.3s ease',
-                }}
-              />
-            </Link>
-          </Reveal>
         </div>
 
         {/* ══════════════════════════════════════════════════════
@@ -309,13 +283,41 @@ const LatestBlogs: React.FC = () => {
                 color: C.wa(0.3),
                 border: `1px dashed ${C.wa(0.1)}`,
                 padding: '4rem',
-                background: C.graphite,
+                background: C.black,
               }}
             >
               More articles coming soon.
             </div>
           )}
         </StaggerContainer>
+
+        <Reveal direction="up" distance={MOTION_DISTANCE.sm} delay={0.1}>
+          <div className="mt-10 flex justify-center">
+            <Link
+              to="/blogs"
+              className="group velnix-focus-ring inline-flex min-h-12 shrink-0 items-center gap-3 rounded-[6px] px-5 py-3.5 font-inter text-[13px] font-semibold"
+              style={{
+                color: C.black,
+                background: viewAllHovered ? C.green : C.lime,
+                lineHeight: 1,
+                transition: 'background-color 0.2s',
+              }}
+              aria-label="View all insights and articles"
+              onMouseEnter={() => setViewAllHovered(true)}
+              onMouseLeave={() => setViewAllHovered(false)}
+            >
+              Explore More
+              <ArrowRight
+                size={17}
+                strokeWidth={2.5}
+                style={{
+                  transform: viewAllHovered ? 'translateX(2px)' : 'translateX(0)',
+                  transition: 'transform 0.2s ease',
+                }}
+              />
+            </Link>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

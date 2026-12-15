@@ -14,7 +14,7 @@ const MeetFounder = () => {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section id="founder" className="relative isolate overflow-hidden border-y border-white/10 bg-[#111111] py-16 font-display text-white sm:py-20 lg:py-24">
+    <section id="founder" className="relative isolate overflow-hidden border-y border-white/10 bg-[#050505] py-16 font-display text-white sm:py-20 lg:py-24">
       <div
         className="pointer-events-none absolute inset-0 opacity-40"
         aria-hidden="true"
@@ -37,7 +37,7 @@ const MeetFounder = () => {
             Technical leadership
           </p>
           <h2 className="max-w-2xl text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl">
-            Message From <span className="text-[#B6FF00]">Leadership</span>
+            Message From <span className="text-[#B6FF00]">Leadership.</span>
           </h2>
           <div className="mt-7 max-w-2xl space-y-4 text-[0.94rem] leading-7 text-white/65 sm:text-base">
             <p>
@@ -47,7 +47,7 @@ const MeetFounder = () => {
               I’m <strong className="font-semibold text-white">Suresh Beekhani, Founder &amp; CEO of Velnix Solutions.</strong>
             </p>
             <p>
-              At Velnix, we believe technology should create <strong className="font-semibold text-white">real business value—not just more software.</strong> We combine AI, automation, and modern engineering to solve meaningful problems, simplify operations, and help businesses work smarter.
+              At Velnix, we believe technology should create <strong className="font-semibold text-white">real business value—not just more software.</strong> We combine AI, and modern engineering to solve meaningful problems, simplify operations, and help businesses work smarter.
             </p>
             <p>
               Our foundation is built on <strong className="font-semibold text-white">innovation, trust, ownership, and continuous learning.</strong> We value people who think independently, take responsibility, stay curious, and build with purpose.

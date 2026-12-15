@@ -395,42 +395,7 @@ const Services = () => {
               className="max-w-xl text-left text-lg leading-8 sm:text-xl"
               style={{ color: 'rgba(255, 255, 255, 0.64)' }}
             >
-              {shouldDisableMotion ? (
-                'From intelligence to automation. Systems that scale.'
-              ) : (
-                <>
-                  <span className="inline-block overflow-hidden align-bottom">
-                    <motion.span
-                      className="inline-block will-change-transform"
-                      initial={{ opacity: 0, y: '100%' }}
-                      whileInView={{ opacity: 1, y: '0%' }}
-                      viewport={{ once: true, amount: 'some' }}
-                      transition={{
-                        delay: 0.16,
-                        duration: 0.48,
-                        ease: MOTION_EASING.out,
-                      }}
-                    >
-                      From intelligence to automation.
-                    </motion.span>
-                  </span>{' '}
-                  <span className="inline-block overflow-hidden align-bottom">
-                    <motion.span
-                      className="inline-block will-change-transform"
-                      initial={{ opacity: 0, y: '100%' }}
-                      whileInView={{ opacity: 1, y: '0%' }}
-                      viewport={{ once: true, amount: 'some' }}
-                      transition={{
-                        delay: 0.25,
-                        duration: 0.48,
-                        ease: MOTION_EASING.out,
-                      }}
-                    >
-                      Systems that scale.
-                    </motion.span>
-                  </span>
-                </>
-              )}
+              AI-native digital solutions, custom AI development, and workflow automation systems.
             </EditorialSubtext>
           </div>
         </div>

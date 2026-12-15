@@ -92,7 +92,9 @@ export const PortfolioShowcaseCard: React.FC<PortfolioShowcaseCardProps> = ({
           onBlur={() => setIsFocused(false)}
           className="group relative flex h-full flex-col overflow-hidden rounded-xl border transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
           style={{
-            backgroundColor: isActive ? '#141414' : MOTION_COLORS.graphite,
+            backgroundColor: isActive
+              ? 'rgba(182, 255, 0, 0.03)'
+              : MOTION_COLORS.richBlack,
             borderColor: isActive
               ? 'rgba(182, 255, 0, 0.45)'
               : 'rgba(255, 255, 255, 0.09)',

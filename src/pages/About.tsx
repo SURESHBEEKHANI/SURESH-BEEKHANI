@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import {
   HeartHandshake, Users, Shield, CheckCircle2, Lightbulb, Globe2,
   TrendingUp, Brain, Clock3, Star, ArrowRight
@@ -98,24 +99,6 @@ const impactStats = [
   { number: '95%', label: 'Client satisfaction rate' },
 ];
 
-const heroPrinciples = [
-  {
-    number: '01',
-    title: 'Start with the work',
-    description: 'Understand the people, process, and real operational constraint.',
-  },
-  {
-    number: '02',
-    title: 'Build for the business',
-    description: 'Connect AI and software to the systems teams already depend on.',
-  },
-  {
-    number: '03',
-    title: 'Make progress measurable',
-    description: 'Focus on outcomes the team can see, use, and improve.',
-  },
-];
-
 const AboutPage = () => {
   const prefersReducedMotion = useReducedMotion();
 
@@ -123,14 +106,14 @@ const AboutPage = () => {
     <div className="min-h-screen flex flex-col antialiased" style={{ background: C.black, color: C.white }}>
       <Navbar />
 
-      <main className="flex-grow relative z-10 pt-28 pb-20 sm:pt-36 sm:pb-24">
+      <main className="relative z-10">
         
         {/* ══════════════════════════════════════════════════════
             1. HERO SECTION
         ══════════════════════════════════════════════════════ */}
         <section
           aria-labelledby="about-hero-heading"
-          className="relative isolate mb-20 overflow-hidden border-y border-white/10 font-display sm:mb-28"
+          className="relative isolate overflow-hidden border-y border-white/10 font-display"
         >
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <div
@@ -149,8 +132,33 @@ const AboutPage = () => {
             />
           </div>
 
-          <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-18 lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)] lg:gap-16 lg:px-10 lg:py-24">
-            <div className="max-w-3xl">
+          <div className="relative z-10 mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-18 lg:px-10 lg:py-24">
+            <div className="max-w-5xl lg:translate-x-[10%]">
+              <motion.nav
+                aria-label="Breadcrumb"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.45 }}
+                className="mb-6"
+              >
+                <ol className="flex flex-wrap items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40 [&>li+li]:before:content-['/'] [&>li+li]:before:mr-3 [&>li+li]:before:text-white/20">
+                  <li>
+                    <Link to="/" className="transition-colors hover:text-white/75">
+                      Home
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/about"
+                      aria-current="page"
+                      className="text-white/75 transition-colors hover:text-[#B6FF00]"
+                    >
+                      About
+                    </Link>
+                  </li>
+                </ol>
+              </motion.nav>
+
               <motion.p
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -166,10 +174,12 @@ const AboutPage = () => {
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: prefersReducedMotion ? 0 : 0.08, duration: prefersReducedMotion ? 0 : 0.55 }}
-                className="mb-6 max-w-[15ch] text-[clamp(2.6rem,5.2vw,4.6rem)] font-black leading-[1.04] tracking-[-0.05em] text-white"
+                className="mb-6 text-[clamp(2.6rem,5.2vw,4.6rem)] font-black leading-[1.04] tracking-[-0.05em] text-white"
               >
-                We turn complex work into{' '}
-                <span style={{ color: C.lime }}>intelligent systems.</span>
+                <span className="block">We turn complex work</span>
+                <span className="block">
+                  into <span style={{ color: C.lime }}>intelligent systems.</span>
+                </span>
               </motion.h1>
 
               <motion.p
@@ -186,154 +196,100 @@ const AboutPage = () => {
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: prefersReducedMotion ? 0 : 0.24, duration: prefersReducedMotion ? 0 : 0.45 }}
-                className="mt-8 flex flex-wrap items-center gap-3"
+                className="mt-8 flex w-full flex-wrap items-center justify-start gap-3 sm:gap-4"
               >
                 <a
                   href="/contact"
-                  className="inline-flex min-h-12 items-center justify-center gap-3 rounded-md border border-[#B6FF00] bg-[#B6FF00] px-5 py-3 text-sm font-bold text-[#050505] shadow-[0_8px_28px_rgba(182,255,0,0.16)] transition-[background-color,box-shadow,transform] hover:-translate-y-0.5 hover:bg-[#7DCC00] hover:shadow-[0_12px_32px_rgba(182,255,0,0.24)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                  className="group velnix-focus-ring inline-flex min-h-12 items-center justify-center gap-3 rounded-[6px] border border-[#B6FF00] bg-[#B6FF00] px-5 py-3.5 font-inter text-[13px] font-semibold text-[#050505] transition-colors duration-200 hover:bg-[#7DCC00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+                  style={{ lineHeight: 1 }}
                 >
                   Talk to our team
-                  <ArrowRight size={16} aria-hidden="true" />
+                  <ArrowRight
+                    size={17}
+                    strokeWidth={2.5}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
                 <a
                   href="#founder"
-                  className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/15 px-5 py-3 text-sm font-semibold text-white/80 transition-colors hover:border-white/35 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                  className="group velnix-focus-ring inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[6px] border px-5 py-3.5 font-inter text-[13px] font-semibold text-white transition-colors duration-200 hover:border-[#B6FF00] hover:text-[#B6FF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+                  style={{
+                    background: 'rgba(17, 17, 17, 0.85)',
+                    borderColor: 'rgba(182, 255, 0, 0.35)',
+                    lineHeight: 1,
+                  }}
                 >
                   Meet our founder
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
               </motion.div>
             </div>
 
-            <motion.aside
-              aria-labelledby="about-principles-title"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: prefersReducedMotion ? 0 : 0.16, duration: prefersReducedMotion ? 0 : 0.6 }}
-              className="relative w-full max-w-xl justify-self-end"
-            >
-              <div className="absolute -inset-3 border border-[#B6FF00]/10" aria-hidden="true" />
-              <div className="relative overflow-hidden border border-white/10 bg-[#0A0C08]/95 p-6 sm:p-8 lg:p-9">
-                <div
-                  className="pointer-events-none absolute -right-12 -top-14 h-48 w-48 rounded-full bg-[#B6FF00]/[0.045] blur-3xl"
-                  aria-hidden="true"
-                />
-                <div className="relative">
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B6FF00]">
-                      The Velnix approach
-                    </p>
-                    <span className="font-mono text-xs text-white/40">01 — 03</span>
-                  </div>
-
-                  <p
-                    id="about-principles-title"
-                    className="mt-7 max-w-[20ch] text-2xl font-semibold leading-tight tracking-[-0.035em] text-white sm:text-3xl"
-                  >
-                    Technology should fit the business—not the other way around.
-                  </p>
-
-                  <ol className="mt-7 border-t border-white/10">
-                    {heroPrinciples.map(({ number, title, description }) => (
-                      <li
-                        key={number}
-                        className="grid grid-cols-[2rem_minmax(0,1fr)] gap-4 border-b border-white/10 py-4"
-                      >
-                        <span className="pt-0.5 font-mono text-xs text-[#B6FF00]">{number}</span>
-                        <div>
-                          <p className="text-sm font-bold text-white">{title}</p>
-                          <p className="mt-1 text-sm leading-6 text-white/55">{description}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
-            </motion.aside>
           </div>
         </section>
-
-        <MeetFounder />
 
         {/* ══════════════════════════════════════════════════════
             2. VISION & MISSION
         ══════════════════════════════════════════════════════ */}
-        <section className="w-full bg-[#111111] py-16 text-white sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl space-y-14 px-5 sm:px-8 lg:space-y-20 lg:px-10">
-            <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.55 }}
-                className="w-full max-w-[32rem] overflow-hidden rounded-2xl shadow-[0_24px_60px_-32px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/10"
+        <section className="w-full bg-[#050505] py-16 font-display text-white sm:py-20 lg:py-24" aria-labelledby="about-principles-heading">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div className="mb-8 sm:mb-10">
+              <p className="mb-4 flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.24em] text-[#B6FF00]">
+                <span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />
+                Who we are
+              </p>
+              <h2
+                id="about-principles-heading"
+                className="text-[clamp(2rem,4.5vw,3.25rem)] font-black leading-tight tracking-[-0.05em] text-white"
               >
-                <img
-                  src="/image/Hero-section-image/hero-page-image-3.avif"
-                  alt="Velnix team sharing a project roadmap and vision"
-                  width={1264}
-                  height={843}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[1.55] w-full object-cover"
-                />
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ delay: 0.08, duration: 0.55 }}
-                className="lg:pl-1"
-              >
-                <p className="mb-3 text-[0.68rem] font-bold uppercase tracking-[0.2em] text-[#B6FF00]">
-                  Direction
-                </p>
-                <h3 className="text-balance text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-4xl">
-                  Our Inspiring <span className="text-[#B6FF00]">Vision</span>
-                </h3>
-                <p className="mt-5 max-w-xl text-pretty text-[0.95rem] leading-7 text-white/65 sm:text-base sm:leading-8">
-                  To become the trusted AI and technology partner for SMBs worldwide—helping businesses move from manual, disconnected operations to intelligent systems that work together, scale efficiently, and continuously create more capacity for growth.
-                </p>
-              </motion.div>
+                Mission, vision and <span className="text-[#B6FF00]">philosophy.</span>
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-white/60 sm:text-base sm:leading-7">
+                The purpose, direction, and principles that shape how Velnix creates meaningful technology.
+              </p>
             </div>
 
-            <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.55 }}
-                className="lg:pr-1"
-              >
-                <p className="mb-3 text-[0.68rem] font-bold uppercase tracking-[0.2em] text-[#B6FF00]">
-                  Purpose
-                </p>
-                <h3 className="text-balance text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-4xl">
-                  Our Impactful <span className="text-[#B6FF00]">Mission</span>
-                </h3>
-                <p className="mt-5 max-w-xl text-pretty text-[0.95rem] leading-7 text-white/65 sm:text-base sm:leading-8">
-                  To help growing businesses work smarter by building intelligent AI systems and custom software that eliminate repetitive administrative work, connect fragmented tools, and turn inefficient processes into streamlined workflows. We combine practical engineering with AI to create measurable capacity, reduce operational friction, and help teams focus on work that drives growth.
-                </p>
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ delay: 0.08, duration: 0.55 }}
-                className="w-full max-w-[32rem] overflow-hidden rounded-2xl shadow-[0_24px_60px_-32px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/10 lg:ml-auto"
-              >
-                <img
-                  src="/image/Hero-section-image/hero-page-image-1.avif"
-                  alt="Velnix team collaborating to shape an impactful mission"
-                  width={1537}
-                  height={1023}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[1.55] w-full object-cover"
-                />
-              </motion.div>
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+              {[
+                {
+                  label: 'Our Mission',
+                  text: 'To help growing businesses work smarter through intelligent AI systems, custom software, and workflow automation. We eliminate repetitive administrative work, connect fragmented tools, and transform inefficient processes into streamlined workflows. We combine practical engineering with AI to create measurable business impact, reduce operational friction, and help teams focus on work that drives growth.',
+                },
+                {
+                  label: 'Our Vision',
+                  text: 'To become the trusted AI and technology partner for businesses worldwide, helping organizations transition from manual, disconnected operations to intelligent, connected systems that scale efficiently and continuously create more capacity for growth.',
+                },
+                {
+                  label: 'Our Philosophy',
+                  text: "At Velnix Solutions, we believe technology should solve real problems, simplify business operations, and create measurable value. We combine practical AI, intelligent automation, and thoughtful engineering to help businesses work smarter, operate efficiently, and grow with confidence.",
+                },
+              ].map(({ label, text }, index) => (
+                <motion.article
+                  key={label}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-80px' }}
+                  transition={{ delay: index * 0.08, duration: 0.55 }}
+                  className="group min-h-[19rem] border border-white/[0.08] bg-[#050505] p-6 transition-[border-color,background-color] duration-300 hover:border-[#B6FF00]/30 hover:bg-[#B6FF00]/[0.03] sm:p-8"
+                >
+                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#B6FF00]">
+                    {label}
+                  </p>
+                  <p className="mt-6 max-w-[38ch] text-pretty font-sans text-[0.95rem] leading-7 text-white/65 sm:text-base sm:leading-8">
+                    {text}
+                  </p>
+                </motion.article>
+              ))}
             </div>
           </div>
         </section>
+
+        <MeetFounder />
 
         <section className="w-full bg-[#B6FF00] text-[#050505]" aria-label="Velnix impact">
           <div className="mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
@@ -360,27 +316,22 @@ const AboutPage = () => {
         {/* ══════════════════════════════════════════════════════
             3. CORE VALUES
         ══════════════════════════════════════════════════════ */}
-        <section className="relative w-full overflow-hidden bg-[#050505] py-12 font-display text-white sm:py-16 lg:py-20">
-          <div
-            className="pointer-events-none absolute inset-0"
-            aria-hidden="true"
-            style={{
-              background: 'radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.22) 0%, rgba(125,204,0,0.07) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.12) 0%, rgba(125,204,0,0.035) 42%, transparent 76%)',
-              filter: 'blur(10px)',
-            }}
-          />
+        <section className="relative w-full overflow-hidden border-t border-white/[0.08] bg-[#050505] py-12 font-inter text-white sm:py-16 lg:py-20">
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-4 sm:mb-6 lg:mb-8">
-              <div className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#B6FF00]">
+              <div className="mb-7 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.20em] text-[#B6FF00]">
                 <span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />
                 Our Foundation
               </div>
-              <h2 className="whitespace-nowrap text-[clamp(1rem,4.5vw,2.25rem)] font-black leading-tight tracking-[-0.05em] text-white">
-                Values That Drive Our <span className="text-[#B6FF00]">Engineering</span>
+              <h2 className="text-[clamp(1.8rem,4.5vw,2.25rem)] font-black leading-tight tracking-[-0.05em] text-white">
+                Values That Drive Our <span className="text-[#B6FF00]">Engineering.</span>
               </h2>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-white/60 sm:text-base sm:leading-7">
+                The principles that guide how we design, build, and deliver technology.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 border-l border-t border-white/[0.14] sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-px border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-3">
             {values.map(({ icon: Icon, title, desc }, i) => (
               <motion.div
                 key={title}
@@ -388,16 +339,16 @@ const AboutPage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08, duration: 0.5 }}
-                className="group relative min-h-[250px] border-b border-r border-white/[0.14] bg-[#111111] p-6 transition-all duration-300 hover:border-[#B6FF00]/40 hover:bg-[#B6FF00]/5 sm:min-h-[270px] sm:p-7 lg:p-8"
+                className="group relative min-h-[250px] bg-[#050505] p-6 transition-colors duration-300 hover:bg-[#B6FF00]/[0.03] sm:min-h-[270px] sm:p-7 lg:p-8"
               >
-                <span className="absolute right-6 top-7 font-mono text-xs tracking-[0.12em] text-white/40 transition-colors duration-300 group-hover:text-[#B6FF00] sm:right-7 lg:right-8" aria-hidden="true">
+                <span className="absolute right-6 top-7 font-mono text-xs tracking-[0.12em] text-white/25 transition-colors duration-300 group-hover:text-[#B6FF00] sm:right-7 lg:right-8" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <div className="mb-7 flex h-[50px] w-[50px] items-center justify-center border border-[#B6FF00] text-[#B6FF00] transition-colors duration-300 group-hover:bg-[#B6FF00]/10">
+                <div className="mb-7 flex h-[50px] w-[50px] items-center justify-center border border-[#B6FF00]/30 text-[#B6FF00] transition-colors duration-300 group-hover:border-[#B6FF00]/60 group-hover:bg-[#B6FF00]/10">
                   <Icon size={22} color={C.lime} />
                 </div>
-                <h3 className="mb-3 pr-4 text-lg font-black leading-tight tracking-[-0.04em] text-white transition-colors duration-300 group-hover:text-[#B6FF00] sm:text-xl lg:text-2xl">{title}</h3>
-                <p className="max-w-[38ch] text-sm leading-relaxed text-white/65">{desc}</p>
+                <h3 className="mb-3 pr-4 text-lg font-semibold leading-tight tracking-[-0.02em] text-white transition-colors duration-300 group-hover:text-[#B6FF00] sm:text-xl">{title}</h3>
+                <p className="max-w-[38ch] text-sm leading-6 text-white/60">{desc}</p>
               </motion.div>
             ))}
             </div>
@@ -423,8 +374,11 @@ const AboutPage = () => {
                 The Velnix Advantage
               </div>
               <h2 className="whitespace-nowrap text-[clamp(0.875rem,4.2vw,2.25rem)] font-black leading-tight tracking-[-0.05em] text-white">
-                Why Decision-Makers Choose <span className="text-[#B6FF00]">Velnix</span>
+                Why Decision-Makers Choose <span className="text-[#B6FF00]">Velnix.</span>
               </h2>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-white/60 sm:text-base sm:leading-7">
+                Why growing businesses trust Velnix for practical, measurable technology.
+              </p>
             </div>
 
             <div className="border-t border-white/[0.14]">

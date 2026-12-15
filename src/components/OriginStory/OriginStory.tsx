@@ -99,7 +99,7 @@ const OriginStory = () => {
       ref={sectionRef}
       id="about"
       aria-label="About Velnix Solutions"
-      className="relative overflow-hidden border-y border-white/10 bg-[#111111] pb-0 pt-16 font-display text-white sm:pb-0 sm:pt-20 lg:pb-0 lg:pt-24"
+      className="relative overflow-hidden border-y border-white/10 bg-[#050505] pb-0 pt-16 font-display text-white sm:pb-0 sm:pt-20 lg:pb-0 lg:pt-24"
     >
       {/* Subtle scroll-linked architectural blueprint grid */}
       <motion.div
@@ -124,37 +124,6 @@ const OriginStory = () => {
         className="pointer-events-none absolute -right-40 top-10 h-[30rem] w-[30rem] rounded-full bg-[#7DCC00]/10 blur-[110px] will-change-transform"
       />
 
-      {/* Precision top-right geometric accent nodes */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-8 top-12 hidden items-center gap-2 lg:flex"
-      >
-        <motion.span
-          {...scrollTrigger}
-          variants={{
-            hidden: { scaleX: 0, opacity: 0 },
-            visible: {
-              scaleX: 1,
-              opacity: 1,
-              transition: { duration: MOTION_DURATION.slow, ease: MOTION_EASING.out },
-            },
-          }}
-          className="h-px w-16 origin-right bg-gradient-to-l from-[#B6FF00]/50 to-transparent"
-        />
-        <motion.span
-          {...scrollTrigger}
-          variants={{
-            hidden: { scale: 0, opacity: 0 },
-            visible: {
-              scale: 1,
-              opacity: 1,
-              transition: { delay: 0.15, ...MOTION_SPRING.snappy },
-            },
-          }}
-          className="h-1.5 w-1.5 rounded-full bg-[#B6FF00]/70"
-        />
-      </div>
-
       {/* Main Editorial Grid */}
       <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-4 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:px-8">
         {/* Left Column — Editorial Storytelling */}
@@ -177,49 +146,8 @@ const OriginStory = () => {
             className="max-w-xl text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl lg:max-w-none"
           />
 
-          {/* Animated editorial hairline accent */}
-          {shouldDisableMotion ? (
-            <div
-              aria-hidden="true"
-              className="mt-7 h-px w-24 bg-gradient-to-r from-[#B6FF00]/70 to-transparent"
-            />
-          ) : (
-            <motion.div
-              aria-hidden="true"
-              initial={{ scaleX: 0, opacity: 0 }}
-              whileInView={{ scaleX: 1, opacity: 1 }}
-              viewport={MOTION_VIEWPORT_EARLY}
-              transition={{
-                delay: 0.14,
-                duration: MOTION_DURATION.slow,
-                ease: MOTION_EASING.out,
-              }}
-              className="mt-7 h-px w-28 origin-left bg-gradient-to-r from-[#B6FF00]/80 via-[#B6FF00]/30 to-transparent"
-            />
-          )}
-
           {/* Staggered Narrative Text Line Blocks */}
-          <div className="relative mt-7 sm:pl-5">
-            {shouldDisableMotion ? (
-              <span
-                aria-hidden="true"
-                className="absolute bottom-1 left-0 top-1 hidden w-[2px] bg-gradient-to-b from-[#B6FF00]/55 via-[#B6FF00]/20 to-transparent sm:block"
-              />
-            ) : (
-              <motion.span
-                aria-hidden="true"
-                initial={{ scaleY: 0, opacity: 0 }}
-                whileInView={{ scaleY: 1, opacity: 1 }}
-                viewport={MOTION_VIEWPORT_EARLY}
-                transition={{
-                  delay: 0.18,
-                  duration: MOTION_DURATION.dramatic,
-                  ease: MOTION_EASING.out,
-                }}
-                className="absolute bottom-1 left-0 top-1 hidden w-[2px] origin-top bg-gradient-to-b from-[#B6FF00]/65 via-[#B6FF00]/25 to-transparent sm:block"
-              />
-            )}
-
+          <div className="relative mt-7">
             <EditorialSubtext
               delay={0.12}
               className="max-w-lg text-lg leading-8 text-white/65 sm:text-xl"
@@ -234,31 +162,6 @@ const OriginStory = () => {
               So we built a different kind of AI partner: close to the business, rigorous about engineering, and focused on systems that make people faster without making their work feel less human.
             </EditorialSubtext>
           </div>
-
-          {/* Staggered Engineering Focus Markers */}
-          <StaggerContainer
-            as="ul"
-            staggerDelay={MOTION_STAGGER.tight}
-            delayChildren={0.2}
-            aria-label="Core engineering disciplines"
-            className="mt-7 flex flex-wrap items-center gap-2"
-          >
-            {PRACTICES.map((practice) => (
-              <StaggerItem
-                key={practice}
-                as="li"
-                direction="up"
-                distance={MOTION_DISTANCE.xs}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/75"
-              >
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full bg-[#B6FF00]"
-                />
-                {practice}
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
 
           {/* CTA Button */}
           <Reveal
@@ -366,7 +269,9 @@ const ImpactMetricRow = ({
         transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASING.out }}
         className="relative overflow-hidden rounded-xl border px-4 py-4 transition-colors duration-300 sm:px-5 sm:py-5"
         style={{
-          backgroundColor: active ? '#171717' : 'rgba(5, 5, 5, 0.45)',
+          backgroundColor: active
+            ? 'rgba(182, 255, 0, 0.03)'
+            : '#050505',
           borderColor: active
             ? 'rgba(182, 255, 0, 0.38)'
             : 'rgba(255, 255, 255, 0.08)',

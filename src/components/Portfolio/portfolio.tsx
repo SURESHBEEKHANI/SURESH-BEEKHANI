@@ -371,7 +371,7 @@ const Portfolio: React.FC = () => {
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search projects by name or industry (e.g. Health Tech, FinTech, Legal Tech)..."
-                className="w-full rounded-xl border border-white/10 bg-[#111111] py-3.5 pl-12 pr-5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[#B6FF00]/60 sm:text-base"
+                className="w-full rounded-xl border border-white/[0.08] bg-[#050505] py-3.5 pl-12 pr-5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[#B6FF00]/60 sm:text-base"
               />
             </label>
 
@@ -391,7 +391,7 @@ const Portfolio: React.FC = () => {
                     className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B6FF00] sm:text-sm ${
                       isActive
                         ? "border-[#B6FF00] bg-[#B6FF00] text-[#050505]"
-                        : "border-white/10 bg-[#111111] text-white/75 hover:border-[#B6FF00]/40 hover:text-white"
+                        : "border-white/[0.08] bg-[#050505] text-white/75 hover:border-[#B6FF00]/40 hover:text-white"
                     }`}
                   >
                     {industry}
@@ -426,7 +426,7 @@ const Portfolio: React.FC = () => {
               className="rounded-xl py-16 text-center"
               style={{
                 border: `1px solid ${C.wa(0.08)}`,
-                background: C.graphite,
+                background: C.black,
               }}
             >
               <p className="text-base leading-[1.5rem] text-white/64">
