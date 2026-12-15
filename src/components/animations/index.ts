@@ -20,6 +20,10 @@ export {
   type AnimatedCounterProps,
 } from './AnimatedCounter';
 export {
+  LogoMotion,
+  type LogoMotionProps,
+} from './LogoMotion';
+export {
   EditorialEyebrow,
   EditorialHeading,
   EditorialSubtext,

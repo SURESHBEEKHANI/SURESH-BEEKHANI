@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { subscribeToNewsletter } from '@/lib/newsletterSubscription';
 import {
+  LogoMotion,
   MOTION_DISTANCE,
   MOTION_STAGGER,
   StaggerContainer,
@@ -406,8 +407,6 @@ const NewsletterForm = () => {
 // MAIN FOOTER
 // ─────────────────────────────────────────────────────────────────────────────
 const Footer = () => {
-  const shouldReduce = useReducedMotion();
-
   return (
     <>
       <style>{`
@@ -462,15 +461,15 @@ const Footer = () => {
 
                 {/* Logo */}
                 <StaggerItem direction="up" distance={MOTION_DISTANCE.xs}>
-                  <Link to="/" aria-label="Velnix Solutions home">
-                    <img
-                      src="/image/logo/logo1.png"
-                      alt="Velnix Solutions"
-                      width={2172}
-                      height={724}
-                      style={{ height: 48, width: 'auto' }}
+                  <Link
+                    to="/"
+                    aria-label="Velnix Solutions home"
+                    className="inline-flex items-center"
+                  >
+                    <LogoMotion
+                      displayHeight={48}
                       loading="lazy"
-                      decoding="async"
+                      revealOnView
                     />
                   </Link>
                 </StaggerItem>

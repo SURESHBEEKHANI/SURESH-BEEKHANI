@@ -17,6 +17,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import {
   HoverMotion,
+  LogoMotion,
   MOTION_COLORS,
   MOTION_DURATION,
   MOTION_EASING,
@@ -697,16 +698,9 @@ const Navbar = (_props: { isDark?: boolean }) => {
           <Link
             to="/"
             aria-label="Velnix Solutions — Home"
-            className="velnix-focus-ring relative z-10 flex shrink-0 items-center rounded-md transition-opacity duration-200 hover:opacity-90"
+            className="velnix-focus-ring relative z-10 flex shrink-0 items-center rounded-md"
           >
-            <img
-              src="/image/logo/logo1.png"
-              alt="Velnix Solutions"
-              width={2172}
-              height={724}
-              style={{ height: 38, width: 'auto' }}
-              decoding="async"
-            />
+            <LogoMotion displayHeight={38} />
           </Link>
 
           {/* DESKTOP NAV */}
