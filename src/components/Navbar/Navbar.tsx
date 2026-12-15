@@ -146,7 +146,7 @@ const DesktopDropdown = ({
       <div
         className="rounded-2xl border p-3.5"
         style={{
-          background: 'rgba(10, 10, 10, 0.97)',
+          background: C.black,
           borderColor: C.wa(0.12),
           boxShadow: `0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 ${C.wa(0.06)}`,
         }}
@@ -322,10 +322,10 @@ const DesktopNavItem = ({
           onClick={() => setOpen((prev) => !prev)}
           aria-haspopup="menu"
           aria-expanded={open}
-          className={`velnix-nav-link velnix-focus-ring relative inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold transition-colors duration-150 ${
+          className={`velnix-nav-link velnix-focus-ring relative inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors duration-150 ${
             isActive || open
-              ? 'text-[#B6FF00]'
-              : 'text-white/85 hover:text-[#B6FF00]'
+              ? 'font-bold text-[#B6FF00]'
+              : 'font-semibold text-white/85 hover:text-[#B6FF00]'
           }`}
           style={{ background: 'transparent', border: 'none' }}
         >
@@ -341,40 +341,16 @@ const DesktopNavItem = ({
           >
             <ChevronDown size={13} strokeWidth={2.5} />
           </motion.span>
-          {isActive && (
-            <motion.span
-              layoutId="velnix-nav-active-indicator"
-              transition={{
-                duration: shouldReduce ? 0.01 : MOTION_DURATION.fast,
-                ease: MOTION_EASING.out,
-              }}
-              className="pointer-events-none absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full"
-              style={{ background: C.lime }}
-              aria-hidden="true"
-            />
-          )}
         </button>
       ) : (
         <Link
           to={group.href ?? '/'}
           aria-current={isActive ? 'page' : undefined}
-          className={`velnix-nav-link velnix-focus-ring relative inline-flex items-center rounded-md px-3 py-2 text-sm font-semibold transition-colors duration-150 ${
-            isActive ? 'text-[#B6FF00]' : 'text-white/85 hover:text-[#B6FF00]'
+          className={`velnix-nav-link velnix-focus-ring relative inline-flex items-center rounded-md px-3 py-2 text-sm transition-colors duration-150 ${
+            isActive ? 'font-bold text-[#B6FF00]' : 'font-semibold text-white/85 hover:text-[#B6FF00]'
           }`}
         >
           <span>{group.label}</span>
-          {isActive && (
-            <motion.span
-              layoutId="velnix-nav-active-indicator"
-              transition={{
-                duration: shouldReduce ? 0.01 : MOTION_DURATION.fast,
-                ease: MOTION_EASING.out,
-              }}
-              className="pointer-events-none absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full"
-              style={{ background: C.lime }}
-              aria-hidden="true"
-            />
-          )}
         </Link>
       )}
 

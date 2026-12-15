@@ -809,6 +809,15 @@
     @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11px] sm:text-xs font-medium text-white shadow;
     background: var(--gradient-accent);
   }
+
+  @media (min-width: 80rem) and (min-height: 64rem),
+    (min-width: 64rem) and (max-width: 79.99rem) and (min-height: 68rem) {
+    .blog-detail-sidebar {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
 }
 
 @layer utilities {

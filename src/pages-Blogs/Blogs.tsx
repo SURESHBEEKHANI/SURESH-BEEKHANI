@@ -5,10 +5,10 @@ import Footer from "../components/Footer";
 import { supabase } from "../lib/supabaseClient";
 import {
   Loader2, ArrowLeft, Calendar, User, CheckCircle, Search,
-  Eye, Plus, Minus, List, ArrowRight, Clock, BookOpen, Sparkles, Zap, ChevronDown
+  ArrowRight, Clock, BookOpen, Sparkles, Zap, ChevronDown
 } from "lucide-react";
 import { toast } from "sonner";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { subscribeToNewsletter } from "@/lib/newsletterSubscription";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -30,7 +30,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const SkeletonCard: React.FC = () => (
   <div
     className="animate-pulse overflow-hidden flex flex-col rounded-2xl"
-    style={{ background: C.graphite, border: `1px solid ${C.wa(0.08)}` }}
+    style={{ background: C.black, border: `1px solid ${C.wa(0.08)}` }}
   >
     <div style={{ background: C.wa(0.05) }} className="aspect-video w-full rounded-t-2xl" />
     <div className="p-5 space-y-3 flex-grow flex flex-col justify-between">
@@ -128,8 +128,6 @@ const Blogs: React.FC = () => {
   const [isSidebarSubscribed, setIsSidebarSubscribed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [isTocOpen, setIsTocOpen] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
   const viewedArticles = useRef<Set<string>>(new Set());
@@ -458,16 +456,6 @@ const Blogs: React.FC = () => {
     return elements;
   };
 
-  const getTOC = (content: string) => {
-    return content.split('\n')
-      .filter(line => /^#+\s/.test(line))
-      .map(line => {
-        const level = (line.match(/^#+/) || [[]])[0].length;
-        const text = line.replace(/^#+\s*/, '');
-        return { text, level };
-      });
-  };
-
   useEffect(() => {
     if (selectedBlog) {
       document.title = `${selectedBlog.meta_title || selectedBlog.title} | Velnix Insights`;
@@ -504,7 +492,7 @@ const Blogs: React.FC = () => {
 
     return (
       <div
-        className="relative flex min-h-screen flex-col overflow-hidden font-display antialiased"
+        className="relative flex min-h-screen flex-col overflow-x-clip font-display antialiased"
         style={{
           background: 'radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.22) 0%, rgba(125,204,0,0.07) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.12) 0%, rgba(125,204,0,0.035) 42%, transparent 76%), #050505',
           color: C.white,
@@ -521,154 +509,105 @@ const Blogs: React.FC = () => {
         <main className="flex-grow relative z-10 pt-28 pb-20 sm:pt-36 sm:pb-28">
           <div className="mx-auto w-full max-w-[1400px] px-6 sm:px-10 lg:px-16 2xl:px-20">
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-
-              {/* MAIN ARTICLE BODY */}
-              <article className="lg:col-span-8">
-
-                {/* Header Metadata */}
-                <div className="mb-10 sm:mb-12">
-                  <div className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em]" style={{ color: C.lime }}>
-                    <span className="h-px w-8" style={{ background: C.lime }} />
-                    {selectedBlog.category?.replace(/-/g, ' ') || 'Strategic Insight'}
-                  </div>
-
-                  <h1 className="mb-8 w-full max-w-4xl text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl">
+            <nav aria-label="Breadcrumb" className="mb-6 overflow-hidden">
+              <ol className="flex flex-wrap items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                <li>
+                  <Link to="/" className="transition-colors hover:text-white/75 hover:underline focus-visible:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]">
+                    Home
+                  </Link>
+                </li>
+                <li className="flex min-w-0 items-center gap-3">
+                  <span aria-hidden="true">/</span>
+                  <Link to="/blogs" className="shrink-0 transition-colors hover:text-white/75 hover:underline focus-visible:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]">
+                    Blog
+                  </Link>
+                </li>
+                <li className="flex min-w-0 items-center gap-3 text-white/75">
+                  <span aria-hidden="true">/</span>
+                  <span aria-current="page" className="truncate" title={selectedBlog.title}>
                     {selectedBlog.title}
-                  </h1>
+                  </span>
+                </li>
+              </ol>
+            </nav>
 
-                  <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pb-8 text-xs font-semibold uppercase tracking-[0.14em] sm:pb-10" style={{ color: 'rgba(255,255,255,0.42)' }}>
-                    <div className="flex items-center gap-2">
-                      <Calendar size={14} color={C.lime} />
-                      <span>{new Date(selectedBlog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock size={14} color={C.lime} />
-                      <span>{estimateReadingTime(selectedBlog.content)}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Eye size={14} color={C.lime} />
-                      <span>{selectedBlog.views || 0} Views</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <User size={14} color={C.lime} />
-                      <span>Suresh Beekhani</span>
-                    </div>
-                  </div>
-                </div>
+            <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
 
-                {/* Hero Feature Image */}
-                {getBlogImageUrl(selectedBlog) && (
-                  <div className="mb-12 sm:mb-14 overflow-hidden rounded-3xl shadow-2xl" style={{ background: C.graphite }}>
-                    <img
-                      src={getBlogImageUrl(selectedBlog)}
-                      alt={selectedBlog.title}
-                      className="w-full h-auto max-h-[520px] object-cover"
-                    />
-                  </div>
-                )}
+              <article className="overflow-hidden rounded-3xl border border-white/[0.08] lg:col-span-8" style={{ background: C.black }}>
+                <header>
+                  <div className="px-6 pb-8 pt-8 sm:px-10 sm:pb-10 sm:pt-12 lg:px-12 lg:pb-12">
+                    <h1 className="mb-6 w-full max-w-5xl text-[clamp(1.75rem,3.2vw,2.5rem)] font-black leading-[1.05] tracking-[-0.045em]">
+                      {selectedBlog.title}
+                    </h1>
 
-                {/* Table of Contents */}
-                {getTOC(selectedBlog.content).length > 0 && (
-                  <div className="mb-12 p-6 sm:p-8 rounded-2xl" style={{ background: C.graphite }}>
-                    <div
-                      className="flex items-center justify-between cursor-pointer"
-                      onClick={() => setIsTocOpen(!isTocOpen)}
-                    >
-                      <div className="flex items-center gap-3">
-                        <List size={20} color={C.lime} />
-                        <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-white">
-                          Table of Contents
-                        </h3>
+                    <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-semibold uppercase tracking-[0.14em] sm:text-sm" style={{ color: 'rgba(255,255,255,0.48)' }}>
+                      <div className="flex items-center gap-2">
+                        <Calendar size={14} color={C.lime} />
+                        <span>{new Date(selectedBlog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
                       </div>
-                      <ChevronDown size={20} className={`transition-transform ${isTocOpen ? 'rotate-180' : ''}`} color={C.wa(0.6)} />
+                      <div className="flex items-center gap-2">
+                        <Clock size={14} color={C.lime} />
+                        <span>{estimateReadingTime(selectedBlog.content)}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <User size={14} color={C.lime} />
+                        <span>Suresh Beekhani</span>
+                      </div>
                     </div>
 
-                    {isTocOpen && (
-                      <nav className="mt-6 flex flex-col gap-3.5 pt-6 text-sm leading-6">
-                        {getTOC(selectedBlog.content).map((header, i) => (
-                          <a
-                            key={i}
-                            href={`#${header.text.toLowerCase().replace(/\s+/g, '-')}`}
-                            className="group flex items-start gap-3 leading-6 text-white/55 transition-colors hover:text-[#B6FF00]"
-                          >
-                            <span className="mt-0.5 shrink-0 font-bold text-[#B6FF00]/80 group-hover:text-[#B6FF00]">{i + 1}.</span>
-                            <span>{header.text}</span>
-                          </a>
-                        ))}
-                      </nav>
+                    {selectedBlog.meta_description && (
+                      <p className="max-w-5xl text-base leading-7 text-white/60 sm:text-lg sm:leading-8">
+                        {selectedBlog.meta_description}
+                      </p>
                     )}
                   </div>
-                )}
 
-                {/* Article Content */}
-                <div className="prose prose-invert max-w-none mb-16">
-                  {renderContent(selectedBlog.content)}
-                </div>
-
-                {/* FAQ Section */}
-                {selectedBlog.faqs && selectedBlog.faqs.length > 0 && (
-                  <div className="mt-16 sm:mt-20 mb-16 sm:mb-20">
-                    <div className="mb-8 sm:mb-10">
-                      <p className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: C.lime }}>
-                        Common questions
-                      </p>
-                      <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl">
-                        Frequently Asked <span className="text-[#B6FF00]">Questions</span>
-                      </h2>
+                  {getBlogImageUrl(selectedBlog) && (
+                    <div className="border-t border-white/[0.08]">
+                      <img
+                        src={getBlogImageUrl(selectedBlog)}
+                        alt={selectedBlog.title}
+                        className="block h-auto max-h-[560px] w-full object-cover"
+                      />
                     </div>
+                  )}
+                </header>
 
-                    <div className="space-y-5">
-                      {selectedBlog.faqs.map((faq, index) => (
-                        <div
-                          key={index}
-                          className="rounded-2xl overflow-hidden transition-all duration-300"
-                          style={{
-                            background: openFaq === index ? '#0f0f0f' : C.graphite,
-                            boxShadow: openFaq === index ? `0 12px 40px ${C.la(0.08)}` : 'none',
-                          }}
-                        >
-                          <button
-                            onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                            className="w-full p-5 sm:p-7 flex items-center justify-between text-left gap-5"
-                          >
-                            <span className="text-lg font-bold leading-tight text-white">
-                              {faq.q}
-                            </span>
-                            <div
-                              className="shrink-0 flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full transition-all duration-300"
-                              style={{
-                                background: openFaq === index ? C.la(0.2) : C.wa(0.06),
-                              }}
-                            >
-                              {openFaq === index ? (
-                                <Minus size={18} color={C.lime} />
-                              ) : (
-                                <Plus size={18} color={openFaq === index ? C.lime : C.wa(0.6)} />
-                              )}
-                            </div>
-                          </button>
-
-                          {openFaq === index && (
-                            <div className="px-5 pb-7 pt-4 leading-7 text-white/55 sm:px-7">
-                              {faq.a}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                <div className="px-6 py-8 sm:px-10 lg:px-12">
+                  {/* Article Content */}
+                  <div className="prose prose-invert max-w-none mb-16">
+                    {renderContent(selectedBlog.content)}
                   </div>
-                )}
 
+                  {relatedBlogs.length > 0 && (
+                    <section className="border-t border-white/[0.08] pt-8" aria-labelledby="related-articles-heading">
+                      <h2 id="related-articles-heading" className="mb-5 text-2xl font-bold text-white">
+                        Related articles
+                      </h2>
+                      <ul className="space-y-4">
+                        {relatedBlogs.map((post) => (
+                          <li key={post.id}>
+                            <Link
+                              to={`/blogs?article=${encodeURIComponent(post.id)}`}
+                              className="block rounded-sm text-lg leading-7 text-[#B6FF00] transition-colors hover:text-[#7DCC00] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+                            >
+                              {post.title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                </div>
               </article>
 
               {/* RIGHT SIDEBAR */}
-              <aside className="lg:col-span-4 flex flex-col gap-10 lg:sticky lg:top-36">
+              <aside className="blog-detail-sidebar lg:col-span-4 flex flex-col gap-10">
 
                 {/* Newsletter Box */}
                 <div
                   className="p-6 sm:p-7 rounded-2xl relative overflow-hidden"
-                  style={{ background: C.graphite, border: `1px solid ${C.wa(0.1)}` }}
+                  style={{ background: C.black, border: `1px solid ${C.wa(0.08)}` }}
                 >
                   <div className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full blur-[80px]" style={{ background: C.la(0.1) }} aria-hidden="true" />
 
@@ -729,20 +668,20 @@ const Blogs: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Related Articles Sidebar - Single Card */}
+                {/* Latest Posts Sidebar */}
                 <div
                   className="p-5 sm:p-6 rounded-2xl relative overflow-hidden"
-                  style={{ background: C.graphite, border: `1px solid ${C.wa(0.1)}` }}
+                  style={{ background: C.black, border: `1px solid ${C.wa(0.08)}` }}
                 >
                   <div className="pointer-events-none absolute -top-16 -right-16 h-32 w-32 rounded-full blur-[70px]" style={{ background: C.la(0.08) }} aria-hidden="true" />
 
                   <div className="relative z-10">
                     <div className="mb-5 text-[11px] font-bold uppercase tracking-[0.24em]" style={{ color: C.lime }}>
-                      Related Articles
+                      Latest Posts
                     </div>
 
                     <div className="flex flex-col">
-                      {relatedBlogs.map((post, idx) => (
+                      {recentBlogs.map((post, idx) => (
                         <div
                           key={post.id}
                           className={`group cursor-pointer transition-all duration-300 ${idx > 0 ? 'pt-4 mt-4' : ''}`}
@@ -820,9 +759,18 @@ const Blogs: React.FC = () => {
           {/* ══════════════════════════════════════════════════════
               HERO HEADER
           ══════════════════════════════════════════════════════ */}
-          <div className="mb-12 w-full border-b border-white/10 pb-10 sm:mb-16 sm:pb-12">
+          <div className="relative mb-10 w-full pb-8 before:absolute before:bottom-0 before:left-1/2 before:w-screen before:-translate-x-1/2 before:border-t before:border-white/10 before:content-[''] sm:mb-12 sm:pb-10">
             <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
               <div className="w-full lg:max-w-4xl">
+                <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                  <Link to="/" className="transition-colors hover:text-white/75 hover:underline focus-visible:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]">
+                    Home
+                  </Link>
+                  <span aria-hidden="true">/</span>
+                  <Link to="/blogs" aria-current="page" className="font-bold text-white/75">
+                    Blogs
+                  </Link>
+                </nav>
                 <div className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em]" style={{ color: C.lime }}>
                   <span className="h-px w-8" style={{ background: C.lime }} /> Insights
                 </div>
@@ -830,7 +778,7 @@ const Blogs: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1, duration: 0.6 }}
-                  className="mb-8 max-w-4xl text-3xl font-black leading-[0.96] tracking-[-0.045em] sm:text-4xl"
+                  className="mb-6 max-w-4xl text-[clamp(2.25rem,5vw,4.25rem)] font-black leading-[1.02] tracking-[-0.045em]"
                 >
                   Stay up to date with our {' '}<span style={{ color: C.lime }}>latest posts.</span>
                 </motion.h1>
@@ -842,7 +790,7 @@ const Blogs: React.FC = () => {
                   className="max-w-xl text-lg leading-8 sm:text-xl"
                   style={{ color: C.wa(0.64) }}
                 >
-                  Practical insights on Agentic AI, AI automation, machine learning, and intelligent software systems from Velnix Solutions.
+                  Explore expert insights, industry trends, and practical perspectives on AI, intelligent automation, software engineering, and digital transformation from Velnix Solutions.
                 </motion.p>
               </div>
             </div>
@@ -851,7 +799,22 @@ const Blogs: React.FC = () => {
           {/* ══════════════════════════════════════════════════════
               CATEGORY NAVIGATION & SEARCH BAR
           ══════════════════════════════════════════════════════ */}
-          <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between mb-8">
+          <div className="mb-8 flex flex-col items-stretch gap-4 py-4 md:flex-row md:items-center md:justify-between">
+
+            {/* Search Input */}
+            <div className="relative w-full md:flex-1">
+              <input
+                type="text"
+                placeholder="Search insights..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-12 w-full bg-[#050505] pl-4 pr-10 text-sm text-white outline-none placeholder-white/40 transition-all duration-200 rounded-[6px]"
+                style={{ border: `1px solid ${C.wa(0.12)}` }}
+                onFocus={(e) => e.target.style.borderColor = C.lime}
+                onBlur={(e) => e.target.style.borderColor = C.wa(0.12)}
+              />
+              <Search size={16} color={C.lime} className="absolute right-3.5 top-1/2 -translate-y-1/2" />
+            </div>
 
             {/* Category Dropdown */}
             <div className="w-full md:w-60">
@@ -861,9 +824,9 @@ const Blogs: React.FC = () => {
                   aria-haspopup="listbox"
                   aria-expanded={isCategoryOpen}
                   aria-label="Select insight category"
-                  className="flex h-12 w-full items-center justify-between px-4 text-left text-sm font-semibold outline-none transition-all duration-200 rounded-full"
+                  className="flex h-12 w-full items-center justify-between px-4 text-left text-sm font-semibold outline-none transition-all duration-200 rounded-[6px]"
                   style={{
-                    background: isCategoryOpen ? C.la(0.08) : C.graphite,
+                  background: isCategoryOpen ? C.la(0.08) : C.black,
                     border: `1px solid ${isCategoryOpen ? C.lime : C.wa(0.12)}`,
                     color: isCategoryOpen ? C.lime : C.white,
                   }}
@@ -877,7 +840,7 @@ const Blogs: React.FC = () => {
                     if (!isCategoryOpen) {
                       e.currentTarget.style.borderColor = C.wa(0.12);
                       e.currentTarget.style.color = C.white;
-                      e.currentTarget.style.background = C.graphite;
+                      e.currentTarget.style.background = C.black;
                     }
                   }}
                 >
@@ -888,8 +851,8 @@ const Blogs: React.FC = () => {
                   <div
                     role="listbox"
                     aria-label="Available insight categories"
-                    className="absolute left-0 right-0 z-30 mt-2 max-h-[260px] overflow-y-auto overscroll-contain rounded-2xl"
-                    style={{ background: C.graphite, border: `1px solid ${C.lime}` }}
+                    className="absolute left-0 right-0 z-30 mt-2 max-h-[260px] overflow-y-auto overscroll-contain rounded-[6px]"
+                    style={{ background: C.black, border: `1px solid ${C.lime}` }}
                   >
                     {CATEGORIES.map((cat) => (
                       <button
@@ -899,7 +862,7 @@ const Blogs: React.FC = () => {
                         aria-selected={activeCategory === cat.id}
                         className="block w-full px-4 py-3 text-left text-sm font-semibold transition-colors duration-200 first:rounded-t-2xl last:rounded-b-2xl"
                         style={{
-                          background: activeCategory === cat.id ? C.la(0.18) : C.graphite,
+                          background: activeCategory === cat.id ? C.la(0.12) : C.black,
                           color: activeCategory === cat.id ? C.lime : C.white,
                           borderBottom: `1px solid ${C.wa(0.06)}`,
                         }}
@@ -908,11 +871,11 @@ const Blogs: React.FC = () => {
                           setIsCategoryOpen(false);
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.background = C.la(0.18);
+                          e.currentTarget.style.background = C.la(0.08);
                           e.currentTarget.style.color = C.lime;
                         }}
                         onMouseLeave={(e) => {
-                          e.currentTarget.style.background = activeCategory === cat.id ? C.la(0.18) : C.graphite;
+                          e.currentTarget.style.background = activeCategory === cat.id ? C.la(0.12) : C.black;
                           e.currentTarget.style.color = activeCategory === cat.id ? C.lime : C.white;
                         }}
                       >
@@ -922,21 +885,6 @@ const Blogs: React.FC = () => {
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* Search Input */}
-            <div className="relative w-full md:w-60">
-              <input
-                type="text"
-                placeholder="Search insights..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-12 w-full bg-[#111111] pl-4 pr-10 text-sm text-white outline-none placeholder-white/40 transition-all duration-200 rounded-full"
-                style={{ border: `1px solid ${C.wa(0.12)}` }}
-                onFocus={(e) => e.target.style.borderColor = C.lime}
-                onBlur={(e) => e.target.style.borderColor = C.wa(0.12)}
-              />
-              <Search size={16} color={C.lime} className="absolute right-3.5 top-1/2 -translate-y-1/2" />
             </div>
 
           </div>
@@ -959,14 +907,14 @@ const Blogs: React.FC = () => {
                 </div>
               </div>
             ) : fetchError ? (
-              <div className="border border-white/10 bg-[#111111] px-6 py-16 text-center">
+              <div className="border border-white/[0.08] bg-[#050505] px-6 py-16 text-center">
                 <p className="text-sm font-semibold text-white">Insights are temporarily unavailable.</p>
                 <button type="button" onClick={() => fetchPublishedBlogs(searchQuery)} className="mt-4 text-sm font-bold text-[#B6FF00] hover:underline">
                   Try again
                 </button>
               </div>
             ) : gridBlogs.length === 0 ? (
-              <div className="text-center py-20 p-8" style={{ background: C.graphite, border: `1px solid ${C.wa(0.08)}` }}>
+              <div className="text-center py-20 p-8" style={{ background: C.black, border: `1px solid ${C.wa(0.08)}` }}>
                 <p className="text-sm leading-6 text-white/55">No strategic insights found matching your criteria.</p>
                 <p className="mt-1 text-sm leading-6 text-white/40">Try resetting search or switching categories.</p>
               </div>
@@ -981,9 +929,9 @@ const Blogs: React.FC = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: (index % 8) * 0.06, duration: 0.5 }}
-                    className="group cursor-pointer flex flex-col overflow-hidden transition-all duration-300 rounded-2xl"
+                    className="group cursor-pointer flex flex-col overflow-hidden transition-all duration-300 rounded-xl"
                     style={{
-                      background: C.graphite,
+                      background: C.black,
                       border: `1px solid ${C.wa(0.08)}`,
                     }}
                     onClick={() => setSearchParams({ article: blog.id })}
@@ -1013,9 +961,14 @@ const Blogs: React.FC = () => {
 
                       <div className="p-6 sm:p-7 flex flex-col flex-grow justify-between">
                         <div>
-                          <div className="mb-3 flex items-center justify-end gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-white/45">
-                            <Clock size={14} color={C.lime} />
-                            <span>{estimateReadingTime(blog.content)}</span>
+                          <div className="mb-4 flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.14em]">
+                            <span className="rounded-[4px] border border-[#B6FF00]/25 bg-[#B6FF00]/[0.07] px-2 py-1 text-[#B6FF00]">
+                              {blog.category?.replace(/-/g, ' ') || 'Insight'}
+                            </span>
+                            <span className="flex items-center gap-1.5 whitespace-nowrap text-white/45">
+                              <Clock size={14} color={C.lime} />
+                              {estimateReadingTime(blog.content)}
+                            </span>
                           </div>
 
                           <h3 className="mb-6 line-clamp-2 text-lg font-bold leading-tight text-white transition-colors group-hover:text-[#B6FF00] flex-grow">
