@@ -69,6 +69,10 @@ npm run dev
 
 The app will be available at `http://localhost:5173`
 
+### Blog admin password recovery
+
+The `/blog-admin` sign-in page can send a Supabase password recovery email. In Supabase **Authentication → URL Configuration**, add the exact recovery redirect URLs you use, such as `http://localhost:3000/blog-admin?recovery=1` (or port `5173` if configured) and `https://your-domain.example/blog-admin?recovery=1`. Replace the production example with your deployed domain. Supabase's built-in email sender is for testing and currently allows about two Auth emails per hour project-wide; configure custom SMTP for production or when this limit is reached.
+
 ### Build
 
 Build for production:

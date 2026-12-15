@@ -1,13 +1,13 @@
 import CaseStudyPage from "./CaseStudyPage";
 
-const OmrayaPropertyPlatform = () => (
+const OmrayaAIRealEstateCRM = () => (
   <CaseStudyPage
     referenceStyle
     heroTitle="OMRAYA"
     cta={{
-      title: "Build a more intelligent property workspace.",
+      title: "Build a more intelligent real estate sales system.",
       description:
-        "We help real estate and property teams unify listings, leases, client inquiries, and operational reporting into one clear, AI-ready digital workspace.",
+        "We help brokerages and property platforms unify buyer inquiries, AI qualification, lead assignment, follow-ups, reporting, and agency operations.",
       primaryLabel: "Start a similar project",
       secondaryLabel: "See Work",
     }}
@@ -15,11 +15,11 @@ const OmrayaPropertyPlatform = () => (
       title: "OMRAYA",
       image: "/image/Portfolio/Omraya AI Real Estate Leads.avif",
       category: "AI & Real Estate",
-      industry: "Property Technology",
-      solutionStatus: "AI-assisted property operations workspace",
+      industry: "Real Estate CRM & Lead Intelligence",
+      solutionStatus: "AI-enabled real estate CRM",
       introduction: [
-        "OMRAYA is an AI-powered real estate and property intelligence platform developed by Velnix Solutions that brings portfolio operators, leasing teams, and asset managers into one connected workspace.",
-        "It combines property listing management, lease and renewal tracking, prospect inquiry qualification, inspection workflows, portfolio analytics, and AI-assisted document and market intelligence.",
+        "OMRAYA is an AI-enabled real estate CRM and lead-intelligence platform developed for Dubai brokerages and platform operators. It centralizes buyer inquiries, lead qualification, agent assignment, follow-up management, reporting, agency administration, and platform-wide operations.",
+        "The platform combines Gemini-powered buyer qualification with a structured five-dimension lead-scoring model. It serves agency administrators, sales managers, real estate agents, platform administrators, and prospective property buyers across web, WhatsApp, Property Finder, and Bayut inquiries.",
       ],
       groupOverviewSections: true,
       introductionHeading: "1. Project Overview",
@@ -27,34 +27,44 @@ const OmrayaPropertyPlatform = () => (
       challengesHeading: "2. Challenges",
       problemAreas: [
         {
-          title: "Fragmented Property Records",
+          title: "Slow Lead Response",
           description:
-            "Unit details, lease agreements, maintenance histories, and occupancy updates are often scattered across spreadsheets and legacy tools.",
+            "High-volume inquiries can remain unreviewed during busy periods or outside office hours.",
         },
         {
-          title: "Slow Inquiry Qualification",
+          title: "Inconsistent Qualification",
           description:
-            "Leasing teams spend repetitive manual time responding to prospect questions and matching preferences to available units.",
+            "Sales teams may assess buyer readiness differently without a standardized qualification process.",
         },
         {
-          title: "Missed Renewal Windows",
+          title: "Fragmented Lead Data",
           description:
-            "Without centralized lease timelines, upcoming renewals, rent escalations, and notice periods are easy to overlook.",
+            "Requirements, budgets, timelines, property preferences, and interaction history can be spread across channels.",
         },
         {
-          title: "Limited Portfolio Visibility",
+          title: "Inefficient Assignment",
           description:
-            "Asset managers lack a unified real-time view across occupancy trends, unit readiness, and property-level performance.",
+            "Leads may be assigned only by availability instead of location expertise, workload, or specialization.",
         },
         {
-          title: "Disconnected Document Review",
+          title: "Weak Follow-Up Discipline",
           description:
-            "Extracting key obligations, clauses, and timelines from lengthy lease contracts requires tedious manual effort.",
+            "Viewings, calls, emails, and WhatsApp activities can be missed or recorded inconsistently.",
         },
         {
-          title: "Manual Inspection Coordination",
+          title: "Limited Pipeline Visibility",
           description:
-            "Scheduling walkthroughs, capturing unit condition notes, and tracking handovers across teams creates operational bottlenecks.",
+            "Managers lack real-time insight into lead quality, conversion performance, agent capacity, or stalled opportunities.",
+        },
+        {
+          title: "Multi-Agency Operations",
+          description:
+            "Platform operators need tenant, user, integration, usage, support, security, and system-health governance.",
+        },
+        {
+          title: "AI Accountability",
+          description:
+            "AI interactions must produce structured, reviewable information while allowing sales teams to verify or override conclusions.",
         },
       ],
       solution: "",
@@ -64,139 +74,169 @@ const OmrayaPropertyPlatform = () => (
       outcomeHeading: "5. Project Outcomes",
       outcomeItems: [
         {
-          title: "Centralized Property & Lease Hub",
+          title: "Public and Product Journeys",
           description:
-            "Brings unit inventories, tenant profiles, lease timelines, and renewal schedules into a shared operational workspace.",
+            "Provides a public landing page and demo experience, plus login, agency registration, and password recovery workflows.",
         },
         {
-          title: "AI-Assisted Prospect Qualification",
+          title: "Connected Agency Workspaces",
           description:
-            "Captures buyer and tenant criteria, recommends matching properties, and prepares structured leasing briefs for agents.",
+            "Delivers role-based agency and platform administration workspaces for sales, management, and operations.",
         },
         {
-          title: "Automated Lease Clause Extraction",
+          title: "Complete Lead Lifecycle",
           description:
-            "Summarizes key dates, obligations, deposits, and renewal terms directly from uploaded lease documents.",
+            "Tracks leads from inquiry through notes, follow-ups, viewings, stages, and won or lost outcomes.",
         },
         {
-          title: "Unified Portfolio Analytics",
+          title: "Structured AI Qualification",
           description:
-            "Gives operators clear visibility into occupancy rates, unit readiness, inquiry velocity, and renewal pipelines.",
+            "Extracts buyer intent and requirements, calculates a five-dimension score, and applies configurable qualification thresholds.",
         },
         {
-          title: "Streamlined Inspection & Handover Workflows",
+          title: "Balanced Lead Assignment",
           description:
-            "Coordinates checklists, status updates, and maintenance follow-ups across field and office staff.",
+            "Supports manual and automated assignments based on capacity, location expertise, specialization, or round-robin rules.",
         },
         {
-          title: "Role-Based Team Collaboration",
+          title: "Operational and Commercial Reporting",
           description:
-            "Supports structured permissions, activity logs, and shared notes across brokers, managers, and owners.",
+            "Provides agency reports, platform analytics, AI usage monitoring, pipeline visibility, and conversion insight.",
+        },
+        {
+          title: "Governance and Security Controls",
+          description:
+            "Includes role-based access, audit logging, system health monitoring, support tickets, alerts, MFA, IP controls, and configurable security settings.",
         },
       ],
       metrics: [],
-      tags: ["PropTech", "AI", "Property Management", "Portfolio Analytics"],
+      tags: ["Real Estate CRM", "AI Lead Qualification", "Gemini", "Dubai PropTech"],
       useCasesHeading: "3. Use Cases",
       useCases: [
         {
-          title: "Multi-Property Portfolio Oversight",
+          title: "Buyer and Lead Qualification",
           description:
-            "Monitor residential and commercial units, occupancy status, and unit readiness from one dashboard.",
+            "Capture intent, property type, Dubai location, budget, bedrooms, timeline, and payment preference through an AI conversation.",
         },
         {
-          title: "AI Leasing & Buyer Concierge",
+          title: "Priority Lead Routing",
           description:
-            "Respond to property inquiries, qualify budget and timeline requirements, and route qualified leads.",
+            "Calculate structured qualification scores and hand high-potential leads to an appropriate sales representative.",
         },
         {
-          title: "Lease Abstraction & Obligation Tracking",
+          title: "Agency Sales Operations",
           description:
-            "Extract dates, renewal clauses, and payment schedules from lease PDFs for proactive follow-up.",
+            "View priority queues and move leads across stages from inquiry to won, lost, or archived.",
         },
         {
-          title: "Renewal Pipeline Management",
+          title: "Notes and Activity History",
           description:
-            "Track expiring leases ahead of notice deadlines and prepare timely renewal proposals.",
+            "Record calls, emails, viewings, WhatsApp interactions, and context in a chronological lead timeline.",
         },
         {
-          title: "Unit Inspection & Turnover Tracking",
+          title: "Agent Capacity Management",
           description:
-            "Manage pre-move-in inspections, snag lists, and unit readiness milestones before handover.",
+            "Monitor availability and workload to keep assignments balanced across the sales team.",
         },
         {
-          title: "Owner & Stakeholder Reporting",
+          title: "Agency Configuration",
           description:
-            "Generate structured occupancy, leasing activity, and portfolio performance summaries.",
+            "Configure chatbot behavior, languages, consent, qualification thresholds, assignment rules, integrations, and notifications.",
         },
         {
-          title: "Maintenance Request Triage",
+          title: "Platform Tenant Administration",
           description:
-            "Categorize tenant requests, assign vendors, and track resolution progress across properties.",
+            "Provision agencies and platform users, monitor plans and usage, and govern integrations and settings.",
         },
         {
-          title: "Document-Aware AI Property Assistant",
+          title: "Operational Governance",
           description:
-            "Query unit specs, building policies, and lease terms in natural language with grounded references.",
+            "Review system health, audit logs, support tickets, alerts, and responsible-AI controls.",
         },
       ],
       strategicImpactHeading: "4. Strategic Impact",
       strategicImpact: [
         {
-          title: "Coordinated, Intelligence-Driven Real Estate Operations",
+          title: "Faster Buyer Response",
           description:
-            "OMRAYA reduces manual coordination across leasing, asset management, and lease administration, helping property teams respond faster and operate portfolios with clearer visibility.",
+            "Automated engagement captures buyer requirements immediately and keeps high-value inquiries moving.",
+        },
+        {
+          title: "Higher Lead Quality",
+          description:
+            "Standardized five-dimension scoring helps sales teams prioritize serious, well-matched prospects.",
+        },
+        {
+          title: "Better Agent Productivity",
+          description:
+            "Rule-based, capacity-aware assignment reduces administrative work and overload.",
+        },
+        {
+          title: "Consistent Customer Experience",
+          description:
+            "Structured conversations and scheduled follow-ups create predictable engagement across channels.",
+        },
+        {
+          title: "Data-Driven Management",
+          description:
+            "Dashboards reveal pipeline health, conversion rates, response trends, and operational bottlenecks.",
+        },
+        {
+          title: "Scalable Brokerage Operations",
+          description:
+            "Shared workflows support multiple agencies, teams, agents, channels, and platform roles.",
         },
       ],
       keyFeaturesHeading: "6. Key Features",
       keyFeatures: [
         {
-          title: "Portfolio Command Dashboard",
+          title: "Multi-Stage Lead Pipeline",
           description:
-            "Unified overview of active units, occupancy metrics, renewal pipelines, and priority tasks.",
+            "Manage leads through configurable stages, priority queues, and won, lost, or archived outcomes.",
         },
         {
-          title: "Property & Unit Directory",
+          title: "AI Buyer Qualification",
           description:
-            "Structured catalog of buildings, floor plans, unit status, pricing, and amenity metadata.",
+            "Use Gemini to qualify buyers and extract structured requirements from natural conversation.",
         },
         {
-          title: "AI Lease Document Intelligence",
+          title: "Five-Dimension Lead Scoring",
           description:
-            "Automated extraction of key lease terms, renewal dates, and financial obligations.",
+            "Evaluate budget, timeline, intent, readiness, and profile through configurable weighting.",
         },
         {
-          title: "AI Inquiry & Lead Matcher",
+          title: "Manual and Automated Assignment",
           description:
-            "Context-aware assistant that qualifies inquiries and surfaces relevant available units.",
+            "Balance location expertise, specialization, workload, availability, and round-robin rules.",
         },
         {
-          title: "Renewal & Deadline Tracker",
+          title: "Lead Notes and Activity Timeline",
           description:
-            "Automated visibility into upcoming expirations, notice windows, and rent review milestones.",
+            "Maintain a complete chronological record of conversations, actions, outcomes, and notes.",
         },
         {
-          title: "Inspection Checklists",
+          title: "Follow-Up Calendar",
           description:
-            "Digital walkthrough logs with unit condition statuses and handover readiness tracking.",
+            "Schedule calls, viewings, WhatsApp messages, and emails with overdue tracking.",
         },
         {
-          title: "Maintenance Workflow Queue",
+          title: "Agency Reports and Analytics",
           description:
-            "Centralized tracking of tenant service requests, priority tags, and vendor assignments.",
+            "Monitor pipeline health, conversion, agent performance, and operational response trends.",
         },
         {
-          title: "Yield & Occupancy Reporting",
+          title: "Platform Administration",
           description:
-            "Clear visual trends covering occupancy rates, unit turnover, and portfolio performance.",
+            "Manage agencies, platform users, subscriptions, integrations, support, alerts, and system health.",
         },
         {
-          title: "Role-Based Access Control",
+          title: "Security and Audit Controls",
           description:
-            "Granular workspace permissions for property managers, leasing agents, and portfolio owners.",
+            "Support role-based access, session controls, MFA, IP allowlists, audit retention, and responsible-AI overrides.",
         },
       ],
     }}
   />
 );
 
-export default OmrayaPropertyPlatform;
+export default OmrayaAIRealEstateCRM;

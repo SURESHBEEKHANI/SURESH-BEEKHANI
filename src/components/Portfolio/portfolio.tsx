@@ -150,18 +150,18 @@ const PROJECTS: Project[] = [
     link: "/portfolio/velnora",
   },
   {
-    id: "omraya-property-platform",
+    id: "omraya-ai-real-estate-crm",
     title: "OMRAYA",
     category: "AI & Real Estate",
-    industry: "Property Technology",
+    industry: "Real Estate CRM & Lead Intelligence",
     problem:
-      "Property teams often manage listings, leases, renewals, inspections, and prospect inquiries across disconnected spreadsheets and tools.",
+      "Dubai brokerages lose response time and pipeline visibility when buyer inquiries, qualification, assignments, and follow-ups remain fragmented.",
     solution:
-      "An AI-assisted property intelligence workspace uniting portfolio oversight, lease document extraction, inquiry qualification, and maintenance coordination.",
+      "An AI-enabled real estate CRM combining Gemini qualification, five-dimension lead scoring, workload-aware assignment, follow-up workflows, and agency administration.",
     outcome:
-      "Faster leasing coordination and clearer operational visibility across managed real estate portfolios.",
+      "Faster buyer response, better lead prioritization, stronger agent productivity, and clearer pipeline performance.",
     metrics: [],
-    tags: ["PropTech", "AI", "Property Management", "Portfolio Analytics"],
+    tags: ["Real Estate CRM", "AI", "Lead Intelligence", "Dubai PropTech"],
     featureCount: 9,
     image: "/image/Portfolio/Omraya AI Real Estate Leads.avif",
     link: "/portfolio/omraya",

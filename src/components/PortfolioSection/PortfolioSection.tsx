@@ -68,10 +68,10 @@ const PROJECTS: PortfolioShowcaseProject[] = [
     link: "/portfolio/velnora",
   },
   {
-    id: "omraya-property-platform",
+    id: "omraya-ai-real-estate-crm",
     title: "OMRAYA",
     category: "AI & Real Estate",
-    problem: "Property teams often manage listings, leases, renewals, inspections, and inquiries across disconnected spreadsheets and tools.",
+    problem: "Dubai brokerages need a faster, consistent way to qualify buyer inquiries, assign leads, manage follow-ups, and govern agency operations.",
     featureCount: 9,
     image: "/image/Portfolio/Omraya AI Real Estate Leads.avif",
     link: "/portfolio/omraya",

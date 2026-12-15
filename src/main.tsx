@@ -7,6 +7,13 @@ import { lazyLoadImages, requestIdleCallback } from './lib/performance'
 const root = document.getElementById("root");
 if (!root) throw new Error('Root element not found');
 
+const normalizedPathname = window.location.pathname.replace(/^\/{2,}/, "/");
+if (normalizedPathname !== window.location.pathname) {
+  const normalizedUrl = new URL(window.location.href);
+  normalizedUrl.pathname = normalizedPathname;
+  window.history.replaceState(window.history.state, "", normalizedUrl);
+}
+
 createRoot(root).render(<App />);
 
 const GA_MEASUREMENT_ID = (import.meta as any).env.VITE_GA_MEASUREMENT_ID || 'G-64RV35HGEC';

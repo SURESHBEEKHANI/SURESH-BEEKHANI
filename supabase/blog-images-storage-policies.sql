@@ -1,45 +1,68 @@
--- Run this in Supabase Dashboard → SQL Editor
--- Fixes "new row violates row-level security policy" / upload path mismatch
--- for the blog-images bucket used by BlogAdmin.tsx
+-- Requires public.is_blog_admin() from blog-admin-security-migration.sql.
+-- storage.objects and storage.buckets are owned by Supabase Storage; the
+-- current Supabase SQL migration role cannot modify them. Apply these policies
+-- through Supabase Storage > Policies (or as the Storage table owner).
 
--- Make this migration safe to run again when policies already exist.
-DROP POLICY IF EXISTS "blog_images_insert" ON storage.objects;
-DROP POLICY IF EXISTS "blog_images_select" ON storage.objects;
-DROP POLICY IF EXISTS "blog_images_update" ON storage.objects;
-DROP POLICY IF EXISTS "blog_images_delete" ON storage.objects;
+begin;
 
--- Authenticated admins upload into their own folder: {user_id}/filename.ext
-CREATE POLICY "blog_images_insert"
-ON storage.objects
-FOR INSERT
-TO authenticated
-WITH CHECK (
+drop policy if exists "Anyone can upload to blog-images." on storage.objects;
+drop policy if exists "Anyone can update blog-images" on storage.objects;
+drop policy if exists "blog_images_insert" on storage.objects;
+drop policy if exists "blog_images_select" on storage.objects;
+drop policy if exists "blog_images_update" on storage.objects;
+drop policy if exists "blog_images_delete" on storage.objects;
+drop policy if exists "Blog admins can upload blog images" on storage.objects;
+drop policy if exists "Blog admins can update blog images" on storage.objects;
+drop policy if exists "Blog admins can delete blog images" on storage.objects;
+drop policy if exists "Public can read blog images" on storage.objects;
+
+create policy "Public can read blog images"
+on storage.objects
+for select
+to public
+using (bucket_id = 'blog-images');
+
+create policy "Blog admins can upload blog images"
+on storage.objects
+for insert
+to authenticated
+with check (
   bucket_id = 'blog-images'
-  AND (storage.foldername(name))[1] = auth.uid()::text
+  and (select public.is_blog_admin())
 );
 
--- Public read (bucket should also be marked Public in Storage settings)
-CREATE POLICY "blog_images_select"
-ON storage.objects
-FOR SELECT
-TO public
-USING (bucket_id = 'blog-images');
-
--- Allow authenticated users to update/delete their own uploads
-CREATE POLICY "blog_images_update"
-ON storage.objects
-FOR UPDATE
-TO authenticated
-USING (
+create policy "Blog admins can update blog images"
+on storage.objects
+for update
+to authenticated
+using (
   bucket_id = 'blog-images'
-  AND (storage.foldername(name))[1] = auth.uid()::text
+  and (select public.is_blog_admin())
+)
+with check (
+  bucket_id = 'blog-images'
+  and (select public.is_blog_admin())
 );
 
-CREATE POLICY "blog_images_delete"
-ON storage.objects
-FOR DELETE
-TO authenticated
-USING (
+create policy "Blog admins can delete blog images"
+on storage.objects
+for delete
+to authenticated
+using (
   bucket_id = 'blog-images'
-  AND (storage.foldername(name))[1] = auth.uid()::text
+  and (select public.is_blog_admin())
 );
+
+-- Match the existing 1 MiB limit and only accept formats supported by the UI.
+update storage.buckets
+set file_size_limit = 1048576,
+    allowed_mime_types = array[
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'image/webp',
+      'image/avif'
+    ]::text[]
+where id = 'blog-images';
+
+commit;

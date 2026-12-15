@@ -158,7 +158,7 @@ const Blogs: React.FC = () => {
       if (found && found.id !== selectedBlog?.id) {
         setSelectedBlog(found);
         window.scrollTo(0, 0);
-        incrementViewCount(found.id, found.views || 0);
+        incrementViewCount(found.id);
       }
     }
   }, [searchParams, blogs, selectedBlog]);
@@ -236,7 +236,7 @@ const Blogs: React.FC = () => {
 
   const gridBlogs = filteredBlogs;
 
-  const incrementViewCount = async (blogId: string, currentViews: number = 0) => {
+  const incrementViewCount = async (blogId: string) => {
     if (viewedArticles.current.has(blogId)) return;
     viewedArticles.current.add(blogId);
 
@@ -245,9 +245,7 @@ const Blogs: React.FC = () => {
 
     try {
       const { error: rpcError } = await supabase.rpc('increment_blog_view', { blog_id: blogId });
-      if (rpcError) {
-        await supabase.from("blogs").update({ views: (currentViews || 0) + 1 }).eq("id", blogId);
-      }
+      if (rpcError) throw rpcError;
     } catch (err) {
       console.warn("Could not increment view count:", err);
     }
@@ -753,7 +751,7 @@ const Blogs: React.FC = () => {
                             setSelectedBlog(post);
                             setSearchParams({ article: post.id });
                             window.scrollTo(0, 0);
-                            incrementViewCount(post.id, post.views || 0);
+                            incrementViewCount(post.id);
                           }}
                         >
                           <div className="flex items-start gap-3.5">

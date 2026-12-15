@@ -77,7 +77,7 @@ const EdvoSkillLearningPlatform = lazy(() => import("./Pages-Portfolio/edvoskill
 const MatjarixCommercePlatform = lazy(() => import("./Pages-Portfolio/matjarix"));
 const JurivexAILegalPlatform = lazy(() => import("./Pages-Portfolio/jurivex"));
 const VelnoraPersonalFinanceApp = lazy(() => import("./Pages-Portfolio/velnora"));
-const OmrayaPropertyPlatform = lazy(() => import("./Pages-Portfolio/omraya"));
+const OmrayaAIRealEstateCRM = lazy(() => import("./Pages-Portfolio/omraya"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions"));
 const AboutPage = lazy(() => import("./pages/About"));
@@ -280,7 +280,7 @@ const AppContent = () => {
           <Route path="/portfolio/matjarix" element={<MatjarixCommercePlatform />} />
           <Route path="/portfolio/jurivex" element={<JurivexAILegalPlatform />} />
           <Route path="/portfolio/velnora" element={<VelnoraPersonalFinanceApp />} />
-          <Route path="/portfolio/omraya" element={<OmrayaPropertyPlatform />} />
+          <Route path="/portfolio/omraya" element={<OmrayaAIRealEstateCRM />} />
           <Route path="/portfolio/ai-healthcare-management-system" element={<Navigate to="/portfolio/medvex" replace />} />
           <Route path="/portfolio/ai-workflow-automation" element={<Navigate to="/portfolio/medvex" replace />} />
 
