@@ -11,7 +11,6 @@ import {
   MapPinned,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/supabaseClient';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
@@ -71,6 +70,7 @@ const Contact = () => {
     techStack: '',
     message: '',
     terms: true,
+    website: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted,  setIsSubmitted]  = useState(false);
@@ -107,34 +107,26 @@ const Contact = () => {
     }
     setIsSubmitting(true);
     try {
-      const nameParts      = formData.fullName.trim().split(' ');
-      const firstName      = nameParts[0] || '';
-      const lastName       = nameParts.slice(1).join(' ') || nameParts[0] || '';
       const techStackLabel =
         TECH_STACK_OPTIONS.find(t => t.value === formData.techStack)?.label ||
         formData.techStack ||
         'General Inquiry';
-      let combinedMessage = `[Tech Stack / Service: ${techStackLabel}]\n\n${
-        formData.message || 'No additional project details provided.'
-      }`;
-      const { error } = await supabase.from('Contact Us').insert([{
-        first_name:           firstName,
-        last_name:            lastName,
-        email:                formData.email,
-        phone:                null,
-        subject:              techStackLabel,
-        message:              combinedMessage,
-        help_topic:           formData.techStack || 'general',
-        industry:             'other',
-        country:              'Not Specified',
-        company_organization: formData.company.trim() || 'Not Specified',
-        newsletter_signup:    true,
-        agree_terms:          formData.terms,
-      }]);
-
-      if (error) {
-        console.error('Supabase Error:', error);
-        throw error;
+      const response = await fetch('/api/contact-submission', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: formData.fullName,
+          email: formData.email,
+          company: formData.company,
+          techStack: formData.techStack,
+          subject: techStackLabel,
+          message: formData.message,
+          terms: formData.terms,
+          website: formData.website,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error('Contact submission failed.');
       }
 
       toast.success('Inquiry Submitted Successfully!', {
@@ -299,6 +291,7 @@ const Contact = () => {
                         techStack: '',
                         message: '',
                         terms: true,
+                        website: '',
                       });
                     }}
                     className="mt-4 rounded-lg px-6 py-2.5 text-xs font-bold uppercase tracking-wider transition-all hover:scale-[1.02]"
@@ -309,6 +302,19 @@ const Contact = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="contact-website">Website</label>
+                    <input
+                      id="contact-website"
+                      type="text"
+                      name="website"
+                      value={formData.website}
+                      onChange={handleInputChange}
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </div>
+
                   {/* ROW 1: NAME & EMAIL */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
