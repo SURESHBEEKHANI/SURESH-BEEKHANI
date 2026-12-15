@@ -130,7 +130,7 @@ Priority areas:
 The app relies on APIs and remote services. QA must validate that the user experience remains coherent when the app interacts with:
 
 - Supabase for blog and contact operations
-- Firebase Cloud Functions for Firestore newsletter writes
+- Vercel API functions for Supabase newsletter writes
 - browser analytics scripts
 - static SEO generation routines
 
@@ -363,7 +363,7 @@ The repository does not yet show a comprehensive automated QA suite. A practical
 - `src/components/Contact.tsx` — contact form validation and user feedback.
 - `src/pages-Blogs/` — blog reading and admin interactions.
 - `scripts/` — SEO generation and build-time output validation.
-- `functions/` — public-facing newsletter endpoint and Firestore integration behavior.
+- `api/` and `tests/newsletter-api.test.js` — newsletter validation and duplicate handling.
 - `supabase/` — policy and schema references affecting data reliability and authorization.
 
 ---

@@ -24,7 +24,7 @@ The system under consideration comprises:
 
 - The React/TypeScript browser application and static media.
 - Vite build scripts and generated SEO assets.
-- Firebase Hosting static hosting and routing, with Firebase Cloud Functions for newsletter submissions.
+- Vercel static hosting and routing, with server-side API functions for newsletter submissions.
 - Supabase Auth, database, Storage, and browser/client integrations.
 - Google Analytics and its consent/configuration boundary.
 
@@ -35,14 +35,14 @@ External systems are managed services. Their availability, schema, access polici
 | Area | Repository-observed baseline |
 |---|---|
 | Runtime/UI | React 18 and React DOM 18 |
-| Language | TypeScript; JavaScript ESM for scripts and Firebase Cloud Functions |
+| Language | TypeScript; JavaScript ESM for scripts and Vercel API functions |
 | Bundler/dev server | Vite 5 with `@vitejs/plugin-react-swc` |
 | Routing | React Router DOM v6 |
 | CSS/UI | Tailwind CSS 3, PostCSS, Radix UI primitives, project CSS |
 | Client services | Supabase JS v2; TanStack Query v5 is configured in the app |
 | Forms/motion | React Hook Form, Zod, Framer Motion |
 | Build output | `dist/`; hashed JS/assets; minification with Terser; source maps disabled |
-| Hosting | Firebase Hosting and Firebase Cloud Functions |
+| Hosting | Vercel static hosting and serverless Node.js functions |
 | Analytics | Google Analytics `gtag.js` |
 | Application language target | ES2020 TypeScript configuration; Vite build target `esnext` |
 
@@ -56,7 +56,7 @@ Versions above describe declared dependency major lines in the current package m
 - The developer shall be able to install dependencies from the lockfile, run Vite, run the agreed lint/test commands, and build without production credentials.
 - Local environment values shall be stored outside source control and use a local/test Supabase project where integration testing is required.
 - `VITE_DEV_PORT` may configure the local Vite port; the current default is `5173`.
-- The root scripts expose `dev`, `build`, `build:dev`, `build:prod`, `lint`, `preview`, `deploy:frontend`, `test:functions`, `test:js-functions`, `dev:full`, and `serve`. Test file availability and exact CI coverage must be verified before release automation depends on a script.
+- The root scripts expose `dev`, `build`, `build:dev`, `build:prod`, `lint`, `typecheck`, `test`, `preview`, `deploy:frontend`, `dev:full`, and `serve`.
 
 ### 4.2 Build environment
 
@@ -68,7 +68,7 @@ Versions above describe declared dependency major lines in the current package m
 
 ### 4.3 Hosting environment
 
-- Firebase Hosting shall publish the `dist/` output and route the newsletter endpoint to the `functions/` codebase.
+- Vercel shall publish the `dist/` output and route newsletter API requests to server-side functions.
 - SPA routes shall resolve to `index.html` through the configured fallback redirect.
 - `/rss.xml`, `/sitemap.xml`, and `/llms.txt` shall resolve to static assets; `/api/subscribe-newsletter` shall resolve to the newsletter Cloud Function.
 - Required environment variables shall be configured independently per environment and must not be printed in logs.
@@ -82,8 +82,8 @@ Versions above describe declared dependency major lines in the current package m
 | `VITE_SUPABASE_ANON_KEY` | Browser client and some SEO code | Use only the intended anonymous/publishable key; it is browser-visible. RLS must protect records and operations. |
 | `VITE_GA_MEASUREMENT_ID` | Browser analytics | Configure the approved analytics property and ensure loading follows the consent design. |
 | `VITE_DEV_PORT` | Local Vite server | Optional local port override. |
-| `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` | GitHub Actions deployment | Store the Google workload identity provider resource name as a GitHub Actions secret. |
-| `FIREBASE_SERVICE_ACCOUNT_EMAIL` | GitHub Actions deployment | Store the deployment service account email as a GitHub Actions secret; use OIDC and do not create a service-account key. |
+| `SUPABASE_URL` | Vercel server-side newsletter API | Set the Supabase project URL in Production, Preview, and Development; `VITE_SUPABASE_URL` may be reused. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Vercel server-side newsletter API | Set in Production, Preview, and Development; never expose it with a `VITE_` prefix. |
 
 **Configuration risk:** Several SEO files currently contain fallback Supabase endpoint and anonymous-key values. Treat them as public values, never replace them with a service-role key, and plan migration to explicit environment configuration with failure behavior that is observable and safe.
 
@@ -96,7 +96,7 @@ Priority: **P0** is a production safety or core operation requirement; **P1** is
 | ID | Priority | Requirement | Acceptance evidence |
 |---|---|---|---|
 | TR-001 | P0 | The production build shall be reproducible from the declared package manifest and committed lockfile using the project-approved Node/npm versions. | Clean install and build in CI. |
-| TR-002 | P0 | Client-side public routes shall resolve on direct navigation and refresh through production hosting. | Firebase Hosting preview smoke test for representative routes in every route family. |
+| TR-002 | P0 | Client-side public routes shall resolve on direct navigation and refresh through production hosting. | Vercel preview smoke test for representative routes in every route family. |
 | TR-003 | P1 | Route modules and non-critical homepage sections shall remain eligible for lazy loading unless a measured performance or UX reason justifies eager loading. | Bundle/route loading inspection and performance comparison. |
 | TR-004 | P1 | TypeScript path alias `@/` and module resolution shall behave consistently in editor, build, and test environments. | Build and test import-resolution checks. |
 | TR-005 | P1 | Shared route, content, and integration behavior shall have automated regression checks at appropriate unit, integration, or browser-test levels. | CI test report with critical journeys covered. |
@@ -124,8 +124,8 @@ Priority: **P0** is a production safety or core operation requirement; **P1** is
 | TR-021 | P0 | The static RSS output shall be valid XML and include only approved published content. | RSS parser and content review. |
 | TR-022 | P1 | SEO generation failures shall be visible and preserve the last valid static assets. | Simulated upstream failure and file-preservation check. |
 | TR-023 | P1 | SEO generation shall update only designated sections in sitemap and `llms.txt`. | Fixture tests for marked, unmarked, and malformed input files. |
-| TR-024 | P1 | Newsletter subscriptions shall be validated and written through the trusted Firebase Cloud Function, with normalized email hashes preventing duplicate records. | Function tests for invalid input, successful create, and duplicate submission. |
-| TR-025 | P1 | Newsletter subscription data shall contain only email, status, source, and server-generated subscribedAt values. | Firestore document inspection and function tests. |
+| TR-024 | P1 | Newsletter subscriptions shall be validated and written through a trusted Vercel API function, with a unique normalized email preventing duplicates. | API tests for invalid input, successful create, and duplicate submission. |
+| TR-025 | P1 | Newsletter records shall contain normalized email, status, source, and server-generated timestamps. | Supabase table inspection and API tests. |
 
 ### 6.4 Security, privacy, and browser behavior
 
@@ -153,7 +153,7 @@ Priority: **P0** is a production safety or core operation requirement; **P1** is
 | ID | Priority | Requirement | Acceptance evidence |
 |---|---|---|---|
 | TR-050 | P0 | Production deployments shall have a documented owner, environment separation, smoke-test checklist, and rollback procedure. | Approved release runbook and successful rehearsal. |
-| TR-051 | P1 | Firebase Hosting, Supabase, domain, and analytics ownership shall have named administrators and recovery contacts. | Access inventory maintained in an approved secure system. |
+| TR-051 | P1 | Vercel, Supabase, domain, and analytics ownership shall have named administrators and recovery contacts. | Access inventory maintained in an approved secure system. |
 | TR-052 | P1 | Production availability, error monitoring, alert thresholds, backups, and recovery objectives shall be defined by service owners. | Operations plan and configuration inspection. |
 | TR-053 | P1 | Deployment and runtime logs shall make build, function, and integration failures diagnosable without exposing sensitive data. | Test failures and redacted log samples. |
 | TR-054 | P1 | Supported browser versions and test devices shall be explicitly documented; proposed baseline is the latest two major versions of Chrome, Edge, Firefox, and Safari. | Approved browser support statement and CI/browser test results. |

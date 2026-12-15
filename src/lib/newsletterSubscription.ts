@@ -15,6 +15,12 @@ export async function subscribeToNewsletter(
     body: JSON.stringify({ email, source, website }),
   });
 
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error(
+      'Newsletter API is unavailable. Start the local app with `npm run dev` and configure SUPABASE_SERVICE_ROLE_KEY on the server.',
+    );
+  }
+
   let payload: Partial<NewsletterSubscriptionResponse> & { error?: string } = {};
   try {
     payload = await response.json();

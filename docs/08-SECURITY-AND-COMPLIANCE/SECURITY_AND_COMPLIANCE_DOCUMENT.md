@@ -27,7 +27,7 @@ The application is a public-facing marketing website with several sensitive oper
 - blog content administration,
 - newsletter signups,
 - Supabase-backed data operations,
-- Firebase Cloud Functions processing newsletter subscriptions,
+- Vercel server-side API functions processing newsletter subscriptions,
 - analytics and consent logic,
 - and environment-specific deployment configuration.
 
@@ -105,10 +105,8 @@ These values are intended for public readonly operations. Never replace them wit
 The deployment document references optional secrets such as:
 
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `FIREBASE_WORKLOAD_IDENTITY_PROVIDER`
-- `FIREBASE_SERVICE_ACCOUNT_EMAIL`
 
-The deployment uses GitHub OIDC with the `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` and `FIREBASE_SERVICE_ACCOUNT_EMAIL` repository secrets. `SUPABASE_SERVICE_ROLE_KEY`, if used by any server-side integration, must remain in trusted server-side configuration. No private Firebase service-account key is stored.
+`SUPABASE_SERVICE_ROLE_KEY` must remain in trusted server-side configuration and must never use a `VITE_` prefix. The newsletter table denies direct access to anonymous and authenticated browser roles; newsletter writes use the server-only API.
 
 ### 4.6 Analytics and consent handling require validation
 
@@ -134,7 +132,7 @@ The project has a clear distinction between client-safe and server-safe environm
 
 ### Static hosting model
 
-Firebase Hosting static hosting reduces the attack surface compared with running a custom server. It also makes it easier to isolate application responsibilities.
+Vercel static hosting reduces the attack surface compared with running a custom server. Serverless API handlers isolate privileged database operations from the browser.
 
 ### Serverless functions
 
@@ -162,7 +160,7 @@ Accessibility is not only a usability issue; it can also be part of broader comp
 
 ### Security policy ownership
 
-Operational security controls such as Firebase Hosting settings, Supabase policies, analytics configuration, and admin authorization should be assigned to named owners. Lack of clear ownership is itself a governance compliance risk.
+Operational security controls such as Vercel settings, Supabase policies, analytics configuration, and admin authorization should be assigned to named owners. Lack of clear ownership is itself a governance compliance risk.
 
 ## 7. Recommended Security Improvements
 
@@ -255,8 +253,8 @@ A stronger governance model should include:
 
 - `supabase/blogs-authenticated-write-policy.sql` — broad blog write policy example.
 - `supabase/blog-images-storage-policies.sql` — blog image bucket permissions.
-- `firebase.json` — hosting and redirect configuration.
-- `functions/` — newsletter endpoint and Firestore data writes.
+- `vercel.json` — hosting and redirect configuration.
+- `api/` — server-side newsletter endpoints and Supabase data writes.
 - `src/lib/supabaseClient.ts` — browser Supabase initialization.
 - `src/components/Contact.tsx` — user-submitted data handling.
 - `src/pages-Blogs/BlogAdmin.tsx` — admin-facing content workflow.
@@ -264,4 +262,4 @@ A stronger governance model should include:
 
 ---
 
-**Review note:** This document identifies the most important security and compliance considerations visible in the current repository. Production security sign-off requires validation of the actual deployed Supabase policies, Firebase Hosting settings, analytics implementation, and legal/privacy approvals outside the source repository.
+**Review note:** This document identifies the most important security and compliance considerations visible in the current repository. Production security sign-off requires validation of the actual deployed Vercel settings, Supabase policies, analytics implementation, and legal/privacy approvals outside the source repository.

@@ -688,7 +688,9 @@ const Blogs: React.FC = () => {
                     {isSidebarSubscribed ? (
                       <div className="p-4 rounded-xl bg-[#B6FF00]/10 border border-[#B6FF00]/30 text-sm text-[#B6FF00] font-bold flex items-center gap-2.5">
                         <CheckCircle size={18} />
-                        Subscribed! You will receive our latest updates.
+                        <span>
+                          Subscribed! You will receive our latest updates.
+                        </span>
                       </div>
                     ) : (
                       <form onSubmit={handleSidebarSubscribe} className="space-y-3.5">

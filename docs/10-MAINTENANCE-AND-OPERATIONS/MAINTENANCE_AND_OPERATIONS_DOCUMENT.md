@@ -21,7 +21,7 @@ This is a baseline operations record, not a final production operations manual. 
 
 ## 2. Operational Summary
 
-The website is a public-facing marketing platform built with Vite, React, Tailwind, Firebase Hosting, and Supabase. It is designed to serve content, generate inquiries, and support a blog ecosystem. Because it relies on static site hosting plus several external integrations, the most important operational concerns are:
+The website is a public-facing marketing platform built with Vite, React, Tailwind, Vercel, and Supabase. It is designed to serve content, generate inquiries, and support a blog ecosystem. Because it relies on static site hosting plus several external integrations, the most important operational concerns are:
 
 - preserving site availability,
 - keeping content and metadata current,
@@ -34,9 +34,8 @@ The website is a public-facing marketing platform built with Vite, React, Tailwi
 | Component | Operational role |
 |---|---|
 | Vite frontend | Delivers the React application and static site assets |
-| Firebase Hosting | Publishes the site and serves routing and static assets |
-| Firebase Cloud Functions | Validates and stores newsletter subscriptions in Firestore |
-| Supabase | Provides blog and inquiry data storage and access |
+| Vercel | Publishes the site and runs server-side API functions |
+| Supabase | Provides newsletter, blog, and inquiry data storage and access |
 | Analytics scripts | Tracks usage and page-level behavior |
 | Static public files | SEO, robots, sitemap base files, image assets, and metadata |
 
@@ -66,7 +65,7 @@ Engineering should maintain:
 
 Technical operations should maintain:
 
-- Firebase Cloud Function health,
+- Vercel API function health and Supabase connectivity,
 - Supabase connectivity and policy correctness,
 - analytics configuration,
 - and any environment variables required by the site.
@@ -254,9 +253,9 @@ The repository shows a solid foundation, but for stronger operational maturity t
 ## 16. Repository References
 
 - `package.json` — scripts and validation tasks.
-- `firebase.json` — hosting, route, and build configuration.
+- `vercel.json` — hosting, route, and build configuration.
 - `scripts/generate-seo-files.mjs` — build-time SEO maintenance hook.
-- `functions/` — newsletter endpoint maintenance and Firestore writes.
+- `api/` — newsletter endpoint and Supabase access.
 - `supabase/` — blog and storage policy definitions that affect ongoing operational risk.
 - `src/App.tsx`, `src/Index.tsx`, and components — site behavior that must be checked during release validation.
 

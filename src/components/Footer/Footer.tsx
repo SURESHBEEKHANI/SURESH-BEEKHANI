@@ -332,7 +332,9 @@ const NewsletterForm = () => {
         )}
       </p>
       {done ? (
-        <p className="text-sm font-semibold font-inter" style={{ color: C.lime }}>Thank you for subscribing. ✓</p>
+        <div className="text-sm font-semibold font-inter" style={{ color: C.lime }}>
+          <p>Thank you for subscribing. ✓</p>
+        </div>
       ) : (
         <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: 280 }}>
           <div style={{ position: 'relative' }}>

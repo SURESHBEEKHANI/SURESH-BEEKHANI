@@ -26,10 +26,10 @@ The repository is a Vite-based React TypeScript application that implements a ma
 - A client-side SPA with route-based page composition
 - Reusable UI components and section layouts
 - Marketing pages for services, industries, portfolio, blog, and company information
-- Supabase-backed data flows for contact and blog interactions, with newsletter subscriptions stored in Firestore
-- Firebase Hosting and a Firebase Cloud Function for trusted newsletter subscriptions
+- Supabase-backed data flows for contact, blog, and newsletter interactions
+- Vercel hosting and server-side API functions for newsletter subscriptions
 
-The project uses build-time SEO generation and a serverless newsletter endpoint. Production builds deploy automatically to Firebase Hosting from the `main` branch through GitHub Actions.
+The project uses build-time SEO generation and a serverless newsletter endpoint. Vercel Git integration deploys production from `main`; GitHub Actions validates changes without duplicating deployment.
 
 ## 3. Development Principles
 
@@ -54,8 +54,8 @@ The project uses build-time SEO generation and a serverless newsletter endpoint.
 | Forms | React Hook Form + Zod |
 | Animations | Framer Motion |
 | Backend support | Supabase JavaScript client |
-| Hosting | Firebase Hosting |
-| Serverless functions | Firebase Cloud Functions |
+| Hosting | Vercel |
+| Serverless functions | Vercel Node.js functions |
 | Analytics | Google Analytics |
 | SEO generation | Node build scripts and static assets in `public/` |
 
@@ -63,7 +63,7 @@ The project uses build-time SEO generation and a serverless newsletter endpoint.
 
 ### Prerequisites
 
-- Node.js 18 or newer recommended
+- Node.js 22.x
 - npm
 - Access to the project repository
 - Environment values for Supabase and analytics configuration when testing live-backed features
@@ -82,6 +82,8 @@ The app expects values such as:
 VITE_GA_MEASUREMENT_ID=your_google_analytics_id
 VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_ANON_KEY=your_supabase_key
+SUPABASE_URL=your_supabase_url
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 VITE_DEV_PORT=5173
 ```
 
@@ -89,7 +91,7 @@ Important:
 
 - `VITE_` variables are exposed to the browser bundle.
 - Only public, non-privileged values should be stored here.
-- Server-side secrets must never be placed in the frontend build environment.
+- `SUPABASE_SERVICE_ROLE_KEY` is server-side only and must never be placed in the frontend build environment.
 
 ## 6. Repository Structure
 
@@ -99,7 +101,9 @@ Important:
 ├── package.json
 ├── vite.config.ts
 ├── tailwind.config.ts
-├── firebase.json
+├── vercel.json
+├── api/
+├── server/
 ├── public/
 ├── scripts/
 ├── src/
@@ -133,7 +137,8 @@ Important:
 | `src/lib/` | Shared utilities and data configuration |
 | `public/` | Static assets and SEO files |
 | `scripts/` | Build-time SEO generation helpers |
-| `functions/` | Newsletter subscription Cloud Function |
+| `api/` | Newsletter subscription handler |
+| `server/` | Server-only Supabase client |
 | `supabase/` | Example database policies and schema scripts |
 
 ## 7. Development Scripts
@@ -142,16 +147,16 @@ The project defines the following key commands in `package.json`:
 
 | Script | Purpose |
 |---|---|
-| `npm run dev` | Start the Vite development server |
-| `npm run dev:full` | Run the app with the extended dev flow |
+| `npm run dev` | Start Vite and local API routes |
+| `npm run dev:full` | Alias for the full local development server |
 | `npm run build` | Build the frontend bundle |
 | `npm run build:dev` | Build in development mode |
 | `npm run build:prod` | Build in production mode |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Run ESLint checks |
+| `npm run typecheck` | Run the application TypeScript check |
+| `npm test` | Run API validation tests |
 | `npm run serve` | Build and serve locally |
-| `npm run test:functions` | Run Firebase Cloud Function validation checks |
-| `npm run test:js-functions` | Run JS function validation checks |
 
 ### Typical local workflow
 
@@ -159,6 +164,8 @@ The project defines the following key commands in `package.json`:
 npm install
 npm run dev
 ```
+
+The local server reads `.env` and `.env.local`. Set `SUPABASE_SERVICE_ROLE_KEY` for the server-side newsletter and contact APIs; the public `VITE_SUPABASE_ANON_KEY` cannot replace it.
 
 For a production-style verification:
 
@@ -182,14 +189,14 @@ This runs:
 - `node scripts/generate-seo-files.mjs`
 - Vite production build output
 
-### Firebase Hosting deployment flow
+### Vercel deployment flow
 
-The application is configured for Firebase Hosting with automated GitHub Actions deployment. The deployment model expects:
+The application is configured for Vercel Git deployment with GitHub Actions validation. The deployment model expects:
 
 - static frontend hosting,
 - client-side routing fallback,
 - generated SEO outputs such as sitemap and RSS as static assets,
-- and a Cloud Function for trusted Firestore newsletter writes.
+- server-side newsletter writes to Supabase.
 
 ## 9. Development Workflow
 
@@ -300,13 +307,13 @@ Even when the app is built with modern frontend tooling, the product's business 
 - `README.md` — overview and setup guidance.
 - `package.json` — scripts and dependencies.
 - `vite.config.ts` — build and dev configuration.
-- `firebase.json` — deployment and route configuration.
+- `vercel.json` — build output and SPA route configuration.
 - `src/App.tsx` — application routes and shell.
 - `src/Index.tsx` — homepage structure.
 - `src/components/` — reusable UI and page sections.
 - `src/pages-Blogs/` — blog content and admin flows.
 - `scripts/` — SEO generation and build-time helpers.
-- `functions/` — Firebase newsletter subscription function.
+- `api/` — newsletter API handlers.
 
 ---
 

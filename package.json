@@ -3,18 +3,21 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "prebuild": "node scripts/generate-seo-files.mjs",
-    "dev": "vite --host 0.0.0.0 --port 3000",
+    "dev": "node scripts/dev-server.js",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "build:prod": "vite build --mode production",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test": "node --test",
     "preview": "vite preview",
     "deploy:frontend": "npm run build:prod",
-    "test:functions": "node scripts/test-functions.js",
-    "test:js-functions": "node scripts/test-js-functions.js",
-    "dev:full": "node scripts/dev-server.js",
+    "dev:full": "npm run dev",
     "serve": "npm run build && node scripts/dev-server.js"
   },
   "dependencies": {
@@ -38,7 +41,6 @@
     "framer-motion": "^12.23.9",
     "groq-sdk": "^0.3.0",
     "lucide-react": "^0.462.0",
-    "mongodb": "^7.10.0",
     "motion": "^15.0.2",
     "next-themes": "^0.3.0",
     "react": "^18.3.1",
@@ -65,7 +67,6 @@
     "eslint-plugin-react-hooks": "^5.1.0-rc.0",
     "eslint-plugin-react-refresh": "^0.4.9",
     "express": "^5.1.0",
-    "firebase-tools": "^15.39.0",
     "globals": "^15.9.0",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.11",

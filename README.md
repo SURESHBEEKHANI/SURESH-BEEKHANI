@@ -10,7 +10,7 @@ A modern, full-featured React application built with Vite, TypeScript, and ShadC
 - **Routing:** React Router DOM v6
 - **State Management:** TanStack Query (React Query)
 - **Animations:** Framer Motion
-- **Backend:** Supabase, Firebase Cloud Functions
+- **Backend:** Vercel serverless API functions and Supabase
 - **AI Integration:** Groq SDK, Pinecone Vector Database
 - **Analytics:** Google Analytics 4
 - **Form Handling:** React Hook Form with Zod validation
@@ -32,7 +32,7 @@ A modern, full-featured React application built with Vite, TypeScript, and ShadC
 
 ### Prerequisites
 
-- Node.js (v18 or higher recommended)
+- Node.js 22.x
 - npm or yarn
 
 ### Installation
@@ -53,12 +53,16 @@ npm install
 VITE_GA_MEASUREMENT_ID=your_google_analytics_id
 VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_ANON_KEY=your_supabase_key
+SUPABASE_URL=your_supabase_url
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 VITE_DEV_PORT=5173
 ```
 
+`SUPABASE_SERVICE_ROLE_KEY` is used only by server-side Vercel functions, including newsletter and contact submissions. Never prefix it with `VITE_` or expose it in the browser bundle.
+
 ### Development
 
-Start the development server:
+Start the development server, including the API routes:
 ```bash
 npm run dev
 ```
@@ -95,17 +99,20 @@ npm run preview
 │   ├── App.tsx         # Main app component with routing
 │   ├── Index.tsx       # Landing page
 │   └── main.tsx        # App entry point
-├── firebase.json       # Firebase Hosting, Functions, and Firestore config
-├── functions/          # Firebase Cloud Functions
+├── api/                # Vercel serverless API functions
+├── server/             # Server-only Supabase client
+├── vercel.json         # Vercel build and SPA routing configuration
 └── vite.config.ts      # Vite configuration
 ```
 
 ## Available Scripts
 
-- `npm run dev` - Start development server
+- `npm run dev` - Start Vite and local API routes
 - `npm run build` - Build for production
 - `npm run build:dev` - Build for development
 - `npm run build:prod` - Build for production
+- `npm run typecheck` - Run the TypeScript check
+- `npm test` - Run automated API validation tests
 - `npm run lint` - Run ESLint
 - `npm run preview` - Preview production build
 - `npm run deploy:frontend` - Build frontend for deployment
@@ -128,16 +135,16 @@ npm run preview
 - **Icons:** Lucide React, React Icons
 - **Forms:** React Hook Form with Zod validation
 - **Animations:** Framer Motion
-- **Database:** Supabase
+- **Database:** Supabase for newsletter, blog, and contact data
 - **Vector DB:** Pinecone
 - **AI:** Groq SDK
 - **Analytics:** React GA4
 
 ## Deployment
 
-Production deploys to Firebase Hosting from the `main` branch through GitHub Actions. Hosting serves the Vite `dist` output and rewrites client routes to the SPA entry point.
+Vercel Git integration deploys production from `main` and creates preview deployments for pull requests. GitHub Actions runs build, TypeScript, lint, and test checks; it does not duplicate Vercel deployments.
 
-See [Deployment and DevOps](docs/07-DEPLOYMENT-AND-DEVOPS/DEPLOYMENT_AND_DEVOPS_DOCUMENT.md) for Firebase setup, required GitHub secrets, and deployment verification.
+See [Deployment and DevOps](docs/07-DEPLOYMENT-AND-DEVOPS/DEPLOYMENT_AND_DEVOPS_DOCUMENT.md) for Supabase and Vercel environment setup and deployment verification.
 
 ## Performance Optimizations
 

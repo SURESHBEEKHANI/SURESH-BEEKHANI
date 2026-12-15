@@ -6,81 +6,74 @@
 |---|---|
 | Document status | Deployment guide |
 | System | Velnix Solutions public website |
-| Hosting project | `velnixsolutions-f7456` |
+| Hosting | Vercel |
+| Database | Supabase |
 | Build output | `dist/` |
-| Automation | GitHub Actions on pushes to `main` |
+| CI validation | GitHub Actions |
 
 ## 1. Hosting Architecture
 
-The site is a Vite/React single-page application. Firebase Hosting serves the production build, routes `/api/subscribe-newsletter` to a Firebase Cloud Function, and falls back to `index.html` for React Router paths. Generated SEO assets (including `rss.xml`, `sitemap.xml`, and `llms.txt`) are static files copied from `public/`.
+Vercel builds and hosts the Vite/React single-page application. API handlers in `api/` run server-side and use Supabase for newsletter subscriptions and contact submissions. Vercel's SPA rewrite serves `index.html` for client-side routes. Supabase also provides blog, authentication, and media features.
 
-The newsletter function writes to Firestore collection `velnix_subscribers` using the Functions runtime service account. Supabase remains in use for existing authentication, blog content, and other application integrations.
+Newsletter subscriptions are stored in the existing `public.newsletter_signups` table. The checked-in SQL migrations add subscription status, source, and timestamps without dropping existing signups.
 
-## 2. Build and Deployment
+## 2. Environment Configuration
 
-Verify locally:
+Configure these variables in Vercel under **Project → Settings → Environment Variables**:
+
+| Variable | Required value | Scope |
+|---|---|---|
+| `SUPABASE_URL` | Supabase project URL for server-side functions | Production, Preview, Development |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key for server-side functions | Production, Preview, Development |
+
+For local development, create `.env.local` from `.env.example` and configure the same server-side variables. `npm run dev` serves the Vite frontend and API routes locally.
+
+Never expose the service-role key with a `VITE_` prefix or in client-side code. Browser-facing Supabase features continue to use the anon key and database RLS policies.
+
+## 3. Build, CI, and Deployment
+
+Run locally:
 
 ```bash
 npm ci
+npm run typecheck
+npm run lint
+npm test
 npm run build
-npm ci --prefix functions
 ```
 
-Vite's `build.outDir` is `dist`, and Firebase Hosting's `public` directory is also set to `dist`.
+`.github/workflows/ci.yml` runs these validation steps for pull requests and pushes to `main`. Production deployments from `main` and pull-request previews are handled by Vercel Git integration; GitHub Actions intentionally does not deploy a second time.
 
-The workflow at `.github/workflows/firebase-hosting-deploy.yml` runs on every push to `main`. It installs the root and Functions dependencies, builds the site, then deploys Hosting, Cloud Functions, and Firestore rules to `velnixsolutions-f7456`. A failed install or build prevents deployment.
+In Vercel, connect the repository, select `main` as the production branch, and enable preview deployments for pull requests. Vercel should use `npm run build` and `dist` as the output directory, as also specified in `vercel.json`.
 
-## 3. GitHub Secret Setup
+## 4. Newsletter Data and API
 
-Create these repository secrets:
+- `POST /api/subscribe-newsletter` validates and normalizes email addresses, accepts only the known form sources, and writes to `public.newsletter_signups`.
+- A unique constraint on normalized `email` prevents duplicate subscribers.
+- Database errors return a generic user-facing message; logs do not include connection strings or subscriber addresses.
 
-| Secret | Value |
-|---|---|
-| `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` | Full Google Workload Identity Provider resource name |
-| `FIREBASE_SERVICE_ACCOUNT_EMAIL` | Email address of the dedicated Google Cloud deployment service account |
+## 5. Contact Data and API
 
-Setup:
+- `POST /api/contact-submission` validates inquiry fields and inserts into `public."Contact Us"` using the server-side service-role key.
+- Run `supabase/contact-submission-server-write.sql` to remove public table access; never add an anonymous insert policy for contact records.
+- The contact form uses a honeypot field and returns a generic failure message with the direct contact email.
 
-1. In Google Cloud project `velnixsolutions-f7456`, create a Workload Identity Pool and OIDC provider for GitHub Actions (`https://token.actions.githubusercontent.com`). Map `google.subject=assertion.sub` and `attribute.repository=assertion.repository`, and restrict the provider condition to `assertion.repository == 'SURESHBEEKHANI/SURESH-BEEKHANI'`.
-2. Create a dedicated Google Cloud service account for GitHub deployments. Grant it Firebase Hosting Admin, Cloud Functions Developer, Firebase Rules Admin, Service Account User on the Functions runtime identity, and required Cloud Build, Cloud Run, Eventarc, Artifact Registry, and Service Usage permissions.
-3. Allow the provider's repository principal to impersonate the deployment service account with `roles/iam.workloadIdentityUser`.
-4. Add `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` and `FIREBASE_SERVICE_ACCOUNT_EMAIL` to **GitHub repository → Settings → Secrets and variables → Actions**. Use the full provider resource name, such as `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID`, and the service account email.
-5. Grant the Functions runtime service account Firestore access (`Cloud Datastore User`) in project `velnixsolutions-f7456`.
-6. Confirm Firebase Hosting and Firestore are initialized and that Cloud Functions, Cloud Build, Cloud Run, Eventarc, Artifact Registry, and Firestore APIs are enabled. Deploying Cloud Functions requires the Firebase project to use the Blaze billing plan.
+## 6. Existing Newsletter Data
 
-GitHub Actions authenticates with short-lived OIDC credentials. No service-account private key is created, committed, or stored in GitHub secrets. The deployed function uses its Google-managed runtime identity.
+The migration reuses the existing Supabase table and preserves its current rows. Newsletter addresses are normalized as part of migration.
 
-## 4. Firebase Configuration
+## 7. Deployment Verification
 
-- `.firebaserc` selects `velnixsolutions-f7456` as the default project.
-- `firebase.json` publishes `dist`, deploys the `functions/` codebase on Node.js 22, associates `firestore.rules`, routes the newsletter API to `subscribeNewsletter` in `us-central1`, and sends remaining unmatched routes to `/index.html`.
-- `firestore.rules` denies client access to `velnix_subscribers`; the Admin SDK function performs trusted writes.
-- `functions/index.js` validates and normalizes emails, uses a hashed document ID and transaction to prevent duplicates, and writes `email`, `status`, `source`, and `subscribedAt`.
+1. Apply `supabase/newsletter-signups-supabase.sql` followed by `supabase/remove-newsletter-unsubscribe.sql`.
+2. Confirm Vercel has `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` configured for Production, Preview, and Development.
+3. Open the Vercel preview and directly load/refresh `/blogs` and `/portfolio`.
+4. Confirm `/rss.xml`, `/sitemap.xml`, and `/llms.txt` serve static files.
+5. Submit a valid newsletter address and verify one normalized record appears in `public.newsletter_signups`.
+6. Submit the same address with different casing and verify no duplicate is created.
+7. Verify invalid email, unsupported source, and database failure return visible errors without exposing internal details.
 
-## 5. Verify Automatic Deployment
+## 8. Secret and Platform Cleanup
 
-1. Push or merge a change to `main`.
-2. Open the repository's **Actions** tab and confirm **Deploy to Firebase** completes successfully.
-3. In Firebase Console, confirm Hosting has a new release and the `subscribeNewsletter` function is deployed.
-4. Open the Hosting URL and directly load/refresh representative client routes such as `/blogs` and `/portfolio`.
-5. Confirm static `/rss.xml`, `/sitemap.xml`, and `/llms.txt` return files from Hosting.
-6. Submit a valid newsletter address and verify the corresponding hashed document appears in Firestore `velnix_subscribers`; verify a repeat submission reports the existing subscription.
+Repository configuration no longer contains service credentials or deployment tokens. Configure secrets only in Vercel's environment controls. Existing legacy cloud resources, deployed functions/data, old GitHub environment/repository secrets, or platform-side integration variables are managed outside this repository; an authorized project administrator must remove or revoke them after the data migration and production cutover are verified.
 
-## 6. Push Commands
-
-After reviewing the staged changes:
-
-```bash
-git add -A
-git commit -m "Migrate deployment to Firebase Hosting"
-git push origin main
-```
-
-Do not add `.env` or service-account key files. GitHub Actions deploys only after the push reaches `main`.
-
-## 7. Operational Notes
-
-- Supabase environment variables, authentication, and existing application tables are unchanged.
-- Public `VITE_*` settings are client-visible; never store service credentials under that prefix.
-- Monitor the GitHub Actions run, Firebase Hosting release history, Cloud Functions logs, and Firestore access.
-- Confirm production domain/DNS configuration in Firebase Console separately; repository configuration alone does not move an existing custom domain.
+Do not add `.env`, `.env.local`, database exports, or secret files to Git. `VITE_*` variables are public and must never contain database credentials.

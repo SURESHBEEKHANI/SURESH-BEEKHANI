@@ -16,26 +16,26 @@
 
 This document describes the architecture and technical design visible in the repository, along with integration boundaries and key implementation risks. It is intended for engineering, QA, operations, and product stakeholders.
 
-The design is repository-grounded, not an assurance of production configuration. Deployed Firebase Hosting settings, Supabase schema and policies, analytics consent behavior, DNS, access controls, backup settings, and service-level targets require verification in their respective accounts.
+The design is repository-grounded, not an assurance of production configuration. Deployed Vercel settings, Supabase schema and policies, analytics consent behavior, DNS, access controls, backup settings, and service-level targets require verification in their respective accounts.
 
 ## 2. System Overview
 
-The website is a React single-page application built with Vite and TypeScript. React Router selects page content on the client. Firebase Hosting serves the compiled static application and routes client-side paths to the application entry point. The browser application communicates directly with Supabase for selected application features. Newsletter writes go through a Firebase Cloud Function to Firestore. Static assets and SEO files are included in the repository's `public/` directory.
+The website is a React single-page application built with Vite and TypeScript. React Router selects page content on the client. Vercel serves the compiled static application and routes client-side paths to the application entry point. The browser application communicates directly with Supabase for selected application features. Newsletter writes go through Vercel server-side API functions to Supabase. Static assets and SEO files are included in the repository's `public/` directory.
 
 ```text
 Visitor browser
-  ├── Static application and assets ───────> Firebase Hosting CDN / published dist
+  ├── Static application and assets ───────> Vercel CDN / published dist
   ├── Client-side routes and UI ───────────> React + React Router
   ├── Contact/blog requests ────────────────> Supabase Auth / PostgREST / Storage
-  ├── Newsletter subscription ─────────────> Firebase Cloud Function -> Firestore
+  ├── Newsletter subscription ─────────────> Vercel API function -> Supabase
   └── Page analytics ──────────────────────> Google Analytics (configured)
 
 Build / deployment
   ├── npm run build
   │     └── prebuild: generate-seo-files.mjs
   ├── Vite production build ────────────────> dist/
-  └── Firebase Hosting publish
-        ├── /api/subscribe-newsletter ──────> Firebase Cloud Function
+  └── Vercel deployment
+        ├── /api/subscribe-newsletter ──────> Vercel Node.js function
         ├── /sitemap.xml, /rss.xml ─────────> static public assets
         └── /llms.txt ──────────────────────> static public asset
 ```
@@ -44,12 +44,12 @@ The diagram represents configured code paths. Actual production routing, credent
 
 ## 3. Architectural Style and Design Principles
 
-- **Static-first web delivery:** Vite builds browser assets into `dist/`; Firebase Hosting publishes the build.
-- **Client-side page routing:** React Router owns route selection; Firebase Hosting's catch-all rewrite returns the SPA entry point for page paths.
+- **Static-first web delivery:** Vite builds browser assets into `dist/`; Vercel publishes the build.
+- **Client-side page routing:** React Router owns route selection; Vercel's catch-all rewrite returns the SPA entry point for page paths.
 - **Feature-oriented composition:** The route shell loads page components, and the homepage composes reusable sections.
 - **Selective lazy loading:** Below-the-fold homepage sections and route pages are loaded with React lazy imports and `Suspense`.
 - **Managed data services:** Supabase provides browser-facing authentication, database, and storage interfaces.
-- **Server-side newsletter writes:** Firebase Cloud Functions validate subscriptions and use the Admin SDK to prevent duplicates in Firestore.
+- **Server-side newsletter writes:** Vercel API functions validate subscriptions and write to Supabase using a server-only service-role key.
 - **Explicit data boundaries:** Browser requests use the Supabase client and public/anonymous configuration; privileged authorization must be enforced by RLS and Storage policies, not by frontend visibility.
 - **Performance and accessibility:** Image loading helpers, reduced-motion handling, semantic markup, and interactive status should be maintained and verified as features evolve.
 
@@ -58,7 +58,7 @@ The diagram represents configured code paths. Actual production routing, credent
 | Layer | Current implementation |
 |---|---|
 | UI runtime | React 18, React DOM 18 |
-| Language | TypeScript; JavaScript modules also appear in build scripts and Firebase Cloud Functions |
+| Language | TypeScript; JavaScript ESM modules also appear in build scripts and Vercel API functions |
 | Build and development server | Vite 5 with the SWC React plugin |
 | Routing | React Router DOM v6 |
 | Styling | Tailwind CSS, PostCSS, project CSS, Radix UI-based components |
@@ -66,7 +66,7 @@ The diagram represents configured code paths. Actual production routing, credent
 | Client data/cache | TanStack React Query is installed and configured in the app shell |
 | Forms and validation | React Hook Form and Zod are dependencies; individual forms also contain local validation |
 | Backend services | Supabase JavaScript client, Auth, database, and Storage calls |
-| Hosting/serverless | Firebase Hosting and Firebase Cloud Functions |
+| Hosting/serverless | Vercel static hosting and Node.js functions |
 | Analytics | Google Analytics `gtag.js` |
 | SEO build utilities | Node.js scripts that fetch published blog metadata and update static discovery files |
 
@@ -88,7 +88,8 @@ Groq and Pinecone packages are declared in `package.json` and related technology
 | `src/lib/` | Supabase client, performance helpers, and shared utilities. |
 | `public/` | Static images, icons, sitemap, robots, RSS, and `llms.txt` baseline files. |
 | `scripts/` | SEO generation and related build/test utilities. |
-| `functions/` | Firebase Cloud Function for newsletter subscription writes. |
+| `api/` | Newsletter subscription handler. |
+| `server/` | Server-only Supabase client. |
 | `supabase/` | SQL scripts for blog fields, write policies, image policies, and production data audit. |
 
 ## 6. Route Design
@@ -118,7 +119,7 @@ Observed operations:
 | Contact | `Contact Us` table insert | `src/components/Contact.tsx` |
 | Public articles | `blogs` query filtered to published status | `src/pages-Blogs/Blogs.tsx`, homepage blog components |
 | Blog views | `increment_blog_view` RPC with a client update fallback | `src/pages-Blogs/Blogs.tsx` |
-| Newsletter | `velnix_subscribers` create through Cloud Function | Blog page and footer components |
+| Newsletter | `newsletter_signups` writes through Vercel API functions | Blog page and footer components |
 | Blog administration | Supabase Auth and `blogs` read/write operations | `src/pages-Blogs/BlogAdmin.tsx` |
 | Blog images | `blog-images` Storage upload and public URL | Blog administration |
 
@@ -135,7 +136,7 @@ Table definitions, constraints, production RLS, Auth role assignment, Storage se
 1. `npm run build` runs the `prebuild` script (`scripts/generate-seo-files.mjs`).
 2. The script calls `scripts/seo-generator-core.mjs`, which fetches published blog metadata and updates marked sections in `public/sitemap.xml` and `public/llms.txt`.
 3. If SEO generation fails, the prebuild script logs a warning and preserves existing files; it does not fail the build.
-4. Firebase Hosting serves the generated sitemap and `llms.txt`, and serves the checked-in RSS file as static assets.
+4. Vercel serves the generated sitemap and `llms.txt`, and serves the checked-in RSS file as static assets.
 5. The Vite development server exposes `/api/sync-seo` only for local/preview SEO generation; it is not a production hosting endpoint.
 
 SEO generation references a production site URL and uses public Supabase configuration to refresh blog links at build time. Never place privileged keys in build scripts or client-visible variables.
@@ -158,14 +159,14 @@ The cookie banner stores a choice in local storage, but the Manage action curren
 
 - `npm run build` invokes the SEO prebuild script, then Vite builds to `dist/`.
 - `npm run build:prod` runs Vite with production mode.
-- `firebase.json` configures the `dist` Hosting directory, the newsletter function rewrite, Firestore rules, and the catch-all SPA rewrite.
+- `vercel.json` configures the `dist` output and the catch-all SPA rewrite.
 - Vite production output uses hashed asset paths, Terser minification, CSS splitting, and no source maps.
 
 ### Deployment flow (proposed operational sequence)
 
 1. Review and merge a change through the repository's approved Git process.
 2. Run lint, the relevant test suites, and production build in CI or an approved local environment.
-3. Confirm required environment variables and Firebase Cloud Function configuration are present without exposing their values.
+3. Confirm required Vercel environment variables and Supabase access are present without exposing their values.
 4. Deploy a preview and validate critical routes, forms, content retrieval, SEO endpoints, consent behavior, and administrative boundaries against non-production/test data where possible.
 5. Approve deployment, monitor errors and external-service health, and retain an agreed rollback path.
 
@@ -179,8 +180,8 @@ The repository includes automated production deployment; monitoring, rollback pr
 | `VITE_SUPABASE_ANON_KEY` | Browser Supabase anonymous/publishable key and SEO build reads | Public/client key, not a service-role secret; rely on RLS. |
 | `VITE_GA_MEASUREMENT_ID` | Analytics measurement ID | Public identifier; consent behavior must be reviewed. |
 | `VITE_DEV_PORT` | Local Vite server port | Local development configuration. |
-| `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` | GitHub Actions workload identity provider | Resource identifier stored as a GitHub Actions secret. |
-| `FIREBASE_SERVICE_ACCOUNT_EMAIL` | Google Cloud deployment identity | Service-account email stored as a GitHub Actions secret; authentication uses short-lived OIDC credentials. |
+| `SUPABASE_URL` | Supabase project URL for server-side API functions | Vercel Production, Preview, and Development; may reuse `VITE_SUPABASE_URL`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Privileged key for server-side API functions | Vercel Production, Preview, and Development; never expose to the browser. |
 
 Environment variable names are documented here; secret values must not be copied into this document, source control, build logs, or client bundles. Because Vite exposes `VITE_` variables to browser builds, never place privileged credentials under a `VITE_` name.
 
@@ -198,9 +199,9 @@ Logs must not include passwords, privileged keys, authentication tokens, or unne
 
 | Decision | Current approach | Rationale / status |
 |---|---|---|
-| SPA with static hosting | Vite build served by Firebase Hosting with catch-all route fallback | Fits a content-led site with many client-side routes; direct route handling must be tested. |
+| SPA with static hosting | Vite build served by Vercel with catch-all route fallback | Fits a content-led site with many client-side routes; direct route handling must be tested. |
 | Managed data services | Supabase accessed from the browser using an anonymous key | Avoids maintaining a custom application API for routine operations; requires robust RLS and storage policies. |
-| Newsletter subscription | Firebase Cloud Function writes validated subscriptions to Firestore | Keeps privileged writes server-side and prevents duplicate subscriber documents. |
+| Newsletter subscription | Vercel API function writes validated subscriptions to Supabase | Keeps the service-role key server-side and uses a unique email constraint. |
 | Lazy loading | Route pages and homepage sections use dynamic imports | Reduces initial application work; route and fallback states need regression coverage. |
 | Build-time SEO refresh | Prebuild updates static sitemap and `llms.txt` sections | Keeps static files current when Supabase is available; failures preserve prior files and should be visible in release checks. |
 
@@ -213,19 +214,19 @@ Logs must not include passwords, privileged keys, authentication tokens, or unne
 5. **SEO configuration:** Dynamic functions and build scripts use fallback project configuration; establish an environment-specific configuration policy and ensure no privileged values reach client assets.
 6. **Build signal:** SEO prebuild errors are warnings and do not fail the build. Decide whether stale SEO resources should block release or be surfaced in a deployment health check.
 7. **Environment differences:** No approved local/staging/production matrix was found. Document isolated projects, keys, data, and deployment ownership.
-8. **Operations:** Define monitoring, backups, incident response, and rollback responsibilities for Firebase Hosting, Supabase, domain, and analytics.
+8. **Operations:** Define monitoring, backups, incident response, and rollback responsibilities for Vercel, Supabase, domain, and analytics.
 
 ## 13. Repository References
 
 - `package.json` — dependencies and scripts.
 - `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json` — frontend build and TypeScript configuration.
-- `firebase.json` — build, publishing, redirects, and function configuration.
+- `vercel.json` — build, publishing, and SPA route configuration.
 - `src/App.tsx`, `src/Index.tsx` — router and page composition.
 - `src/lib/supabaseClient.ts` — browser Supabase initialization.
 - `src/components/Contact.tsx`, `src/pages-Blogs/Blogs.tsx`, `src/pages-Blogs/BlogAdmin.tsx` — main data and content flows.
 - `src/main.tsx`, `src/components/CookieBanner.tsx` — analytics bootstrap and consent UI.
 - `scripts/generate-seo-files.mjs`, `scripts/seo-generator-core.mjs` — build-time SEO file generation.
-- `functions/` — Firebase newsletter subscription handler.
+- `api/` — newsletter API handlers.
 - `supabase/` — reviewed SQL scripts for blog schema and access configuration.
 
 ---

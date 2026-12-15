@@ -56,7 +56,7 @@ The system does not include client project delivery software, a customer SaaS po
 
 ### 2.1 Product perspective
 
-The website is a React single-page application with client-side routes, static assets, and a serverless newsletter endpoint. Firebase Hosting publishes the Vite build and routes newsletter requests to Firebase Cloud Functions. Supabase remains in use for contact, blog, authentication, and image-storage features. Google Analytics is configured for page tracking.
+The website is a React single-page application with client-side routes, static assets, and a serverless newsletter endpoint. Vercel publishes the Vite build and runs newsletter requests through server-side API functions backed by Supabase. Supabase also provides contact, blog, authentication, and image-storage features. Google Analytics is configured for page tracking.
 
 ### 2.2 User classes
 
@@ -71,7 +71,7 @@ The website is a React single-page application with client-side routes, static a
 **Observed implementation**
 
 - React 18, TypeScript, Vite 5, and React Router DOM v6.
-- Firebase Hosting build/deployment configuration and Firebase Cloud Functions.
+- Vercel build/deployment configuration and server-side API functions.
 - Supabase JavaScript client, Auth, database, and Storage calls.
 - Google Analytics (`gtag.js`) integration.
 - Responsive HTML/CSS and modern browser APIs.
@@ -82,13 +82,13 @@ The current supported browser/version matrix and formal service-level objectives
 
 - The application requires `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` at frontend initialization; missing values currently cause an explicit error.
 - The browser-visible Supabase key must be treated as a public/anonymous key; access control must be enforced by Supabase Auth and Row Level Security (RLS), not by hiding the key.
-- Production routing, serverless runtime, and build behavior depend on Firebase Hosting configuration.
+- Production routing, serverless runtime, and build behavior depend on Vercel configuration.
 - Public content, privacy statements, consent behavior, testimonials, and outcome metrics require business approval.
 - The project is private/proprietary according to the README.
 
 ### 2.5 Assumptions and external dependencies
 
-- Firebase Hosting, Supabase, domain/DNS, and analytics accounts are operated outside the repository.
+- Vercel, Supabase, domain/DNS, and analytics accounts are operated outside the repository.
 - Database tables, RPC functions, Storage buckets, Auth configuration, and RLS policies are provisioned in the connected Supabase project.
 - Published content is reviewed by an authorized Velnix owner.
 - The organization will define a supported browser matrix, data retention rules, and incident contacts.
@@ -109,22 +109,22 @@ The observed visual identity uses a dark background and lime-green accent palett
 
 ### 3.2 Data service interfaces
 
-Repository usage identifies the following Supabase and Firestore data interfaces:
+Repository usage identifies the following Supabase data interfaces:
 
 | Interface | Observed operation |
 |---|---|
 | `Contact Us` table | Contact form inserts inquiry fields such as name, email, phone, subject, message, help topic, and agreement. |
 | `blogs` table | Public page reads records filtered to `status = published`; the admin page reads and manages blog records. |
-| `velnix_subscribers` collection | Newsletter forms call a trusted Firebase Cloud Function, which validates and stores subscriptions. |
+| `newsletter_signups` table | Newsletter API validates and normalizes addresses and prevents duplicates. |
 | `blog-images` Storage bucket | Blog admin uploads cover/content images and generates public URLs. |
 | Supabase Auth | Blog admin code checks sessions and supports sign-in and sign-up. |
 | `increment_blog_view` RPC | Blog views are incremented through an RPC, with a table update fallback in the current client code. |
 
-The actual schema, RLS policy, Auth allowlist, retention, and backup configuration for Supabase are external to this repository and must be reviewed in the deployed project. Newsletter subscriptions are stored in Firestore through a trusted Cloud Function.
+The actual schema, RLS policy, Auth allowlist, retention, and backup configuration for Supabase are external to this repository and must be reviewed in the deployed project. The newsletter API uses the Supabase service-role key only in trusted server-side configuration.
 
-### 3.3 Firebase Hosting interface
+### 3.3 Vercel hosting interface
 
-The repository configures Firebase Hosting to publish the Vite build in `dist` and route `/api/subscribe-newsletter` to a Firebase Cloud Function. The RSS feed, sitemap, and `llms.txt` are static public assets. Production deployment is automated by GitHub Actions on pushes to `main`.
+The repository configures Vercel to publish the Vite build in `dist`, serve `/api/subscribe-newsletter` as a server-side function, and return the SPA entry point for client routes. The RSS feed, sitemap, and `llms.txt` are static public assets. GitHub Actions validates changes; Vercel Git integration performs production and preview deployments.
 
 ### 3.4 Analytics interface
 
@@ -139,7 +139,7 @@ Google Analytics is configured through `VITE_GA_MEASUREMENT_ID`, with a measurem
 | SRS-F-001 | P0 | The system shall expose the approved public routes for home, service, industry, portfolio, blog, company, contact, and policy pages. | Route smoke test against the approved route inventory. |
 | SRS-F-002 | P0 | The system shall render a not-found page for an unknown route and shall not leave the application blank. | Navigate to an unknown path and verify not-found content. |
 | SRS-F-003 | P0 | The navigation and page content shall remain usable at the approved mobile, tablet, and desktop viewport sizes. | Responsive browser test at the approved viewport matrix. |
-| SRS-F-004 | P1 | Direct navigation and refresh on supported client-side routes shall resolve to the intended page in production hosting. | Test direct URL and refresh on Firebase Hosting preview/deployment. |
+| SRS-F-004 | P1 | Direct navigation and refresh on supported client-side routes shall resolve to the intended page in production hosting. | Test direct URL and refresh on Vercel preview/deployment. |
 
 ### 4.2 Service, industry, and portfolio discovery
 
@@ -272,7 +272,7 @@ The repository does not establish approved service-level targets. Numeric target
 
 ## 8. Security and Privacy Requirements
 
-- Supabase RLS shall be enabled and reviewed for contact, blogs, and any user/profile data touched by the application. Firestore rules shall deny browser access to newsletter documents.
+- Supabase RLS shall be enabled and reviewed for contact, blogs, and any user/profile data touched by the application. Newsletter database credentials and writes shall remain server-side.
 - Administrative permissions shall be assigned through a documented, controlled process; public sign-up shall not imply administrator access.
 - Storage policies shall constrain upload identity, path, type, and size; public read access shall be intentional and approved.
 - Authentication errors shall not reveal whether arbitrary accounts exist beyond the approved identity flow.
@@ -287,7 +287,7 @@ This section defines software controls to verify; it is not a claim of legal com
 | Test level | Minimum verification |
 |---|---|
 | Unit/component | Form validation, consent state transitions, route selection, article query parsing, and error/success state logic. |
-| Integration | Supabase success/failure, Firestore duplicate newsletter behavior, authentication roles, RLS, Storage restrictions, and article view update behavior. |
+| Integration | Supabase success/failure, newsletter duplicate handling, authentication roles, RLS, Storage restrictions, and article view update behavior. |
 | End-to-end | Visitor journeys for service discovery, portfolio-to-contact, contact submission, article deep link, newsletter signup, and unauthorized admin access. |
 | Accessibility | Keyboard navigation, focus visibility, semantic structure, form announcements, contrast, reduced motion, and representative screen-reader checks. |
 | SEO/content | Metadata, canonical URLs, sitemap XML, RSS XML, redirect behavior, and crawlable public route inventory. |
@@ -314,7 +314,7 @@ This section defines software controls to verify; it is not a claim of legal com
 4. Decide whether contact-form file attachments are supported; implement real upload or remove/clarify the current metadata-only behavior.
 5. Resolve consent/analytics behavior with the privacy owner and verify it in the deployed application.
 6. Establish portfolio evidence standards and review all public metrics and client-identifying material.
-7. Approve newsletter consent, confirmation/verification, and unsubscribe behavior.
+7. Approve newsletter consent and confirmation/verification behavior.
 8. Confirm direct-route hosting behavior, monitoring, backup, incident response, and rollback procedures.
 
 ## 12. Approval
