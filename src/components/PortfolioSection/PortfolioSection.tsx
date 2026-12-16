@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import {
   EditorialEyebrow,
   EditorialHeading,
   EditorialSubtext,
+  HoverMotion,
   MOTION_DISTANCE,
   MOTION_STAGGER,
   Reveal,
@@ -149,14 +151,26 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ excludeProjectIds =
 
         {/* Bottom CTA */}
         <Reveal direction="up" distance={MOTION_DISTANCE.sm} className="flex justify-center">
-          <Link
-            to="/portfolio"
-            className="inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-extrabold text-black transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
-            style={{ background: C.LIME, boxShadow: '0 0 24px rgba(182,255,0,0.2)' }}
+          <HoverMotion
+            preset="glow"
+            liftY={-2}
+            tapScale={0.98}
+            className="inline-block"
           >
-            See More Work
-            <span aria-hidden="true">→</span>
-          </Link>
+            <Link
+              to="/portfolio"
+              className="group velnix-focus-ring inline-flex min-h-12 items-center gap-3 rounded-[6px] px-5 py-3.5 font-inter text-[13px] font-semibold text-[#050505] transition-colors duration-200 hover:bg-[#7DCC00]"
+              style={{ background: C.LIME, lineHeight: 1 }}
+            >
+              <span>See More Work</span>
+              <ArrowRight
+                size={17}
+                strokeWidth={2.5}
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </HoverMotion>
         </Reveal>
       </div>
     </section>

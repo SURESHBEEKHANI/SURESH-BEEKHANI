@@ -72,6 +72,7 @@ const BlogAdmin = lazy(() => import("./pages-Blogs/BlogAdmin"));
 
 // Portfolio
 const PortfolioPage = lazy(() => import("./components/Portfolio"));
+const SolutionsPage = lazy(() => import("./pages/Solutions"));
 const AIHealthcareManagementSystem = lazy(() => import("./Pages-Portfolio/medvex"));
 const EdvoSkillLearningPlatform = lazy(() => import("./Pages-Portfolio/edvoskill"));
 const MatjarixCommercePlatform = lazy(() => import("./Pages-Portfolio/matjarix"));
@@ -288,8 +289,10 @@ const AppContent = () => {
           <Route path="/ai-audit" element={<Navigate to="/ai-strategy" replace />} />
 
           {/* Portfolio */}
+          <Route path="/work" element={<PortfolioPage />} />
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/Portfolio" element={<PortfolioPage />} />
+          <Route path="/solutions" element={<SolutionsPage />} />
           <Route path="/portfolio/medvex" element={<AIHealthcareManagementSystem />} />
           <Route path="/portfolio/edvoskill" element={<EdvoSkillLearningPlatform />} />
           <Route path="/portfolio/matjarix" element={<MatjarixCommercePlatform />} />

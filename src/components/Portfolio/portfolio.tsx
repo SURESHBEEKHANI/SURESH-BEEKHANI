@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { Search } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -168,18 +168,31 @@ const PROJECTS: Project[] = [
   },
 ];
 
+const CATEGORY_FILTERS = [
+  { slug: "law-legal-tech", category: "AI & LegalTech" },
+  { slug: "ai-healthcare", category: "AI & Healthcare" },
+  { slug: "education-lms", category: "EdTech & Learning" },
+  { slug: "ecommerce-retail", category: "E-commerce & Retail" },
+  { slug: "fintech-mobile", category: "FinTech & Mobile" },
+  { slug: "ai-real-estate", category: "AI & Real Estate" },
+] as const;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // PORTFOLIO
 // ─────────────────────────────────────────────────────────────────────────────
 
-const INDUSTRIES = [
+const CATEGORIES = [
   "All",
-  ...Array.from(new Set(PROJECTS.map((project) => project.industry))),
+  ...CATEGORY_FILTERS.map(({ category }) => category),
 ];
 
 const Portfolio: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedIndustry, setSelectedIndustry] = useState("All");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categorySlug = searchParams.get("category");
+  const selectedCategory =
+    CATEGORY_FILTERS.find(({ slug }) => slug === categorySlug)?.category ??
+    "All";
   const [canHover, setCanHover] = useState(false);
 
   useEffect(() => {
@@ -192,8 +205,8 @@ const Portfolio: React.FC = () => {
   }, []);
 
   const visibleProjects = PROJECTS.filter((project) => {
-    const matchesIndustry =
-      selectedIndustry === "All" || project.industry === selectedIndustry;
+    const matchesCategory =
+      selectedCategory === "All" || project.category === selectedCategory;
 
     const queryTokens = searchQuery
       .trim()
@@ -202,7 +215,7 @@ const Portfolio: React.FC = () => {
       .filter(Boolean);
 
     if (queryTokens.length === 0) {
-      return matchesIndustry;
+      return matchesCategory;
     }
 
     const searchableText = [
@@ -218,8 +231,15 @@ const Portfolio: React.FC = () => {
       searchableText.includes(token),
     );
 
-    return matchesIndustry && matchesQuery;
+    return matchesCategory && matchesQuery;
   });
+
+  const selectCategory = (category: string) => {
+    const selectedFilter = CATEGORY_FILTERS.find(
+      (filter) => filter.category === category,
+    );
+    setSearchParams(selectedFilter ? { category: selectedFilter.slug } : {});
+  };
 
   return (
     <div
@@ -377,24 +397,24 @@ const Portfolio: React.FC = () => {
 
             <div
               role="group"
-              aria-label="Filter projects by industry"
+              aria-label="Filter projects by category"
               className="flex flex-wrap items-center gap-2"
             >
-              {INDUSTRIES.map((industry) => {
-                const isActive = selectedIndustry === industry;
+              {CATEGORIES.map((category) => {
+                const isActive = selectedCategory === category;
                 return (
                   <button
-                    key={industry}
+                    key={category}
                     type="button"
                     aria-pressed={isActive}
-                    onClick={() => setSelectedIndustry(industry)}
+                    onClick={() => selectCategory(category)}
                     className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B6FF00] sm:text-sm ${
                       isActive
                         ? "border-[#B6FF00] bg-[#B6FF00] text-[#050505]"
                         : "border-white/[0.08] bg-[#050505] text-white/75 hover:border-[#B6FF00]/40 hover:text-white"
                     }`}
                   >
-                    {industry}
+                    {category}
                   </button>
                 );
               })}
@@ -403,7 +423,7 @@ const Portfolio: React.FC = () => {
 
           <section aria-label="Portfolio projects">
             <StaggerContainer
-              key={`${selectedIndustry}-${visibleProjects.length}`}
+              key={`${selectedCategory}-${visibleProjects.length}`}
               immediate
               staggerDelay={MOTION_STAGGER.tight}
               className="mb-12 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3"
@@ -436,7 +456,7 @@ const Portfolio: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setSearchQuery("");
-                  setSelectedIndustry("All");
+                  selectCategory("All");
                 }}
                 className="mt-4 rounded-full border border-[#B6FF00]/30 bg-[#B6FF00]/10 px-4 py-1.5 text-xs font-semibold text-[#B6FF00] transition hover:bg-[#B6FF00]/20"
               >

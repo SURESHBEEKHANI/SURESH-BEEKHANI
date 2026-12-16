@@ -21,6 +21,7 @@ const CTAExamples = ({ className = '' }: { className?: string }) => {
         variant="centered"
         background="gradient"
         size="md"
+        buttonStyle="hero"
         className={className}
       />
 

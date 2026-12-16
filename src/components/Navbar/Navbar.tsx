@@ -80,11 +80,15 @@ const NAV: NavGroup[] = [
     ],
   },
   {
-    label: 'Work',
-    href: '/Portfolio',
+    label: 'Solutions',
+    href: '/solutions',
   },
   {
-    label: 'Blog',
+    label: 'Work',
+    href: '/work',
+  },
+  {
+    label: 'Blogs',
     href: '/blogs',
   },
 ];
@@ -180,8 +184,8 @@ const DesktopDropdown = ({
                       onClick={onSelect}
                       className={`velnix-focus-ring group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors duration-150 ${
                         isActive
-                          ? 'border-[#B6FF00]/30 bg-[#B6FF00]/12 text-[#B6FF00]'
-                          : 'border-transparent text-white/85 hover:border-[#B6FF00]/20 hover:bg-[#B6FF00]/[0.08] hover:text-[#B6FF00]'
+                          ? 'border-[#B6FF00] bg-[#B6FF00]/[0.08] text-[#B6FF00]'
+                          : 'border-transparent text-white/85 hover:border-[#B6FF00] hover:bg-[#B6FF00]/[0.08] hover:text-[#B6FF00]'
                       }`}
                     >
                       <span className="flex flex-col gap-0.5">
@@ -467,10 +471,10 @@ const MobileAccordion = ({
                     to={item.href}
                     onClick={onNavigate}
                     aria-current={itemActive ? 'page' : undefined}
-                    className={`velnix-focus-ring flex items-center gap-3 rounded-md py-2.5 pl-4 text-sm leading-6 transition-colors duration-150 ${
+                    className={`velnix-focus-ring flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm leading-6 transition-colors duration-150 ${
                       itemActive
-                        ? 'text-[#B6FF00]'
-                        : 'text-white/65 hover:text-[#B6FF00]'
+                        ? 'border-[#B6FF00] bg-[#B6FF00]/[0.08] text-[#B6FF00]'
+                        : 'text-white/65 hover:border-[#B6FF00] hover:bg-[#B6FF00]/[0.08] hover:text-[#B6FF00]'
                     }`}
                   >
                     {Icon ? (
@@ -607,9 +611,11 @@ const Navbar = (_props: { isDark?: boolean }) => {
     const normalizedPath = currentPath.toLowerCase();
     if (group.href) {
       const normalizedHref = group.href.toLowerCase();
-      if (normalizedHref === '/portfolio') {
+      if (normalizedHref === '/work') {
         return (
+          normalizedPath === '/work' ||
           normalizedPath === '/portfolio' ||
+          normalizedPath.startsWith('/work/') ||
           normalizedPath.startsWith('/portfolio/')
         );
       }

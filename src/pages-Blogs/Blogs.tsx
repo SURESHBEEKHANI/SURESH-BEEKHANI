@@ -107,8 +107,12 @@ interface Blog {
   content: string;
   image_url: string;
   category: string;
-  status: "draft" | "published";
-  created_at: string;
+  status: "draft" | "published" | "scheduled" | "archived";
+  created_at: string | null;
+  published_at?: string | null;
+  scheduled_at?: string | null;
+  author_name?: string;
+  tags: { slug: string; name: string }[];
   views?: number;
   faqs?: { q: string; a: string }[];
   meta_title?: string;
@@ -121,6 +125,7 @@ interface Blog {
 const Blogs: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState("all");
   const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [blogCategories, setBlogCategories] = useState(CATEGORIES);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
   const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
@@ -131,8 +136,11 @@ const Blogs: React.FC = () => {
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
+  const previewId = searchParams.get("preview");
   const viewedArticles = useRef<Set<string>>(new Set());
   const shouldReduce = useReducedMotion();
+
+  const getPublishedDate = (blog: Blog) => blog.published_at || blog.created_at || blog.scheduled_at || "";
 
   // Scroll Progress Tracker for Article View
   useEffect(() => {
@@ -157,7 +165,9 @@ const Blogs: React.FC = () => {
       if (found && found.id !== selectedBlog?.id) {
         setSelectedBlog(found);
         window.scrollTo(0, 0);
-        incrementViewCount(found.id);
+        if (found.status === "published" || (found.status === "scheduled" && found.scheduled_at && new Date(found.scheduled_at) <= new Date())) {
+          incrementViewCount(found.id);
+        }
       }
     }
   }, [searchParams, blogs, selectedBlog]);
@@ -167,25 +177,72 @@ const Blogs: React.FC = () => {
       fetchPublishedBlogs(searchQuery);
     }, 400);
     return () => clearTimeout(delayDebounceFn);
-  }, [searchQuery]);
+  }, [searchQuery, previewId]);
 
   const fetchPublishedBlogs = async (search = "") => {
     try {
       setLoading(true);
       setFetchError(false);
-      let query = supabase
-        .from("blogs")
-        .select("*")
-        .eq("status", "published");
+      const now = new Date().toISOString();
+      const getVisibleBlogQuery = (status: "published" | "scheduled") => {
+        let query = supabase.from("blogs").select("*").eq("status", status);
+        if (status === "scheduled") query = query.lte("scheduled_at", now);
+        if (search.trim()) query = query.or(`title.ilike.%${search.trim()}%,content.ilike.%${search.trim()}%`);
+        return query;
+      };
+      const [publishedResult, scheduledResult, categoriesResult, tagsResult] = await Promise.all([
+        getVisibleBlogQuery("published").order("published_at", { ascending: false }),
+        getVisibleBlogQuery("scheduled").order("scheduled_at", { ascending: false }),
+        supabase.from("blog_categories").select("slug, name").order("name"),
+        supabase.from("blog_tags").select("slug, name").order("name"),
+      ]);
 
-      if (search) {
-        query = query.or(`title.ilike.%${search}%,content.ilike.%${search}%`);
+      if (publishedResult.error) throw publishedResult.error;
+      if (scheduledResult.error) throw scheduledResult.error;
+      if (categoriesResult.error) throw categoriesResult.error;
+      if (tagsResult.error) throw tagsResult.error;
+
+      const data = [...(publishedResult.data ?? []), ...(scheduledResult.data ?? [])];
+
+      if (previewId && !data.some((blog) => blog.id === previewId)) {
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        const role = user?.app_metadata?.role;
+        if (role === "blog_admin" || role === "super_admin" || role === "admin" || role === "editor") {
+          const { data: previewBlog, error: previewError } = await supabase
+            .from("blogs")
+            .select("*")
+            .eq("id", previewId)
+            .maybeSingle();
+          if (previewError) throw previewError;
+          if (previewBlog) data.push(previewBlog);
+        }
       }
 
-      const { data, error } = await query.order("created_at", { ascending: false });
+      const blogIds = data.map((blog) => blog.id);
+      let tagsByBlog = new Map<string, string[]>();
+      const tagNames = new Map((tagsResult.data ?? []).map((tag) => [tag.slug, tag.name]));
+      if (blogIds.length) {
+        const { data: assignments, error: assignmentsError } = await supabase
+          .from("blog_post_tags")
+          .select("blog_id, tag_slug")
+          .in("blog_id", blogIds);
+        if (assignmentsError) throw assignmentsError;
+        tagsByBlog = new Map<string, string[]>();
+        for (const assignment of assignments ?? []) {
+          tagsByBlog.set(assignment.blog_id, [...(tagsByBlog.get(assignment.blog_id) ?? []), assignment.tag_slug]);
+        }
+      }
 
-      if (error) throw error;
-      setBlogs(data || []);
+      setBlogs(data.map((blog) => ({
+        ...blog,
+        tags: (tagsByBlog.get(blog.id) ?? []).map((slug) => ({ slug, name: tagNames.get(slug) || slug.replace(/-/g, " ") })),
+        author_name: blog.author_name || "Velnix Solutions",
+      })));
+      setBlogCategories([
+        { id: "all", label: "All Insights" },
+        ...(categoriesResult.data ?? []).map((category) => ({ id: category.slug, label: category.name })),
+      ]);
     } catch (error) {
       console.error("Error fetching published blogs:", error);
       setFetchError(true);
@@ -476,9 +533,11 @@ const Blogs: React.FC = () => {
   // VIEW: SINGLE ARTICLE READER
   // ───────────────────────────────────────────────────────────────────────────
   if (selectedBlog) {
+    const isPreview = selectedBlog.status !== "published" &&
+      !(selectedBlog.status === "scheduled" && selectedBlog.scheduled_at && new Date(selectedBlog.scheduled_at) <= new Date());
     const recentBlogs = blogs
       .filter(b => b.id !== selectedBlog.id)
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .sort((a, b) => new Date(getPublishedDate(b) || 0).getTime() - new Date(getPublishedDate(a) || 0).getTime())
       .slice(0, 4);
 
     const relatedBlogs = blogs
@@ -488,7 +547,7 @@ const Blogs: React.FC = () => {
         const aMatch = normalizeBlogCategory(a.category) === selectedCategory ? 1 : 0;
         const bMatch = normalizeBlogCategory(b.category) === selectedCategory ? 1 : 0;
         if (bMatch !== aMatch) return bMatch - aMatch;
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        return new Date(getPublishedDate(b) || 0).getTime() - new Date(getPublishedDate(a) || 0).getTime();
       })
       .slice(0, 4);
 
@@ -536,6 +595,11 @@ const Blogs: React.FC = () => {
             <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
 
               <article className="overflow-hidden rounded-3xl border border-white/[0.08] lg:col-span-8" style={{ background: C.black }}>
+                {isPreview && (
+                  <div role="status" className="border-b border-amber-300/25 bg-amber-300/10 px-6 py-3 text-sm font-semibold text-amber-100 sm:px-10">
+                    Preview — this article is not currently published.
+                  </div>
+                )}
                 <header>
                   <div className="px-6 pb-8 pt-8 sm:px-10 sm:pb-10 sm:pt-12 lg:px-12 lg:pb-12">
                     <h1 className="mb-6 w-full max-w-5xl text-[clamp(1.75rem,3.2vw,2.5rem)] font-black leading-[1.05] tracking-[-0.045em]">
@@ -545,7 +609,7 @@ const Blogs: React.FC = () => {
                     <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-semibold uppercase tracking-[0.14em] sm:text-sm" style={{ color: 'rgba(255,255,255,0.48)' }}>
                       <div className="flex items-center gap-2">
                         <Calendar size={14} color={C.lime} />
-                        <span>{new Date(selectedBlog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                        <span>{getPublishedDate(selectedBlog) ? new Date(getPublishedDate(selectedBlog)).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : "Date unavailable"}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Clock size={14} color={C.lime} />
@@ -553,9 +617,18 @@ const Blogs: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-2">
                         <User size={14} color={C.lime} />
-                        <span>Suresh Beekhani</span>
+                        <span>{selectedBlog.author_name || "Velnix Solutions"}</span>
                       </div>
                     </div>
+                    {selectedBlog.tags.length > 0 && (
+                      <ul aria-label="Article tags" className="mb-5 flex flex-wrap gap-2">
+                        {selectedBlog.tags.map((tag) => (
+                          <li key={tag.slug} className="rounded-full border border-white/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                            {tag.name}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
                     {selectedBlog.meta_description && (
                       <p className="max-w-5xl text-base leading-7 text-white/60 sm:text-lg sm:leading-8">
@@ -712,7 +785,7 @@ const Blogs: React.FC = () => {
                             <div className="min-w-0 flex-1">
                               <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-white/40">
                                 <Calendar size={14} color={C.lime} />
-                                <span>{new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                                <span>{getPublishedDate(post) ? new Date(getPublishedDate(post)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : "Date unavailable"}</span>
                               </div>
                               <h4 className="line-clamp-3 text-lg font-bold leading-tight text-white transition-colors duration-200 group-hover:text-[#B6FF00]">
                                 {post.title}
@@ -846,7 +919,7 @@ const Blogs: React.FC = () => {
                     }
                   }}
                 >
-                  {CATEGORIES.find(cat => cat.id === activeCategory)?.label || 'All Insights'}
+                  {blogCategories.find(cat => cat.id === activeCategory)?.label || 'All Insights'}
                   <ChevronDown size={14} color={isCategoryOpen ? C.lime : C.wa(0.6)} className={`transition-transform ${isCategoryOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {isCategoryOpen && (
@@ -856,7 +929,7 @@ const Blogs: React.FC = () => {
                     className="absolute left-0 right-0 z-30 mt-2 max-h-[260px] overflow-y-auto overscroll-contain rounded-[6px]"
                     style={{ background: C.black, border: `1px solid ${C.lime}` }}
                   >
-                    {CATEGORIES.map((cat) => (
+                    {blogCategories.map((cat) => (
                       <button
                         key={cat.id}
                         type="button"
@@ -965,7 +1038,7 @@ const Blogs: React.FC = () => {
                         <div>
                           <div className="mb-4 flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.14em]">
                             <span className="rounded-[4px] border border-[#B6FF00]/25 bg-[#B6FF00]/[0.07] px-2 py-1 text-[#B6FF00]">
-                              {CATEGORIES.find(category => category.id === normalizeBlogCategory(blog.category))?.label || normalizeBlogCategory(blog.category)?.replace(/-/g, ' ') || 'Insight'}
+                              {blogCategories.find(category => category.id === normalizeBlogCategory(blog.category))?.label || normalizeBlogCategory(blog.category)?.replace(/-/g, ' ') || 'Insight'}
                             </span>
                             <span className="flex items-center gap-1.5 whitespace-nowrap text-white/45">
                               <Clock size={14} color={C.lime} />
@@ -980,7 +1053,7 @@ const Blogs: React.FC = () => {
 
                         <div className="flex items-center justify-between border-t border-white/10 pt-5">
                           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/45">
-                            {new Date(blog.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            {getPublishedDate(blog) ? new Date(getPublishedDate(blog)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : "Date unavailable"}
                           </span>
                           <span className="inline-flex items-center gap-2 text-sm font-bold text-[#B6FF00]">
                             Read <ArrowRight size={17} />

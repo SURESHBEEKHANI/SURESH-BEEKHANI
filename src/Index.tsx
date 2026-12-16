@@ -9,6 +9,8 @@ const EngagementModels = lazy(() => import('@/components/EngagementModels'));
 const Approach = lazy(() => import('@/components/Approach'));
 const Testimonials = lazy(() => import('@/components/Testimonials'));
 const Portfolio = lazy(() => import('@/components/PortfolioSection'));
+const SolutionsSection = lazy(() => import('@/components/SolutionsSection'));
+const VelnixAdvantage = lazy(() => import('@/components/VelnixAdvantage'));
 const LatestBlogs = lazy(() => import('@/components/LatestBlogs'));
 const FAQ = lazy(() => import('@/components/FAQ'));
 const CTAExamples = lazy(() => import('@/components/CTAExamples'));
@@ -28,6 +30,8 @@ const Index = () => {
           <Approach />
           <Portfolio />
           <Testimonials />
+          <SolutionsSection />
+          <VelnixAdvantage />
           <OriginStory />
           <LatestBlogs />
           <FAQ />

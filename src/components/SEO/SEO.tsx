@@ -40,15 +40,15 @@ const BASE_URL = 'https://velnixsolutions.com';
 const DEFAULT_IMAGE = `${BASE_URL}/image/preview.png`;
 
 const BRAND_TAGLINE =
-  'Practical AI. Measurable Business Results.';
+  'Building Intelligence. Accelerating Ambition with AI.';
 
 const DEFAULT_DESCRIPTION =
-  'Velnix Solutions helps small and medium-sized businesses identify high-value AI opportunities, automate repetitive workflows, and deploy reliable AI systems that save time, reduce operational costs, and deliver measurable business results.';
+  'Velnix Solutions is an AI-native technology company building intelligent software, custom AI systems, and automation solutions that help businesses solve complex challenges, streamline operations, and accelerate growth.';
 
 const DEFAULT_KEYWORDS = [
   'AI workflow automation',
-  'AI automation for SMBs',
-  'SMB workflow automation',
+  'AI automation',
+  'business workflow automation',
   'AI implementation',
   'business process automation',
   'Intelligent Automation',
@@ -83,19 +83,19 @@ const THEME_COLOR = '#050505';
 // ─── Route-Specific SEO Defaults ────────────────────────────────────────────────
 const ROUTE_SEO: Record<string, Partial<SEOProps>> = {
   '/': {
-    title: 'AI Strategy & Intelligent Automation for SMBs | Velnix Solutions',
+    title: 'AI Strategy & Intelligent Automation for businesses | Velnix Solutions',
     description:
-      'Become AI-native without costly mistakes. Velnix helps SMBs identify high-value AI opportunities, eliminate repetitive manual work, and deploy reliable automation systems that save time, reduce costs, and deliver measurable results.',
+      'Become AI-native without costly mistakes. Velnix helps businesses identify high-value AI opportunities, eliminate repetitive manual work, and deploy reliable automation systems that save time, reduce costs, and deliver measurable results.',
     keywords: DEFAULT_KEYWORDS,
     schemaType: 'Organization',
   },
 
   '/about': {
-    title: 'About Velnix Solutions | Practical AI for SMBs',
+    title: 'About Velnix Solutions | Practical AI for businesses',
     description:
       'Discover how Velnix Solutions helps growing businesses simplify operations, automate repetitive workflows, and implement reliable AI systems built around real business needs.',
     keywords:
-      'about Velnix Solutions, practical AI, SMB automation, AI implementation, business workflow automation, AI consulting',
+      'about Velnix Solutions, practical AI, business automation, AI implementation, business workflow automation, AI consulting',
     schemaType: 'WebPage',
   },
 
@@ -104,7 +104,7 @@ const ROUTE_SEO: Record<string, Partial<SEOProps>> = {
     description:
       'Identify where AI can create measurable value for your business. Contact Velnix Solutions to discuss workflow automation, AI implementation, custom AI systems, and your next steps.',
     keywords:
-      'contact Velnix Solutions, AI strategy, AI consultation, workflow automation, SMB AI implementation, AI roadmap',
+      'contact Velnix Solutions, AI strategy, AI consultation, workflow automation, business AI implementation, AI roadmap',
     schemaType: 'WebPage',
   },
 
@@ -130,6 +130,24 @@ const ROUTE_SEO: Record<string, Partial<SEOProps>> = {
       'Explore Velnix Solutions projects in Agentic AI Systems, Intelligent Automation, machine learning, Conversational AI Solutions, computer vision, and Custom Software Engineering.',
     keywords:
       'AI portfolio, intelligent automation projects, AI case studies, Agentic AI Systems, machine learning portfolio, workflow automation, Custom AI Engineering',
+    schemaType: 'WebPage',
+  },
+
+  '/work': {
+    title: 'Our Work | AI & Digital Product Projects | Velnix Solutions',
+    description:
+      'Explore Velnix Solutions work across legal technology, healthcare, education, commerce, fintech, and real estate. Filter projects by category.',
+    keywords:
+      'Velnix work, AI projects, legal technology, healthcare technology, EdTech, e-commerce, fintech, real estate',
+    schemaType: 'WebPage',
+  },
+
+  '/solutions': {
+    title: 'AI Solutions for Every Industry | Velnix Solutions',
+    description:
+      'Explore Velnix Solutions categories in legal technology, healthcare, education, commerce, finance, and real estate.',
+    keywords:
+      'AI solutions, LegalTech, healthcare technology, EdTech, e-commerce, fintech, real estate technology',
     schemaType: 'WebPage',
   },
 
@@ -174,7 +192,7 @@ const ROUTE_SEO: Record<string, Partial<SEOProps>> = {
     description:
       'Automate repetitive workflows, connect business tools, and reduce manual work with intelligent automation designed around measurable outcomes.',
     keywords:
-      'intelligent automation, AI workflow automation, business process automation, workflow integration, SMB automation',
+      'intelligent automation, AI workflow automation, business process automation, workflow integration, business automation',
     schemaType: 'Service',
   },
 
@@ -323,7 +341,7 @@ function generateOrganizationSchema() {
 
     knowsAbout: [
       'AI Workflow Automation',
-      'AI Implementation for SMBs',
+      'AI Implementation for businesses',
       'Business Process Automation',
       'Agentic AI Systems',
       'AI Agents',
@@ -384,7 +402,7 @@ function generateWebSiteSchema() {
     name: SITE_NAME,
 
     description:
-      'Velnix Solutions helps SMBs identify valuable AI opportunities, automate repetitive business workflows, and deploy reliable AI systems that improve operational efficiency and deliver measurable results.',
+      'Velnix Solutions helps businesses identify valuable AI opportunities, automate repetitive business workflows, and deploy reliable AI systems that improve operational efficiency and deliver measurable results.',
 
     publisher: {
       '@id': `${BASE_URL}/#organization`,
@@ -585,7 +603,7 @@ function upsertJsonLd(id: string, data: object) {
  * SEO component for Velnix Solutions.
  *
  * Primary positioning:
- * Practical AI deployment and workflow automation for SMBs.
+ * Practical AI deployment and workflow automation for businesses.
  *
  * Brand tagline:
  * Practical AI. Measurable Business Results.
@@ -632,7 +650,7 @@ export const SEO = ({
   const resolvedDesc =
     description ||
     routeDefaults.description ||
-    `${routeLabel} from ${SITE_NAME}. We help SMBs automate repetitive workflows, implement practical AI solutions, and improve business operations.`;
+    `${routeLabel} from ${SITE_NAME}. We help businesses automate repetitive workflows, implement practical AI solutions, and improve business operations.`;
 
   const resolvedKeywords =
     keywords ||

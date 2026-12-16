@@ -394,7 +394,7 @@ const Hero = () => {
                     lineHeight: 1,
                   }}
                 >
-                  <span>Explore AI Strategy — $1,000</span>
+                  <span>Explore AI Strategy</span>
                   <ArrowRight
                     size={16}
                     className="transition-transform duration-200 group-hover:translate-x-0.5"

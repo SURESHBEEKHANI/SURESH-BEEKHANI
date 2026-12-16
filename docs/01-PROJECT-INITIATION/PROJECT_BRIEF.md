@@ -32,7 +32,7 @@ The site supports that positioning by bringing together:
 - Blog content and newsletter signup.
 - Contact and project inquiry flows.
 
-The company identifies Suresh Beekhani as Founder and CEO in the site content. The About page describes a vision of becoming a trusted AI and technology partner for SMBs worldwide, and a mission centered on reducing repetitive work, connecting tools, and improving business operations.
+The company identifies Suresh Beekhani as Founder and CEO in the site content. The About page describes a vision of becoming a trusted AI and technology partner for businesses worldwide, and a mission centered on reducing repetitive work, connecting tools, and improving business operations.
 
 ## 3. Project Purpose and Objectives
 

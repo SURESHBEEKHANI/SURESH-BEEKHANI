@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { animate, motion, AnimatePresence, useInView, useMotionValue, useReducedMotion as useFramerReducedMotion, useTransform } from "framer-motion";
 import {
@@ -8,7 +8,6 @@ import {
   Workflow,
   Code2,
   Database,
-  Layers,
   ShieldCheck,
   Sparkles,
   ChevronRight,
@@ -35,7 +34,6 @@ import {
 import Navbar from "../components/Navbar";
 import ServiceBreadcrumb from "@/components/ServiceBreadcrumb";
 import Footer from "../components/Footer";
-import LatestBlogs from "../components/LatestBlogs";
 import CTAExamples from "../components/CTAExamples";
 import FAQ from "../components/FAQ";
 import { IMPACT_STATS } from "../components/OriginStory";
@@ -96,48 +94,12 @@ interface AICapability {
 }
 
 const aiCapabilities: AICapability[] = [
-  {
-    id: "ai-agents",
-    num: "01",
-    title: "Agentic AI Systems",
-    description: "AI agents that reason, use business tools, and execute multi-step work.",
-    icon: Bot,
-  },
-  {
-    id: "gen-ai-llm",
-    num: "02",
-    title: "Generative AI & LLM Applications",
-    description: "AI products and copilots tailored to your teams and workflows.",
-    icon: Sparkles,
-  },
-  {
-    id: "rag-knowledge",
-    num: "03",
-    title: "RAG & Knowledge Systems",
-    description: "Make private business knowledge searchable and trustworthy.",
-    icon: Database,
-  },
-  {
-    id: "workflow-automation",
-    num: "04",
-    title: "AI Workflow Automation",
-    description: "Connect systems and automate repetitive workflows.",
-    icon: Workflow,
-  },
-  {
-    id: "predictive-visual-ai",
-    num: "05",
-    title: "Machine Learning, Computer Vision & NLP",
-    description: "Build systems that predict, classify, recommend, and understand images and documents.",
-    icon: Brain,
-  },
-  {
-    id: "custom-ai-software-data",
-    num: "06",
-    title: "Custom AI Software & Data",
-    description: "Custom AI software with data pipelines, analytics, and decision support.",
-    icon: Code2,
-  },
+  { id: "gen-ai-llm", num: "01", title: "Generative AI Development", description: "Develop generative AI features for content, knowledge, and workflow tasks, with evaluation, data controls, and product integration built in.", icon: Sparkles },
+  { id: "llm-engineering", num: "02", title: "Large Language Model Engineering", description: "Select, adapt, and deploy language models around latency, cost, accuracy, privacy, and workload requirements in production systems.", icon: Code2 },
+  { id: "rag-knowledge", num: "03", title: "Retrieval-Augmented Generation (RAG)", description: "Build retrieval-augmented generation pipelines that ground model responses in approved source material and expose relevant citations to users.", icon: Database },
+  { id: "ai-applications", num: "04", title: "AI Application Development", description: "Engineer production applications around AI models, with secure data flows, user interfaces, integrations, and maintainable service architecture.", icon: Workflow },
+  { id: "model-fine-tuning", num: "05", title: "AI Model Fine-Tuning", description: "Fine-tune models on carefully prepared examples to improve domain behavior, then evaluate quality and regression risks before release.", icon: Brain },
+  { id: "ai-copilots", num: "06", title: "AI Copilot Development", description: "Create context-aware copilots that help employees complete tasks, retrieve trusted information, and submit approved actions from familiar tools.", icon: Bot }
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -442,7 +404,6 @@ const faqData: FaqItem[] = [
 // COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
 export const CustomAIEngineering: React.FC = () => {
-  const [activeTimelineStep, setActiveTimelineStep] = useState(0);
   const shouldReduce = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const scanRef = useRef<HTMLDivElement>(null);
@@ -556,10 +517,9 @@ export const CustomAIEngineering: React.FC = () => {
                 initial={shouldReduce ? false : { opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.65, ease }}
-                className="mb-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl"
+                className="mb-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl text-balance"
               >
-                Production AI Systems Built for{' '}
-                <span style={{ color: C.lime }}>Business-Critical Work.</span>
+                Engineer Intelligence <span style={{ color: C.lime }}>That Delivers.</span>
               </motion.h1>
 
               {/* Supporting copy */}
@@ -576,8 +536,7 @@ export const CustomAIEngineering: React.FC = () => {
                   fontWeight: 400,
                 }}
               >
-                We engineer secure AI systems that connect to your data, integrate with your operations,
-                and turn complex workflows into measurable business advantage.
+                Build custom AI solutions designed around your data, systems, and business needs.
               </motion.p>
 
               {/* CTA Row */}
@@ -590,13 +549,13 @@ export const CustomAIEngineering: React.FC = () => {
                 {/* Primary CTA */}
                 <Link
                   to="/contact"
-                  className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full font-bold transition-all duration-300"
+                  className="group velnix-focus-ring relative inline-flex min-h-12 items-center gap-3 overflow-hidden rounded-[6px] px-5 py-3.5 font-inter text-[13px] font-semibold transition-all duration-300"
                   style={{
                     background: C.lime,
                     color: C.black,
-                    fontSize: '0.9rem',
+                    fontSize: '13px',
                     letterSpacing: '0.01em',
-                    padding: '0.85rem 1.75rem',
+                    padding: '0.875rem 1.25rem',
                     textDecoration: 'none',
                     border: `1px solid ${C.la(0.5)}`,
                     boxShadow: `0 0 0 0 ${C.la(0)}, 0 8px 28px ${C.la(0.35)}`,
@@ -622,17 +581,17 @@ export const CustomAIEngineering: React.FC = () => {
                       willChange: 'transform',
                     }}
                   />
-                  <span className="relative z-10">Build Your AI System</span>
+                  <span className="relative z-10">Let's Talk</span>
                   <ArrowRight size={16} strokeWidth={2.5} className="relative z-10 group-hover:translate-x-0.5 transition-transform duration-200" />
                 </Link>
 
                 {/* Secondary CTA */}
                 <a
                   href="#capabilities"
-                  className="inline-flex items-center gap-2 rounded-full border px-5 py-3 transition-all duration-300"
+                  className="group velnix-focus-ring inline-flex min-h-12 items-center gap-2.5 rounded-[6px] border px-5 py-3.5 font-inter text-[13px] font-semibold transition-colors duration-200 hover:border-[#B6FF00] hover:text-[#B6FF00]"
                   style={{
-                    fontSize: '0.9rem',
-                    fontWeight: 700,
+                    fontSize: '13px',
+                    fontWeight: 600,
                     color: C.white,
                     borderColor: C.wa(0.25),
                     background: C.wa(0.04),
@@ -649,7 +608,7 @@ export const CustomAIEngineering: React.FC = () => {
                     e.currentTarget.style.background = C.wa(0.04);
                   }}
                 >
-                  Explore AI Capabilities
+                  Explore Our Capabilities
                   <ArrowRight size={15} />
                 </a>
               </motion.div>
@@ -715,148 +674,7 @@ export const CustomAIEngineering: React.FC = () => {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* ══════════════════════════════════════════════════════
-              02 — VALUE STATEMENT
-          ══════════════════════════════════════════════════════ */}
-          <section className="mb-8 sm:mb-20 relative">
-            <div
-              className="absolute -top-20 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full blur-[160px] pointer-events-none"
-              style={{ background: `radial-gradient(circle, ${C.la(0.12)} 0%, transparent 70%)` }}
-              aria-hidden="true"
-            />
-
-            <div className="relative z-10 w-full py-4 sm:py-8 lg:py-10">
-              <div className="relative z-10">
-                <motion.div
-                  initial={shouldReduce ? false : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.55, ease }}
-                  className="mb-5 flex items-center gap-3 text-[0.65rem] font-bold uppercase tracking-[0.25em]"
-                  style={{ color: C.lime }}
-                >
-                  <span className="h-px w-6" style={{ background: C.lime }} aria-hidden="true" />
-                  THE BUSINESS CASE FOR AI
-                </motion.div>
-
-                <div className="mb-10">
-                  <motion.h2
-                    initial={shouldReduce ? false : { opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.65, delay: 0.1, ease }}
-                    className="whitespace-nowrap font-display text-3xl sm:text-4xl font-black text-white tracking-[-0.04em] leading-tight"
-                  >
-                    Turn Friction Into <span style={{ color: C.lime }}>Advantage.</span>
-                  </motion.h2>
-                  <motion.p
-                    initial={shouldReduce ? false : { opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: 0.2, ease }}
-                    className="mt-4 max-w-[62ch] text-sm font-light leading-relaxed text-white/60 sm:text-base"
-                  >
-                    We build integrated AI systems that remove friction and help teams work and decide faster.
-                  </motion.p>
-                </div>
-
-                <div className="w-full">
-                  <motion.div
-                    initial={shouldReduce ? false : { opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.7, delay: 0.2, ease }}
-                    className="relative grid w-full grid-cols-1 gap-10 sm:grid-cols-5 sm:gap-0 sm:pt-2"
-                  >
-                    <div
-                      className="absolute left-[4%] right-[4%] top-[2.75rem] hidden h-[2px] sm:block"
-                      style={{ background: `linear-gradient(90deg, ${C.la(0.45)}, ${C.lime}, ${C.la(0.45)})` }}
-                      aria-hidden="true"
-                    />
-                    <motion.div
-                      initial={{ left: "0%" }}
-                      animate={shouldReduce ? { left: "50%" } : { left: ["0%", "25%", "50%", "75%", "100%"] }}
-                      transition={shouldReduce ? { duration: 0 } : { duration: 12, repeat: Infinity, ease: "linear", times: [0, 0.2, 0.4, 0.6, 1] }}
-                      onUpdate={({ left }) => {
-                        const progress = parseFloat(String(left)) / 100;
-                        const nextStep = progress >= 0.75 ? 4 : progress >= 0.5 ? 3 : progress >= 0.25 ? 2 : 0;
-                        setActiveTimelineStep((currentStep) => currentStep === nextStep ? currentStep : nextStep);
-                      }}
-                      className="pointer-events-none absolute top-[calc(2.75rem-4px)] z-10 hidden h-2 w-2 -translate-x-1/2 rounded-full bg-[#B6FF00] shadow-[0_0_14px_rgba(182,255,0,0.85)] sm:block"
-                      style={{ left: "4%" }}
-                      aria-hidden="true"
-                    />
-                    {[
-                      {
-                        num: "01",
-                        title: "Repetitive Work",
-                        desc: "Manual, repetitive tasks drain time and limit team capacity.",
-                      },
-                      {
-                        num: "02",
-                        title: "Disconnected Systems",
-                        desc: "Siloed tools and data create costly operational handoffs.",
-                      },
-                      {
-                        num: "03",
-                        title: "Scattered Knowledge",
-                        desc: "Critical knowledge is scattered across documents and systems.",
-                      },
-                      {
-                        num: "04",
-                        title: "Slow Decisions",
-                        desc: "Delayed insights make timely, confident decisions harder.",
-                      },
-                      {
-                        num: "05",
-                        title: "AI Without Integration",
-                        desc: "Disconnected AI pilots fail to deliver lasting business value.",
-                      },
-                    ].map(({ num, title, desc }, i) => (
-                      <motion.div
-                        key={num}
-                        initial={shouldReduce ? false : { opacity: 0, y: 18 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.55, delay: 0.3 + i * 0.08, ease }}
-                        className="group relative z-10 flex min-h-[188px] flex-col items-center text-center sm:px-3"
-                        onMouseEnter={(e) => {
-                          const circle = e.currentTarget.querySelector('[data-step-circle]') as HTMLElement | null;
-                          if (circle) {
-                            circle.style.borderColor = C.lime;
-                            circle.style.boxShadow = `0 0 24px ${C.la(0.3)}`;
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          const circle = e.currentTarget.querySelector('[data-step-circle]') as HTMLElement | null;
-                          if (circle) {
-                            const isActive = circle.dataset.active === "true";
-                            circle.style.borderColor = isActive ? C.lime : C.la(0.5);
-                            circle.style.boxShadow = isActive ? `0 0 20px ${C.la(0.22)}, inset 0 0 0 5px ${C.wa(0.025)}` : 'none';
-                          }
-                        }}
-                      >
-                        <div
-                          data-step-circle
-                          data-active={activeTimelineStep === i ? "true" : "false"}
-                          className={`mx-auto mb-6 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border font-mono text-xs font-bold tracking-[0.16em] transition-all duration-300 ${activeTimelineStep === i ? "text-[#050505]" : "text-[#B6FF00]"}`}
-                          style={{ borderColor: activeTimelineStep === i ? C.lime : C.la(0.5), background: activeTimelineStep === i ? C.lime : C.black, boxShadow: activeTimelineStep === i ? `0 0 20px ${C.la(0.3)}, inset 0 0 0 5px ${C.wa(0.08)}` : `inset 0 0 0 5px ${C.wa(0.025)}` }}
-                        >
-                          {num}
-                        </div>
-
-                        <h3 className={`mb-3 text-xl font-bold tracking-tight transition-colors duration-300 ${activeTimelineStep === i ? "text-[#B6FF00]" : "text-white group-hover:text-[#B6FF00]"}`}>{title}</h3>
-                        <p className="mx-auto max-w-[22ch] text-[13px] leading-6 font-light text-white/55">{desc}</p>
-                      </motion.div>
-                    ))}
-                  </motion.div>
-                </div>
-
-              </div>
-            </div>
-          </section>
-
-          {/* ══════════════════════════════════════════════════════
-              03 — AI DEVELOPMENT CAPABILITIES
+              02 — AI DEVELOPMENT CAPABILITIES
           ══════════════════════════════════════════════════════ */}
           <section id="capabilities" className="mb-6 sm:mb-12 scroll-mt-28">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-6">
@@ -884,16 +702,16 @@ export const CustomAIEngineering: React.FC = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.6, delay: idx * 0.08, ease }}
-                    className="group relative flex min-h-[230px] flex-col border-b border-r border-white/10 bg-[#111111]/80 p-5 transition-colors duration-300 hover:bg-[#181818] sm:min-h-[250px] sm:p-6"
+                    className="group relative flex min-h-[230px] flex-col border-b border-r border-white/10 bg-[#050505] p-5 transition-colors duration-300 hover:border-[#B6FF00] hover:bg-[#B6FF00] sm:min-h-[250px] sm:p-6"
                   >
                     <div className="mb-5 flex items-start justify-between">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#B6FF00] text-[#B6FF00] transition-colors group-hover:bg-[#B6FF00] group-hover:text-[#050505]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#B6FF00] text-[#B6FF00] transition-colors group-hover:border-[#050505]/40 group-hover:bg-[#050505] group-hover:text-[#B6FF00]">
                         <Plus className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                       </div>
-                      <span className="font-mono text-xs font-semibold tracking-[0.16em] text-white/35">{cap.num}</span>
+                      <span className="font-mono text-xs font-semibold tracking-[0.16em] text-white/35 transition-colors group-hover:text-[#050505]/60">{cap.num}</span>
                     </div>
-                    <h3 className="mb-2 font-display text-xl font-bold leading-tight text-white transition-colors group-hover:text-[#B6FF00] sm:text-2xl">{cap.title}</h3>
-                    <p className="text-sm leading-6 text-white/60">{cap.description}</p>
+                    <h3 className="mb-2 font-display text-xl font-bold leading-tight text-white transition-colors group-hover:text-[#050505] sm:text-2xl">{cap.title}</h3>
+                    <p className="text-sm leading-6 text-white/60 transition-colors group-hover:text-[#050505]/80">{cap.description}</p>
                   </motion.div>
                 );
               })}
@@ -1050,7 +868,7 @@ export const CustomAIEngineering: React.FC = () => {
                   <div
                     key={cap.num}
                     className="group relative flex flex-col p-7 sm:p-8 border border-white/10 transition-all duration-300 hover:border-[#B6FF00]/50 hover:shadow-[0_0_40px_rgba(182,255,0,0.1)] hover:-translate-y-1.5 overflow-hidden"
-                    style={{ background: `linear-gradient(135deg, ${C.wa(0.04)} 0%, ${C.wa(0.02)} 100%)`, borderRadius: 0 }}
+                    style={{ background: C.black, borderRadius: 0 }}
                   >
                     {/* Top accent line on hover */}
                     <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#B6FF00] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -1079,7 +897,7 @@ export const CustomAIEngineering: React.FC = () => {
                       <span className="text-xl font-black tracking-tight" style={{ color: C.lime }}>
                         {cap.metric}
                       </span>
-                      <span className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: C.wa(0.42) }}>
+                      <span className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: C.wa(0.55) }}>
                         {cap.metricLabel}
                       </span>
                     </div>
@@ -1087,10 +905,6 @@ export const CustomAIEngineering: React.FC = () => {
                 ))}
               </div>
             </div>
-          </section>
-
-          <section className="mb-8 sm:mb-20">
-            <LatestBlogs />
           </section>
 
           <FAQ

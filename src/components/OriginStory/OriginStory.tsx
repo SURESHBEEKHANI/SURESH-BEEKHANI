@@ -35,7 +35,7 @@ import {
 
 export const IMPACT_STATS = [
   { number: '7+', label: 'Years of engineering experience' },
-  { number: '50+', label: 'Enterprise and SMBs clients' },
+  { number: '50+', label: 'Enterprise clients' },
   { number: '45+', label: 'Intelligent systems deployed' },
   { number: '95%', label: 'Client satisfaction rate' },
 ];

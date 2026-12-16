@@ -4,6 +4,7 @@ import {
   EditorialEyebrow,
   EditorialHeading,
   EditorialSubtext,
+  HoverMotion,
   MOTION_DISTANCE,
   Reveal,
 } from '@/components/animations';
@@ -49,6 +50,7 @@ interface CTAProps {
   
   // Custom styling
   className?: string;
+  buttonStyle?: 'default' | 'hero';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -69,6 +71,7 @@ const CTA: React.FC<CTAProps> = ({
   size = 'lg',
   fullWidth = false,
   className = '',
+  buttonStyle = 'default',
 }) => {
   
   // Size configurations
@@ -192,51 +195,96 @@ const CTA: React.FC<CTAProps> = ({
             direction="up"
             distance={MOTION_DISTANCE.sm}
             delay={0.18}
-            className={`flex flex-col sm:flex-row gap-4 ${variant === 'centered' ? 'justify-center' : 'justify-start'}`}
+            className={`${buttonStyle === 'hero' ? 'flex flex-col gap-3 sm:flex-row sm:gap-4' : 'flex flex-col gap-4 sm:flex-row'} ${variant === 'centered' ? 'justify-center' : 'justify-start'}`}
           >
             {/* Primary CTA */}
-            <a
-              href={primaryHref}
-              className={`inline-flex items-center justify-center gap-3 rounded-md text-[13px] font-semibold font-inter transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] ${config.button}`}
-              style={{
-                background: C.lime,
-                color: C.black,
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = C.green;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = C.lime;
-              }}
-            >
-              <span>{primaryLabel}</span>
-              {renderIcon()}
-            </a>
+            {buttonStyle === 'hero' ? (
+              <HoverMotion
+                preset="glow"
+                liftY={-2}
+                tapScale={0.98}
+                className="inline-block"
+              >
+                <a
+                  href={primaryHref}
+                  className="group velnix-focus-ring inline-flex min-h-12 items-center gap-3 rounded-[6px] px-5 py-3.5 font-inter text-[13px] font-semibold transition-colors duration-200 hover:bg-[#7DCC00]"
+                  style={{
+                    background: C.lime,
+                    color: C.black,
+                    lineHeight: 1,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <span>{primaryLabel}</span>
+                  {renderIcon()}
+                </a>
+              </HoverMotion>
+            ) : (
+              <a
+                href={primaryHref}
+                className={`inline-flex items-center justify-center gap-3 rounded-md text-[13px] font-semibold font-inter transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] ${config.button}`}
+                style={{
+                  background: C.lime,
+                  color: C.black,
+                  textDecoration: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = C.green;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = C.lime;
+                }}
+              >
+                <span>{primaryLabel}</span>
+                {renderIcon()}
+              </a>
+            )}
 
             {/* Secondary CTA */}
             {secondaryLabel && secondaryHref && (
-              <a
-                href={secondaryHref}
-                className={`inline-flex items-center justify-center gap-3 rounded-md text-[13px] font-semibold font-inter transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] ${config.button}`}
-                style={{
-                  background: C.wa(0.04),
-                  color: C.white,
-                  textDecoration: 'none',
-                  border: `2px solid ${C.wa(0.48)}`,
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = C.lime;
-                  e.currentTarget.style.color = C.lime;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = C.wa(0.48);
-                  e.currentTarget.style.color = C.white;
-                }}
-              >
-                <span>{secondaryLabel}</span>
-              </a>
+              buttonStyle === 'hero' ? (
+                <HoverMotion
+                  preset="subtle"
+                  liftY={-2}
+                  tapScale={0.98}
+                  className="inline-block"
+                >
+                  <a
+                    href={secondaryHref}
+                    className="group velnix-focus-ring inline-flex min-h-12 items-center gap-2.5 rounded-[6px] border px-5 py-3.5 font-inter text-[13px] font-semibold text-white transition-colors duration-200 hover:border-[#B6FF00] hover:text-[#B6FF00]"
+                    style={{
+                      background: 'rgba(17, 17, 17, 0.85)',
+                      borderColor: C.la(0.35),
+                      lineHeight: 1,
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <span>{secondaryLabel}</span>
+                  </a>
+                </HoverMotion>
+              ) : (
+                <a
+                  href={secondaryHref}
+                  className={`inline-flex items-center justify-center gap-3 rounded-md text-[13px] font-semibold font-inter transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] ${config.button}`}
+                  style={{
+                    background: C.wa(0.04),
+                    color: C.white,
+                    textDecoration: 'none',
+                    border: `2px solid ${C.wa(0.48)}`,
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = C.lime;
+                    e.currentTarget.style.color = C.lime;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = C.wa(0.48);
+                    e.currentTarget.style.color = C.white;
+                  }}
+                >
+                  <span>{secondaryLabel}</span>
+                </a>
+              )
             )}
           </Reveal>
         </div>

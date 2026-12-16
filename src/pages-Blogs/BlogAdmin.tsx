@@ -3,7 +3,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { supabase } from "../lib/supabaseClient";
 import type { Session } from "@supabase/supabase-js";
-import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2, LogOut, Lock, Bold, Italic, List, ListOrdered, Quote, Link as LinkIcon, Heading1, Heading2, Heading3, Code, Braces, Minus, ChevronDown, CheckCircle, Search, X } from "lucide-react";
+import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2, LogOut, Lock, Bold, Italic, List, ListOrdered, Quote, Link as LinkIcon, Heading1, Heading2, Heading3, Code, Braces, Minus, ChevronDown, CheckCircle, Search, X, Archive, RotateCcw, Copy, CalendarClock, FolderCog, Tag, ChevronLeft, ChevronRight, Users } from "lucide-react";
 import { toast } from "sonner";
 import { normalizeBlogCategory } from "@/lib/blogCategories";
 
@@ -38,6 +38,7 @@ const CATEGORIES = [
 const BRAND = {
   black: "#050505",
   graphite: "#111111",
+  graphiteLight: "#181818",
   white: "#FFFFFF",
   lime: "#B6FF00",
   green: "#7DCC00",
@@ -45,6 +46,13 @@ const BRAND = {
 
 const ADMIN_STYLES = `
   .blog-admin-page { background: ${BRAND.black} !important; color: ${BRAND.white}; }
+  .blog-admin-page { font-family: Inter, Poppins, sans-serif; line-height: 1.5; }
+  .blog-admin-page h1, .blog-admin-page h2, .blog-admin-page h3 { font-family: "Space Grotesk", Inter, sans-serif; text-wrap: balance; }
+  .blog-admin-page h1 { font-size: clamp(2.25rem, 5vw, 4.5rem); line-height: 1.05; letter-spacing: -0.04em; }
+  .blog-admin-page h2 { line-height: 1.12; letter-spacing: -0.035em; }
+  .blog-admin-page h3 { line-height: 1.2; letter-spacing: -0.025em; }
+  .blog-admin-page p { overflow-wrap: break-word; }
+  .blog-admin-page label, .blog-admin-page th { letter-spacing: 0.14em; }
   .blog-admin-page .admin-surface { background: ${BRAND.graphite} !important; border-color: rgba(255,255,255,.1) !important; }
   .blog-admin-page input, .blog-admin-page textarea, .blog-admin-page select { background: ${BRAND.graphite} !important; color: ${BRAND.white} !important; border-color: rgba(255,255,255,.14) !important; }
   .blog-admin-page input::placeholder, .blog-admin-page textarea::placeholder { color: rgba(255,255,255,.38) !important; }
@@ -60,15 +68,24 @@ const ADMIN_STYLES = `
   .blog-admin-page .admin-row:hover { background: rgba(182,255,0,.045) !important; }
   .blog-admin-page .admin-status { border: 1px solid rgba(182,255,0,.28); color: ${BRAND.lime}; background: rgba(182,255,0,.08); }
   .blog-admin-page .admin-draft { border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.72); background: rgba(255,255,255,.06); }
+  .blog-admin-page label { color: rgba(255,255,255,.72) !important; }
+  .blog-admin-page .admin-error { border: 1px solid rgba(255,107,107,.48); background: rgba(255,107,107,.09); color: #FFD5D5; }
+  .blog-admin-page .admin-error-icon { border: 1px solid rgba(255,107,107,.55); background: rgba(255,107,107,.12); color: #FF6B6B; }
   .blog-admin-page dialog:modal { overscroll-behavior: contain; }
   .blog-admin-page dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgba(0,0,0,.72); }
   .blog-admin-page [class*="bg-white"], .blog-admin-page [class*="bg-gray-50"] { background: ${BRAND.graphite} !important; }
   .blog-admin-page [class*="bg-gray-900"] { background: ${BRAND.black} !important; }
   .blog-admin-page [class*="text-gray-900"], .blog-admin-page [class*="text-gray-800"] { color: ${BRAND.white} !important; }
   .blog-admin-page [class*="text-gray-700"], .blog-admin-page [class*="text-gray-600"], .blog-admin-page [class*="text-gray-500"], .blog-admin-page [class*="text-gray-400"] { color: rgba(255,255,255,.58) !important; }
-  .blog-admin-page [class*="text-[#ff0ea3]"], .blog-admin-page [class*="text-[#ec4899]"] { color: ${BRAND.lime} !important; }
+  .blog-admin-page [class*="text-[#B6FF00]"], .blog-admin-page [class*="text-[#B6FF00]"] { color: ${BRAND.lime} !important; }
+  .blog-admin-page [class*="border-[#B6FF00]"], .blog-admin-page [class*="border-[#B6FF00]"] { border-color: ${BRAND.lime} !important; }
+  .blog-admin-page [class*="bg-[#B6FF00]"], .blog-admin-page [class*="bg-[#B6FF00]"] { background: ${BRAND.lime} !important; }
+  .blog-admin-page [class*="text-[#FFFFFF]"] { color: ${BRAND.white} !important; }
+  .blog-admin-page [class*="bg-[#1e293b]"], .blog-admin-page [class*="bg-[#334155]"], .blog-admin-page [class*="bg-[#475569]"] { background: ${BRAND.graphiteLight} !important; }
+  .blog-admin-page [class*="text-green-500"], .blog-admin-page [class*="bg-green-400"] { color: ${BRAND.lime} !important; background: ${BRAND.lime} !important; }
   .blog-admin-page [class*="border-gray"] { border-color: rgba(255,255,255,.12) !important; }
-  @media (max-width: 640px) { .blog-admin-page .admin-table-wrap { overflow: visible; } .blog-admin-page .admin-table { min-width: 0; } .blog-admin-page .admin-table thead { display: none; } .blog-admin-page .admin-table tr { display: block; padding: 1rem; border-bottom: 1px solid rgba(255,255,255,.1); } .blog-admin-page .admin-table td { display: block; padding: .35rem 0; border: 0; } .blog-admin-page .admin-table td:last-child { padding-top: .8rem; } }
+  .blog-admin-page .admin-table-wrap { container-type: inline-size; }
+  @container (max-width: 640px) { .blog-admin-page .admin-table { display: block; min-width: 0; } .blog-admin-page .admin-table thead { display: none; } .blog-admin-page .admin-table tbody, .blog-admin-page .admin-table tr { display: block; } .blog-admin-page .admin-table tr { padding: 1rem; border-bottom: 1px solid rgba(255,255,255,.1); } .blog-admin-page .admin-table td, .blog-admin-page .admin-table th[data-label] { display: block; padding: .4rem 0; border: 0; text-align: left; } .blog-admin-page .admin-table [data-label]::before { content: attr(data-label); display: block; margin-bottom: .2rem; color: rgba(255,255,255,.4); font-size: .625rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; } .blog-admin-page .admin-table td:last-child { padding-top: .8rem; } }
   @media print { .blog-admin-page .admin-print-hide { display: none !important; } }
 `;
 
@@ -78,8 +95,15 @@ interface Blog {
   content: string;
   image_url: string | null;
   category: string | null;
-  status: "draft" | "published" | null;
+  status: "draft" | "published" | "scheduled" | "archived";
   created_at: string | null;
+  updated_at: string | null;
+  author_name: string;
+  created_by: string | null;
+  scheduled_at: string | null;
+  published_at: string | null;
+  archived_at: string | null;
+  tags: string[];
   faqs?: { q: string; a: string }[];
   meta_title?: string;
   meta_description?: string;
@@ -90,27 +114,52 @@ interface Blog {
   views?: number;
 }
 
+type BlogRole = "super_admin" | "admin" | "editor";
+type BlogCategory = { slug: string; name: string };
+type BlogTag = { slug: string; name: string };
+type BlogAdminUser = { id: string; email: string | null; role: BlogRole | null; created_at: string };
+type BlogStatus = Blog["status"];
+
+const getBlogRole = (role: unknown): BlogRole | null => {
+  if (role === "blog_admin") return "admin";
+  if (role === "super_admin" || role === "admin" || role === "editor") return role;
+  return null;
+};
+
+const toDateTimeLocal = (value: string | null | undefined) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 16);
+};
+
 const Summary = ({ label, value }: { label: string; value: number }) => (
   <div className="admin-surface border px-5 py-4">
-    <p className="admin-subtle text-[10px] font-bold uppercase tracking-[0.18em]">{label}</p>
-    <p className="mt-2 text-2xl font-semibold text-white">{value}</p>
+    <p className="admin-subtle text-[0.6875rem] font-bold uppercase tracking-[0.18em]">{label}</p>
+    <p className="mt-2 font-display text-2xl font-black text-white">{value}</p>
   </div>
 );
 
 const CategoryPicker = ({
   value,
   onChange,
+  categories,
   includeAll = false,
 }: {
   value: string;
   onChange: (value: string) => void;
+  categories: BlogCategory[];
   includeAll?: boolean;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const options = includeAll
-    ? [{ id: "all", label: "All categories" }, ...CATEGORIES]
+  const categoryOptions = categories.length
+    ? categories.map((category) => ({ id: category.slug, label: category.name }))
     : CATEGORIES;
-  const selected = options.find((category) => category.id === value) || options[0];
+  const options = includeAll
+    ? [{ id: "all", label: "All categories" }, ...categoryOptions]
+    : categoryOptions;
+  const selected = options.find((category) => category.id === value) || { id: value, label: value || "Select category" };
 
   return (
     <div className="relative">
@@ -162,12 +211,29 @@ type PasswordFlow = "sign-in" | "request-reset" | "reset-sent" | "update-passwor
 const BlogAdmin: React.FC = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | BlogStatus>("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest" | "title">("newest");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+  const [categories, setCategories] = useState<BlogCategory[]>(CATEGORIES.map(({ id, label }) => ({ slug: id, name: label })));
+  const [tags, setTags] = useState<BlogTag[]>([]);
   const [loading, setLoading] = useState(true);
   const [blogError, setBlogError] = useState<string | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<Partial<Blog> | null>(null);
+  const [isTaxonomyOpen, setIsTaxonomyOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newTagName, setNewTagName] = useState("");
+  const [categoryNameEdits, setCategoryNameEdits] = useState<Record<string, string>>({});
+  const [tagNameEdits, setTagNameEdits] = useState<Record<string, string>>({});
+  const [isUserManagementOpen, setIsUserManagementOpen] = useState(false);
+  const [adminUsers, setAdminUsers] = useState<BlogAdminUser[]>([]);
+  const [roleEdits, setRoleEdits] = useState<Record<string, string>>({});
+  const [adminUsersLoading, setAdminUsersLoading] = useState(false);
+  const [userRole, setUserRole] = useState<BlogRole | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingContentImage, setUploadingContentImage] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -182,11 +248,12 @@ const BlogAdmin: React.FC = () => {
   const pendingStoragePaths = useRef(new Set<string>());
   const authCheckSequence = useRef(0);
   const [session, setSession] = useState<Session | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [canAccessBlogAdmin, setCanAccessBlogAdmin] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [googleAuthError, setGoogleAuthError] = useState("");
   const [passwordFlow, setPasswordFlow] = useState<PasswordFlow>("sign-in");
   const [passwordResetError, setPasswordResetError] = useState("");
   const [passwordResetStatus, setPasswordResetStatus] = useState("");
@@ -220,23 +287,92 @@ const BlogAdmin: React.FC = () => {
 
   const filteredBlogs = blogs.filter((blog) => {
     const query = searchQuery.trim().toLowerCase();
-    const matchesQuery = !query || blog.title.toLowerCase().includes(query) || (blog.category || "").toLowerCase().includes(query);
+    const matchesQuery = !query ||
+      blog.title.toLowerCase().includes(query) ||
+      blog.content.toLowerCase().includes(query) ||
+      (blog.category || "").toLowerCase().includes(query) ||
+      blog.author_name.toLowerCase().includes(query) ||
+      (blog.slug || "").toLowerCase().includes(query);
     const matchesStatus = statusFilter === "all" || blog.status === statusFilter;
     const matchesCategory = categoryFilter === "all" || normalizeBlogCategory(blog.category) === categoryFilter;
-    return matchesQuery && matchesStatus && matchesCategory;
+    const createdAt = blog.created_at ? new Date(blog.created_at).getTime() : 0;
+    const matchesFrom = !dateFrom || createdAt >= new Date(`${dateFrom}T00:00:00`).getTime();
+    const matchesTo = !dateTo || createdAt <= new Date(`${dateTo}T23:59:59.999`).getTime();
+    return matchesQuery && matchesStatus && matchesCategory && matchesFrom && matchesTo;
   });
+
+  const sortedBlogs = [...filteredBlogs].sort((a, b) => {
+    if (sortOrder === "title") return a.title.localeCompare(b.title);
+    const aDate = new Date(a.updated_at || a.created_at || 0).getTime();
+    const bDate = new Date(b.updated_at || b.created_at || 0).getTime();
+    return sortOrder === "oldest" ? aDate - bDate : bDate - aDate;
+  });
+  const pageCount = Math.max(1, Math.ceil(sortedBlogs.length / pageSize));
+  const paginatedBlogs = sortedBlogs.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter, categoryFilter, dateFrom, dateTo, sortOrder]);
+
+  useEffect(() => {
+    if (currentPage > pageCount) setCurrentPage(pageCount);
+  }, [currentPage, pageCount]);
 
   const fetchBlogs = useCallback(async () => {
     try {
       setLoading(true);
       setBlogError(null);
-      const { data, error } = await supabase
-        .from("blogs")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const fetchAllBlogs = async () => {
+        const rows: Blog[] = [];
+        for (let from = 0; ; from += 500) {
+          const { data, error } = await supabase
+            .from("blogs")
+            .select("*", { count: "exact" })
+            .order("updated_at", { ascending: false })
+            .range(from, from + 499);
+          if (error) throw error;
+          rows.push(...(data ?? []));
+          if ((data ?? []).length < 500) break;
+        }
+        return rows;
+      };
+      const fetchAllTagAssignments = async () => {
+        const rows: Array<{ blog_id: string; tag_slug: string }> = [];
+        for (let from = 0; ; from += 500) {
+          const { data, error } = await supabase
+            .from("blog_post_tags")
+            .select("blog_id, tag_slug")
+            .range(from, from + 499);
+          if (error) throw error;
+          rows.push(...(data ?? []));
+          if ((data ?? []).length < 500) break;
+        }
+        return rows;
+      };
+      const [blogRows, categoriesResult, tagsResult, assignments] = await Promise.all([
+        fetchAllBlogs(),
+        supabase.from("blog_categories").select("slug, name").order("name"),
+        supabase.from("blog_tags").select("slug, name").order("name"),
+        fetchAllTagAssignments(),
+      ]);
 
-      if (error) throw error;
-      setBlogs(data ?? []);
+      if (categoriesResult.error) throw categoriesResult.error;
+      if (tagsResult.error) throw tagsResult.error;
+
+      const tagsByBlog = new Map<string, string[]>();
+      for (const assignment of assignments) {
+        const attached = tagsByBlog.get(assignment.blog_id) ?? [];
+        attached.push(assignment.tag_slug);
+        tagsByBlog.set(assignment.blog_id, attached);
+      }
+
+      setBlogs(blogRows.map((blog) => ({
+        ...blog,
+        tags: tagsByBlog.get(blog.id) ?? [],
+        author_name: blog.author_name || "Velnix Solutions",
+      })));
+      setCategories(categoriesResult.data ?? []);
+      setTags(tagsResult.data ?? []);
     } catch (error) {
       console.error("Error fetching blogs:", error);
       setBlogError("Unable to load posts right now. Please try again.");
@@ -244,6 +380,194 @@ const BlogAdmin: React.FC = () => {
       setLoading(false);
     }
   }, []);
+
+  const fetchAdminUsers = useCallback(async () => {
+    if (userRole !== "super_admin") return;
+    setAdminUsersLoading(true);
+    try {
+      const { data, error } = await supabase.rpc("admin_list_blog_users");
+      if (error) throw error;
+      setAdminUsers(data ?? []);
+      setRoleEdits(Object.fromEntries((data ?? []).map((user) => [user.id, user.role || ""])));
+    } catch (error) {
+      console.error("Could not load blog administrator accounts:", error);
+      toast.error("Unable to load administrator accounts. Please try again.");
+    } finally {
+      setAdminUsersLoading(false);
+    }
+  }, [userRole]);
+
+  useEffect(() => {
+    if (isUserManagementOpen && userRole === "super_admin") {
+      void fetchAdminUsers();
+    }
+  }, [fetchAdminUsers, isUserManagementOpen, userRole]);
+
+  const handleUserRoleChange = async (targetUser: BlogAdminUser, nextRole: string) => {
+    const requestedRole = nextRole || null;
+    try {
+      const { error } = await supabase.rpc("admin_set_blog_user_role", {
+        target_user_id: targetUser.id,
+        requested_role: requestedRole,
+      });
+      if (error) throw error;
+
+      toast.success(`Access updated for ${targetUser.email || "the selected user"}.`);
+      await fetchAdminUsers();
+
+      if (targetUser.id === session?.user.id) {
+        const { data, error: refreshError } = await supabase.auth.refreshSession();
+        if (refreshError) throw refreshError;
+        if (data.session) await verifyAdmin(data.session);
+      }
+    } catch (error) {
+      console.error("Could not update a blog administrator role:", error);
+      toast.error(error instanceof Error ? error.message : "Unable to update this account's role.");
+    }
+  };
+
+  const handleCreateCategory = async () => {
+    const name = newCategoryName.trim();
+    const slug = normalizeSlug(name);
+    if (!name || !slug) {
+      toast.error("Enter a category name using letters or numbers.");
+      return;
+    }
+    try {
+      const { data, error } = await supabase
+        .from("blog_categories")
+        .insert({ slug, name })
+        .select("slug, name")
+        .single();
+      if (error) throw error;
+      setCategories((current) => [...current, data].sort((a, b) => a.name.localeCompare(b.name)));
+      setNewCategoryName("");
+      toast.success("Category created.");
+    } catch (error) {
+      console.error("Could not create blog category:", error);
+      toast.error("Unable to create the category. Check for an existing name or slug.");
+    }
+  };
+
+  const handleSaveCategory = async (category: BlogCategory) => {
+    const name = (categoryNameEdits[category.slug] ?? category.name).trim();
+    const slug = normalizeSlug(name);
+    if (!name || !slug) {
+      toast.error("Enter a category name using letters or numbers.");
+      return;
+    }
+    try {
+      const { data, error } = await supabase
+        .from("blog_categories")
+        .update({ name, slug })
+        .eq("slug", category.slug)
+        .select("slug, name")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Category not found.");
+      setCategories((current) => current.map((item) => item.slug === category.slug ? data : item).sort((a, b) => a.name.localeCompare(b.name)));
+      setBlogs((current) => current.map((blog) => blog.category === category.slug ? { ...blog, category: data.slug } : blog));
+      setCategoryFilter((current) => current === category.slug ? data.slug : current);
+      setEditingBlog((current) => current?.category === category.slug ? { ...current, category: data.slug } : current);
+      setCategoryNameEdits((current) => {
+        const updated = { ...current };
+        delete updated[category.slug];
+        return updated;
+      });
+      toast.success("Category updated.");
+    } catch (error) {
+      console.error("Could not update blog category:", error);
+      toast.error("Unable to update the category. Check for an existing name or slug.");
+    }
+  };
+
+  const handleDeleteCategory = async (category: BlogCategory) => {
+    if (!window.confirm(`Delete "${category.name}"? Posts in this category will become uncategorized.`)) return;
+    try {
+      const { error } = await supabase.from("blog_categories").delete().eq("slug", category.slug);
+      if (error) throw error;
+      setCategories((current) => current.filter((item) => item.slug !== category.slug));
+      setBlogs((current) => current.map((blog) => blog.category === category.slug ? { ...blog, category: null } : blog));
+      setCategoryFilter((current) => current === category.slug ? "all" : current);
+      setEditingBlog((current) => current?.category === category.slug ? { ...current, category: null } : current);
+      toast.success("Category deleted.");
+    } catch (error) {
+      console.error("Could not delete blog category:", error);
+      toast.error("Unable to delete this category. Please try again.");
+    }
+  };
+
+  const handleCreateTag = async () => {
+    const name = newTagName.trim();
+    const slug = normalizeSlug(name);
+    if (!name || !slug) {
+      toast.error("Enter a tag name using letters or numbers.");
+      return;
+    }
+    try {
+      const { data, error } = await supabase
+        .from("blog_tags")
+        .insert({ slug, name })
+        .select("slug, name")
+        .single();
+      if (error) throw error;
+      setTags((current) => [...current, data].sort((a, b) => a.name.localeCompare(b.name)));
+      setNewTagName("");
+      toast.success("Tag created.");
+    } catch (error) {
+      console.error("Could not create blog tag:", error);
+      toast.error("Unable to create the tag. Check for an existing name or slug.");
+    }
+  };
+
+  const handleSaveTag = async (tag: BlogTag) => {
+    const name = (tagNameEdits[tag.slug] ?? tag.name).trim();
+    const slug = normalizeSlug(name);
+    if (!name || !slug) {
+      toast.error("Enter a tag name using letters or numbers.");
+      return;
+    }
+    try {
+      const { data, error } = await supabase
+        .from("blog_tags")
+        .update({ name, slug })
+        .eq("slug", tag.slug)
+        .select("slug, name")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Tag not found.");
+      setTags((current) => current.map((item) => item.slug === tag.slug ? data : item).sort((a, b) => a.name.localeCompare(b.name)));
+      setBlogs((current) => current.map((blog) => ({
+        ...blog,
+        tags: blog.tags.map((item) => item === tag.slug ? data.slug : item),
+      })));
+      setEditingBlog((current) => current ? { ...current, tags: (current.tags || []).map((item) => item === tag.slug ? data.slug : item) } : current);
+      setTagNameEdits((current) => {
+        const updated = { ...current };
+        delete updated[tag.slug];
+        return updated;
+      });
+      toast.success("Tag updated.");
+    } catch (error) {
+      console.error("Could not update blog tag:", error);
+      toast.error("Unable to update the tag. Check for an existing name or slug.");
+    }
+  };
+
+  const handleDeleteTag = async (tag: BlogTag) => {
+    if (!window.confirm(`Delete "${tag.name}" and remove it from all posts?`)) return;
+    try {
+      const { error } = await supabase.from("blog_tags").delete().eq("slug", tag.slug);
+      if (error) throw error;
+      setTags((current) => current.filter((item) => item.slug !== tag.slug));
+      setBlogs((current) => current.map((blog) => ({ ...blog, tags: blog.tags.filter((item) => item !== tag.slug) })));
+      setEditingBlog((current) => current ? { ...current, tags: (current.tags || []).filter((item) => item !== tag.slug) } : current);
+      toast.success("Tag deleted.");
+    } catch (error) {
+      console.error("Could not delete blog tag:", error);
+      toast.error("Unable to delete this tag. Please try again.");
+    }
+  };
 
   useEffect(() => {
     if (pendingDelete && deleteDialogRef.current && !deleteDialogRef.current.open) {
@@ -259,10 +583,11 @@ const BlogAdmin: React.FC = () => {
       if (error) throw error;
       if (checkSequence !== authCheckSequence.current) return;
 
-      const authorized = user?.id === nextSession.user.id &&
-        user.app_metadata?.role === "blog_admin";
+      const role = getBlogRole(user?.app_metadata?.role);
+      const authorized = user?.id === nextSession.user.id && role !== null;
       setSession(nextSession);
-      setIsAdmin(authorized);
+      setCanAccessBlogAdmin(authorized);
+      setUserRole(role);
       setAuthError(authorized ? "" : "This account is not authorized to manage blog posts.");
 
       if (authorized) {
@@ -275,7 +600,8 @@ const BlogAdmin: React.FC = () => {
       if (checkSequence !== authCheckSequence.current) return;
       console.error("Could not verify blog administrator access:", error);
       setSession(nextSession);
-      setIsAdmin(false);
+      setCanAccessBlogAdmin(false);
+      setUserRole(null);
       setBlogs([]);
       setBlogError(null);
       setAuthError("Unable to verify administrator access. Please sign in again.");
@@ -302,7 +628,8 @@ const BlogAdmin: React.FC = () => {
       if (!nextSession) {
         authCheckSequence.current += 1;
         setSession(null);
-        setIsAdmin(false);
+        setCanAccessBlogAdmin(false);
+        setUserRole(null);
         setBlogs([]);
         setBlogError(null);
         setAuthLoading(false);
@@ -313,7 +640,8 @@ const BlogAdmin: React.FC = () => {
         authCheckSequence.current += 1;
         window.clearTimeout(authTimer);
         setSession(nextSession);
-        setIsAdmin(false);
+        setCanAccessBlogAdmin(false);
+        setUserRole(null);
         setBlogs([]);
         setBlogError(null);
         setAuthError("");
@@ -369,13 +697,23 @@ const BlogAdmin: React.FC = () => {
     event.preventDefault();
     setAuthLoading(true);
     setAuthError("");
+    setGoogleAuthError("");
     setPasswordResetStatus("");
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error || !data.session) {
         if (error) console.error("Blog admin sign-in failed:", error);
-        setAuthError("Unable to sign in. Check your credentials and administrator access.");
+        const message = error?.message || "";
+        if (/invalid login credentials/i.test(message)) {
+          setAuthError("Incorrect email or password. Check your credentials and try again.");
+        } else if (/email not confirmed/i.test(message)) {
+          setAuthError("Your email address has not been confirmed. Confirm it before signing in.");
+        } else if (/rate limit|too many requests/i.test(message)) {
+          setAuthError("Too many sign-in attempts. Wait a moment, then try again.");
+        } else {
+          setAuthError("Unable to sign in. Check your credentials and administrator access.");
+        }
         setAuthLoading(false);
         return;
       }
@@ -384,6 +722,32 @@ const BlogAdmin: React.FC = () => {
     } catch (error) {
       console.error("Blog admin sign-in failed:", error);
       setAuthError("Unable to sign in. Please try again.");
+      setAuthLoading(false);
+    }
+  };
+
+  const handleGoogleAuth = async () => {
+    setAuthLoading(true);
+    setGoogleAuthError("");
+    setPasswordResetStatus("");
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/blog-admin`,
+        },
+      });
+
+      if (error) throw error;
+    } catch (error) {
+      console.error("Blog admin Google sign-in failed:", error);
+      const message = error instanceof Error ? error.message : "";
+      setGoogleAuthError(
+        /provider.*not enabled|unsupported provider/i.test(message)
+          ? "Google sign-in is disabled. Enable Google under Supabase Authentication → Sign In / Providers."
+          : "Unable to start Google sign-in. Please try again."
+      );
       setAuthLoading(false);
     }
   };
@@ -470,7 +834,8 @@ const BlogAdmin: React.FC = () => {
       if (error) throw error;
 
       setSession(null);
-      setIsAdmin(false);
+      setCanAccessBlogAdmin(false);
+      setUserRole(null);
       setBlogs([]);
       setBlogError(null);
       setAuthError("");
@@ -489,7 +854,8 @@ const BlogAdmin: React.FC = () => {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       setSession(null);
-      setIsAdmin(false);
+      setCanAccessBlogAdmin(false);
+      setUserRole(null);
       setBlogs([]);
       setBlogError(null);
       setAuthError("");
@@ -635,7 +1001,7 @@ const BlogAdmin: React.FC = () => {
     toast.success("Cover removal will be saved with the post.");
   };
 
-  const handleSave = async (status: "draft" | "published") => {
+  const handleSave = async (status: "draft" | "published" | "scheduled") => {
     if (!editingBlog || saving) return;
     const title = editingBlog.title?.trim() || "";
     const content = editingBlog.content?.trim() || "";
@@ -661,17 +1027,25 @@ const BlogAdmin: React.FC = () => {
         throw new Error("Your admin session has expired. Please sign in again.");
       }
 
-      if (status === "published") {
+      const scheduledDate = status === "scheduled" && editingBlog.scheduled_at
+        ? new Date(editingBlog.scheduled_at)
+        : null;
+      if (status === "scheduled" && (!scheduledDate || Number.isNaN(scheduledDate.getTime()) || scheduledDate <= new Date())) {
+        setValidationError("Choose a future date and time to schedule this post.");
+        return;
+      }
+
+      if (status === "published" || status === "scheduled") {
         let slugQuery = supabase
           .from("blogs")
           .select("id")
           .eq("slug", slug)
-          .eq("status", "published");
+          .in("status", ["published", "scheduled"]);
         if (editingBlog.id) slugQuery = slugQuery.neq("id", editingBlog.id);
         const { data: slugMatches, error: slugError } = await slugQuery;
         if (slugError) throw new Error("Unable to validate this slug. Please try again.");
         if (slugMatches?.length) {
-          setValidationError("A published post already uses this slug. Choose another.");
+          setValidationError("An active post already uses this slug. Choose another.");
           slugRef.current?.focus();
           return;
         }
@@ -683,6 +1057,15 @@ const BlogAdmin: React.FC = () => {
         image_url: editingBlog.image_url || null,
         status,
         category: normalizeBlogCategory(editingBlog.category) || CATEGORIES[0].id,
+        author_name: editingBlog.author_name?.trim() || "Velnix Solutions",
+        created_by: editingBlog.created_by || user.id,
+        scheduled_at: status === "scheduled" && scheduledDate ? scheduledDate.toISOString() : null,
+        published_at: status === "scheduled" && scheduledDate
+          ? scheduledDate.toISOString()
+          : status === "published"
+            ? editingBlog.status === "published" ? editingBlog.published_at || new Date().toISOString() : new Date().toISOString()
+            : editingBlog.status === "scheduled" ? null : editingBlog.published_at || null,
+        archived_at: null,
         faqs: editingBlog.faqs || [],
         meta_title: editingBlog.meta_title?.trim() || title,
         meta_description: editingBlog.meta_description?.trim() || content.slice(0, 160),
@@ -693,6 +1076,7 @@ const BlogAdmin: React.FC = () => {
       };
 
       let writeError: { code?: string } | null = null;
+      let savedBlogId = editingBlog.id;
       if (editingBlog.id) {
         const { data, error } = await supabase
           .from("blogs")
@@ -703,12 +1087,13 @@ const BlogAdmin: React.FC = () => {
         writeError = error;
         if (!error && !data) throw new Error("The post could not be updated.");
       } else {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("blogs")
           .insert([blogData])
           .select("id")
           .single();
         writeError = error;
+        savedBlogId = data?.id;
       }
       if (writeError) {
         if (writeError.code === "23505") {
@@ -717,6 +1102,16 @@ const BlogAdmin: React.FC = () => {
           return;
         }
         throw new Error("Unable to save this post. Please try again.");
+      }
+      if (!savedBlogId) throw new Error("Post saved, but its identifier could not be confirmed.");
+
+      const { error: tagsError } = await supabase.rpc("set_blog_post_tags", {
+        target_blog_id: savedBlogId,
+        tag_slugs: editingBlog.tags || [],
+      });
+      if (tagsError) {
+        await fetchBlogs();
+        throw new Error("Post saved, but its tags could not be updated. Reopen the post and try again.");
       }
 
       const savedPaths = new Set(extractStoragePaths(blogData.content, blogData.image_url));
@@ -733,7 +1128,13 @@ const BlogAdmin: React.FC = () => {
       setEditingBlog(null);
       setValidationError(null);
       await fetchBlogs();
-      toast.success(status === "published" ? "Post published successfully." : "Draft saved successfully.");
+      toast.success(
+        status === "published"
+          ? "Post published successfully."
+          : status === "scheduled"
+            ? "Post scheduled successfully."
+            : "Draft saved successfully."
+      );
       if (!cleanupSucceeded) {
         toast.error("Post saved, but some old images could not be removed from Storage.");
       }
@@ -774,10 +1175,82 @@ const BlogAdmin: React.FC = () => {
     }
   };
 
+  const handleStatusChange = async (blog: Blog, status: BlogStatus) => {
+    const now = new Date().toISOString();
+    const statusFields = {
+      status,
+      scheduled_at: null,
+      archived_at: status === "archived" ? now : null,
+      published_at: status === "published"
+        ? blog.status === "published" ? blog.published_at || now : now
+        : status === "draft" && blog.status === "scheduled" ? null : blog.published_at,
+    };
+    try {
+      const { data, error } = await supabase
+        .from("blogs")
+        .update(statusFields)
+        .eq("id", blog.id)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("The post was not updated. Refresh and try again.");
+      await fetchBlogs();
+      toast.success(`Post ${status === "published" ? "published" : status === "archived" ? "archived" : status === "draft" ? "unpublished" : "updated"}.`);
+    } catch (error) {
+      console.error("Could not change blog status:", error);
+      toast.error(error instanceof Error ? error.message : "Unable to update this post.");
+    }
+  };
+
+  const handleDuplicate = async (blog: Blog) => {
+    try {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) throw new Error("Your session expired. Sign in again.");
+      const duplicateData = {
+        title: `${blog.title} (Copy)`,
+        content: blog.content,
+        image_url: blog.image_url,
+        category: blog.category,
+        status: "draft" as const,
+        author_name: blog.author_name,
+        created_by: user.id,
+        faqs: blog.faqs || [],
+        meta_title: blog.meta_title || blog.title,
+        meta_description: blog.meta_description || null,
+        focus_keyword: blog.focus_keyword || null,
+        secondary_keywords: blog.secondary_keywords || null,
+        slug: `${blog.slug || suggestSlug(blog.title)}-copy`.slice(0, 80),
+        search_intent: blog.search_intent || "Informational",
+      };
+      const { data, error } = await supabase
+        .from("blogs")
+        .insert(duplicateData)
+        .select("id")
+        .single();
+      if (error) throw error;
+      const { error: tagsError } = await supabase.rpc("set_blog_post_tags", {
+        target_blog_id: data.id,
+        tag_slugs: blog.tags,
+      });
+      if (tagsError) throw new Error("The copy was created, but its tags could not be copied.");
+      await fetchBlogs();
+      toast.success("Draft copy created.");
+    } catch (error) {
+      console.error("Could not duplicate blog post:", error);
+      toast.error(error instanceof Error ? error.message : "Unable to duplicate this post.");
+    }
+  };
+
   const openForm = (blog?: Blog) => {
     setEditingBlog(blog
-      ? { ...blog, category: normalizeBlogCategory(blog.category), faqs: blog.faqs?.map((faq) => ({ ...faq })) || [] }
-      : { category: CATEGORIES[0].id, faqs: [] });
+      ? {
+          ...blog,
+          category: normalizeBlogCategory(blog.category),
+          scheduled_at: toDateTimeLocal(blog.scheduled_at),
+          faqs: blog.faqs?.map((faq) => ({ ...faq })) || [],
+          tags: [...blog.tags],
+        }
+      : { category: categories[0]?.slug || CATEGORIES[0].id, author_name: "Velnix Solutions", tags: [], faqs: [] });
     setValidationError(null);
     setIsFormOpen(true);
   };
@@ -796,7 +1269,7 @@ const BlogAdmin: React.FC = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0a0435]">
+      <div className="min-h-screen flex items-center justify-center bg-[#FFFFFF]">
         <Loader2 className="animate-spin brand-lime" size={48} />
       </div>
     );
@@ -853,9 +1326,12 @@ const BlogAdmin: React.FC = () => {
             </div>
 
             {passwordFlow === "sign-in" && authError && (
-              <div role="alert" aria-live="assertive" className="mb-5 p-4 bg-red-50 text-red-700 text-sm rounded-xl border border-red-200 flex items-center gap-3">
-                <span className="flex-shrink-0 w-5 h-5 bg-red-100 text-red-500 font-bold rounded-full flex items-center justify-center text-xs">!</span>
-                {authError}
+              <div role="alert" aria-live="assertive" aria-atomic="true" id="admin-sign-in-error" className="admin-error mb-5 flex items-start gap-3 rounded-none p-4 text-sm">
+                <span className="admin-error-icon flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full font-black" aria-hidden="true">!</span>
+                <div>
+                  <p className="font-bold text-white">Sign-in failed</p>
+                  <p className="mt-1 leading-6">{authError}</p>
+                </div>
               </div>
             )}
 
@@ -876,15 +1352,15 @@ const BlogAdmin: React.FC = () => {
                 <form onSubmit={handleAuth} className="space-y-4" aria-labelledby="admin-login-title">
                   <div>
                     <label htmlFor="admin-email" className="block text-sm font-semibold text-gray-700 tracking-wider mb-2">Email Address</label>
-                    <input id="admin-email" name="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)}
-                      className="w-full h-12 px-4 rounded-none border border-gray-200 bg-white text-gray-900 outline-none focus:ring-2 focus:ring-[#ff0ea3]/20 focus:border-[#ff0ea3] transition-all text-sm"
+                    <input id="admin-email" name="email" type="email" autoComplete="username" required aria-invalid={Boolean(authError)} aria-describedby={authError ? "admin-sign-in-error" : undefined} value={email} onChange={(e) => { setAuthError(""); setEmail(e.target.value); }}
+                      className="w-full h-12 px-4 rounded-none border border-gray-200 bg-white text-gray-900 outline-none focus:ring-2 focus:ring-[#B6FF00]/20 focus:border-[#B6FF00] transition-all text-sm"
                       placeholder="admin@example.com" />
                   </div>
 
                   <div>
                     <label htmlFor="admin-password" className="block text-sm font-semibold text-gray-700 tracking-wider mb-2">Password</label>
-                    <input id="admin-password" name="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)}
-                      className="w-full h-12 px-4 rounded-none border border-gray-200 bg-white text-gray-900 outline-none focus:ring-2 focus:ring-[#ff0ea3]/20 focus:border-[#ff0ea3] transition-all text-sm"
+                    <input id="admin-password" name="password" type="password" autoComplete="current-password" required aria-invalid={Boolean(authError)} aria-describedby={authError ? "admin-sign-in-error" : undefined} value={password} onChange={(e) => { setAuthError(""); setPassword(e.target.value); }}
+                      className="w-full h-12 px-4 rounded-none border border-gray-200 bg-white text-gray-900 outline-none focus:ring-2 focus:ring-[#B6FF00]/20 focus:border-[#B6FF00] transition-all text-sm"
                       placeholder="Password" />
                   </div>
 
@@ -894,6 +1370,47 @@ const BlogAdmin: React.FC = () => {
                     {authLoading ? <Loader2 className="animate-spin" size={20} /> : "Sign In securely →"}
                   </button>
                 </form>
+                <div className="my-5 flex items-center gap-4" aria-hidden="true">
+                  <span className="h-px flex-1 bg-white/15" />
+                  <span className="admin-subtle text-xs font-semibold uppercase tracking-[0.16em]">Or continue with</span>
+                  <span className="h-px flex-1 bg-white/15" />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleGoogleAuth()}
+                  disabled={authLoading}
+                  className="admin-control flex w-full items-center justify-center gap-3 px-4 py-3.5 text-sm font-semibold transition-colors hover:border-[#B6FF00] hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <img
+                    src="https://supabase.com/dashboard/img/icons/google-icon.svg"
+                    alt=""
+                    width="20"
+                    height="20"
+                    aria-hidden="true"
+                  />
+                  Continue with Google
+                </button>
+                {googleAuthError && (
+                  <div
+                    id="google-sign-in-error"
+                    role="alert"
+                    aria-live="assertive"
+                    aria-atomic="true"
+                    className="admin-error mt-4 flex items-start gap-3 p-4 text-sm"
+                  >
+                    <img
+                      src="https://supabase.com/dashboard/img/icons/google-icon.svg"
+                      alt=""
+                      width="20"
+                      height="20"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-bold text-white">Google sign-in unavailable</p>
+                      <p className="mt-1 leading-6">{googleAuthError}</p>
+                    </div>
+                  </div>
+                )}
                 <div className="mt-4 text-center">
                   <button type="button" onClick={() => {
                     setPasswordFlow("request-reset");
@@ -913,7 +1430,7 @@ const BlogAdmin: React.FC = () => {
                 <div>
                   <label htmlFor="admin-email" className="mb-2 block text-sm font-semibold tracking-wider text-gray-700">Email Address</label>
                   <input id="admin-email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-                    className="w-full h-12 rounded-none border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none transition-all focus:border-[#ff0ea3] focus:ring-2 focus:ring-[#ff0ea3]/20"
+                    className="w-full h-12 rounded-none border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none transition-all focus:border-[#B6FF00] focus:ring-2 focus:ring-[#B6FF00]/20"
                     placeholder="admin@example.com" />
                 </div>
                 <button type="submit" disabled={authLoading}
@@ -972,13 +1489,13 @@ const BlogAdmin: React.FC = () => {
                 <div>
                   <label htmlFor="admin-new-password" className="mb-2 block text-sm font-semibold tracking-wider text-gray-700">New password</label>
                   <input id="admin-new-password" name="new-password" type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full h-12 rounded-none border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none transition-all focus:border-[#ff0ea3] focus:ring-2 focus:ring-[#ff0ea3]/20"
+                    className="w-full h-12 rounded-none border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none transition-all focus:border-[#B6FF00] focus:ring-2 focus:ring-[#B6FF00]/20"
                     placeholder="At least 8 characters" />
                 </div>
                 <div>
                   <label htmlFor="admin-confirm-password" className="mb-2 block text-sm font-semibold tracking-wider text-gray-700">Confirm new password</label>
                   <input id="admin-confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full h-12 rounded-none border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none transition-all focus:border-[#ff0ea3] focus:ring-2 focus:ring-[#ff0ea3]/20"
+                    className="w-full h-12 rounded-none border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none transition-all focus:border-[#B6FF00] focus:ring-2 focus:ring-[#B6FF00]/20"
                     placeholder="Re-enter your new password" />
                 </div>
                 <button type="submit" disabled={authLoading}
@@ -1002,7 +1519,7 @@ const BlogAdmin: React.FC = () => {
     );
   }
 
-  if (!isAdmin) {
+  if (!canAccessBlogAdmin) {
     return (
       <div className="blog-admin-page min-h-screen flex flex-col">
         <Navbar />
@@ -1010,7 +1527,7 @@ const BlogAdmin: React.FC = () => {
         <main className="flex flex-1 items-center justify-center px-6 py-24">
           <section className="admin-surface w-full max-w-lg border p-8 text-center">
             <Lock className="brand-lime mx-auto mb-4" size={36} aria-hidden="true" />
-            <h1 className="mb-3 text-2xl font-bold text-white">Administrator access required</h1>
+            <h1 className="mb-3 text-2xl font-bold text-white">Blog access required</h1>
             <p role="alert" className="admin-muted mb-6">
               {authError || "This account is not authorized to manage blog posts."}
             </p>
@@ -1038,9 +1555,9 @@ const BlogAdmin: React.FC = () => {
             <Lock size={22} className="brand-lime" />
           </div>
           <p className="brand-lime mb-3 text-xs font-semibold uppercase tracking-[0.22em]">Content management</p>
-          <h1 className="brand-lime text-4xl md:text-6xl font-extrabold mb-5 tracking-tight">Blog Management</h1>
-          <p className="text-lg md:text-xl text-white/70 max-w-2xl mx-auto font-light mb-8 leading-relaxed">
-            Welcome back, <span className="brand-lime font-medium">{session.user.email || "Administrator"}</span>. Manage drafts, edit live articles, and publish new content.
+          <h1 className="brand-lime font-display mb-5">Blog Management</h1>
+          <p className="text-base md:text-lg text-white/70 max-w-2xl mx-auto font-normal mb-8 leading-relaxed">
+          Welcome back, <span className="brand-lime font-medium">{session.user.email || userRole}</span>. Your access level is <span className="brand-lime font-medium">{userRole?.replace("_", " ")}</span>.
           </p>
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
             <button
@@ -1064,26 +1581,162 @@ const BlogAdmin: React.FC = () => {
         <section className="pt-12 pb-8 px-4 max-w-7xl mx-auto relative z-10">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between mb-8 px-2">
             <div>
-              <h2 className="text-2xl font-bold text-white">Your posts</h2>
-              <p className="admin-muted mt-1">Create, review, and publish your Velnix knowledge base.</p>
+              <h2 className="font-display text-2xl font-black text-white">All articles</h2>
+              <p className="admin-muted mt-2 text-sm leading-6">
+                {userRole === "editor" ? "Create and manage your drafts for review." : "Create, review, and manage published and unpublished content."}
+              </p>
             </div>
-            <button onClick={() => openForm()} className="admin-primary inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 font-semibold" style={{ background: BRAND.lime }}><Plus size={18} /> Create New Post</button>
+            <div className="flex flex-wrap gap-3">
+              {userRole !== "editor" && (
+                <button type="button" onClick={() => setIsTaxonomyOpen((open) => !open)} className="admin-control inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 font-semibold">
+                  <FolderCog size={17} /> Manage categories & tags
+                </button>
+              )}
+              {userRole === "super_admin" && (
+                <button type="button" onClick={() => setIsUserManagementOpen((open) => !open)} className="admin-control inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 font-semibold">
+                  <Users size={17} /> Manage access
+                </button>
+              )}
+              <button onClick={() => openForm()} className="admin-primary inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 font-semibold" style={{ background: BRAND.lime }}><Plus size={18} /> Create New Post</button>
+            </div>
           </div>
 
-          <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
             <Summary label="Total posts" value={blogs.length} />
             <Summary label="Published" value={blogs.filter((blog) => blog.status === "published").length} />
             <Summary label="Drafts" value={blogs.filter((blog) => blog.status === "draft").length} />
+            <Summary label="Scheduled" value={blogs.filter((blog) => blog.status === "scheduled").length} />
+            <Summary label="Archived" value={blogs.filter((blog) => blog.status === "archived").length} />
           </div>
 
-          <div className="admin-surface mb-5 flex flex-col gap-3 border p-3 sm:flex-row sm:items-center">
-            <div className="relative min-w-0 flex-1"><Search size={17} className="admin-subtle absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" /><label htmlFor="blog-search" className="sr-only">Search posts</label><input id="blog-search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search posts..." className="admin-control w-full pl-10 pr-3 text-sm" /></div>
-            <div className="flex flex-col gap-3 sm:flex-row"><label className="sr-only" htmlFor="status-filter">Filter by status</label><select id="status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | "published" | "draft")} className="admin-control px-3 text-sm"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select><label className="sr-only" htmlFor="category-filter">Filter by category</label><div className="min-w-[220px]"><CategoryPicker value={categoryFilter} onChange={setCategoryFilter} includeAll /></div>{(searchQuery || statusFilter !== "all" || categoryFilter !== "all") && <button type="button" onClick={() => { setSearchQuery(""); setStatusFilter("all"); setCategoryFilter("all"); }} className="admin-control inline-flex items-center justify-center gap-2 px-3 text-sm"><X size={15} /> Clear</button>}</div>
-          </div>
+          {isTaxonomyOpen && userRole !== "editor" && (
+            <section aria-labelledby="taxonomy-title" className="admin-surface mb-5 border p-5 sm:p-7">
+              <div className="mb-5 flex items-center justify-between gap-4">
+                <div>
+                  <h3 id="taxonomy-title" className="text-xl font-bold text-white">Categories and tags</h3>
+                  <p className="admin-muted mt-1 text-sm">Changes to a slug are synchronized with existing articles.</p>
+                </div>
+                <button type="button" onClick={() => setIsTaxonomyOpen(false)} className="admin-control inline-flex min-h-11 items-center gap-2 px-3" aria-label="Close taxonomy management"><X size={17} /> Close</button>
+              </div>
+              <div className="grid gap-8 lg:grid-cols-2">
+                <div>
+                  <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-white">Categories</h4>
+                  <div className="mb-3 flex gap-2">
+                    <label className="sr-only" htmlFor="new-category">New category name</label>
+                    <input id="new-category" value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} className="admin-control min-w-0 flex-1 px-3" placeholder="New category name" />
+                    <button type="button" onClick={() => void handleCreateCategory()} className="admin-primary min-h-11 px-4 font-semibold">Add</button>
+                  </div>
+                  <ul className="space-y-2">
+                    {categories.map((category) => (
+                      <li key={category.slug} className="flex flex-wrap items-center gap-2 border-b border-white/10 py-2">
+                        <label className="sr-only" htmlFor={`category-${category.slug}`}>Category name</label>
+                        <input id={`category-${category.slug}`} value={categoryNameEdits[category.slug] ?? category.name} onChange={(event) => setCategoryNameEdits((current) => ({ ...current, [category.slug]: event.target.value }))} className="admin-control min-w-0 flex-1 px-3" />
+                        <button type="button" onClick={() => void handleSaveCategory(category)} className="admin-control min-h-11 px-3 text-sm">Save</button>
+                        <button type="button" onClick={() => void handleDeleteCategory(category)} className="admin-control min-h-11 px-3 text-sm text-red-300">Delete</button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-white">Tags</h4>
+                  <div className="mb-3 flex gap-2">
+                    <label className="sr-only" htmlFor="new-tag">New tag name</label>
+                    <input id="new-tag" value={newTagName} onChange={(event) => setNewTagName(event.target.value)} className="admin-control min-w-0 flex-1 px-3" placeholder="New tag name" />
+                    <button type="button" onClick={() => void handleCreateTag()} className="admin-primary min-h-11 px-4 font-semibold">Add</button>
+                  </div>
+                  <ul className="space-y-2">
+                    {tags.map((tag) => (
+                      <li key={tag.slug} className="flex flex-wrap items-center gap-2 border-b border-white/10 py-2">
+                        <label className="sr-only" htmlFor={`tag-${tag.slug}`}>Tag name</label>
+                        <input id={`tag-${tag.slug}`} value={tagNameEdits[tag.slug] ?? tag.name} onChange={(event) => setTagNameEdits((current) => ({ ...current, [tag.slug]: event.target.value }))} className="admin-control min-w-0 flex-1 px-3" />
+                        <button type="button" onClick={() => void handleSaveTag(tag)} className="admin-control min-h-11 px-3 text-sm">Save</button>
+                        <button type="button" onClick={() => void handleDeleteTag(tag)} className="admin-control min-h-11 px-3 text-sm text-red-300">Delete</button>
+                      </li>
+                    ))}
+                    {tags.length === 0 && <li className="admin-muted py-2 text-sm">No tags yet.</li>}
+                  </ul>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {isUserManagementOpen && userRole === "super_admin" && (
+            <section aria-labelledby="access-title" className="admin-surface mb-5 border p-5 sm:p-7">
+              <div className="mb-5 flex items-center justify-between gap-4">
+                <div>
+                  <h3 id="access-title" className="text-xl font-bold text-white">Blog access</h3>
+                  <p className="admin-muted mt-1 text-sm">Users are created or invited in Supabase Auth. Role changes are stored in trusted app metadata.</p>
+                </div>
+                <button type="button" onClick={() => setIsUserManagementOpen(false)} className="admin-control inline-flex min-h-11 items-center gap-2 px-3" aria-label="Close access management"><X size={17} /> Close</button>
+              </div>
+              {adminUsersLoading ? (
+                <p role="status" className="admin-muted py-6">Loading accounts…</p>
+              ) : (
+                <div className="space-y-3">
+                  {adminUsers.map((adminUser) => (
+                    <div key={adminUser.id} className="flex flex-col gap-3 border-b border-white/10 py-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <p className="font-semibold text-white">{adminUser.email || "Email unavailable"}</p>
+                        <p className="admin-subtle text-xs">Joined {new Date(adminUser.created_at).toLocaleDateString()}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <label className="sr-only" htmlFor={`role-${adminUser.id}`}>Blog role for {adminUser.email || "user"}</label>
+                        <select id={`role-${adminUser.id}`} value={roleEdits[adminUser.id] ?? ""} onChange={(event) => setRoleEdits((current) => ({ ...current, [adminUser.id]: event.target.value }))} className="admin-control min-h-11 px-3">
+                          <option value="">No blog access</option>
+                          <option value="editor">Editor</option>
+                          <option value="admin">Admin</option>
+                          <option value="super_admin">Super Admin</option>
+                        </select>
+                        <button type="button" onClick={() => void handleUserRoleChange(adminUser, roleEdits[adminUser.id] ?? "")} className="admin-primary min-h-11 px-4 font-semibold">Save role</button>
+                      </div>
+                    </div>
+                  ))}
+                  {adminUsers.length === 0 && <p className="admin-muted py-5 text-sm">No Supabase Auth users were found.</p>}
+                </div>
+              )}
+            </section>
+          )}
+
+          <search className="admin-surface mb-5 grid gap-3 border p-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="relative min-w-0">
+              <Search size={17} className="admin-subtle absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <label htmlFor="blog-search" className="sr-only">Search articles</label>
+              <input id="blog-search" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search title, content, author, or slug" className="admin-control w-full pl-10 pr-3 text-sm" />
+            </div>
+            <div>
+              <label className="sr-only" htmlFor="status-filter">Filter by status</label>
+              <select id="status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | BlogStatus)} className="admin-control w-full px-3 text-sm">
+                <option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="archived">Archived</option>
+              </select>
+            </div>
+            <div>
+              <label className="sr-only" htmlFor="category-filter">Filter by category</label>
+              <CategoryPicker value={categoryFilter} onChange={setCategoryFilter} categories={categories} includeAll />
+            </div>
+            <div>
+              <label className="sr-only" htmlFor="sort-order">Sort articles</label>
+              <select id="sort-order" value={sortOrder} onChange={(event) => setSortOrder(event.target.value as "newest" | "oldest" | "title")} className="admin-control w-full px-3 text-sm">
+                <option value="newest">Recently updated</option><option value="oldest">Least recently updated</option><option value="title">Title A–Z</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs" htmlFor="date-from">Created from</label>
+              <input id="date-from" type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} className="admin-control w-full px-3 text-sm" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs" htmlFor="date-to">Created to</label>
+              <input id="date-to" type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} className="admin-control w-full px-3 text-sm" />
+            </div>
+            {(searchQuery || statusFilter !== "all" || categoryFilter !== "all" || dateFrom || dateTo) && (
+              <button type="button" onClick={() => { setSearchQuery(""); setStatusFilter("all"); setCategoryFilter("all"); setDateFrom(""); setDateTo(""); }} className="admin-control inline-flex min-h-11 items-center justify-center gap-2 px-3 text-sm">
+                <X size={15} /> Clear filters
+              </button>
+            )}
+          </search>
 
           {loading ? (
-            <div role="status" className="flex justify-center py-24 bg-white rounded-none shadow-[0_0_40px_rgba(0,0,0,0.05)] border border-gray-200">
-              <Loader2 className="animate-spin text-[#ff0ea3]" size={40} aria-hidden="true" />
+            <div role="status" className="admin-surface flex justify-center py-24 rounded-none border shadow-[0_0_40px_rgba(182,255,0,0.06)]">
+              <Loader2 className="brand-lime animate-spin" size={40} aria-hidden="true" />
               <span className="sr-only">Loading blog posts</span>
             </div>
           ) : blogError ? (
@@ -1095,22 +1748,26 @@ const BlogAdmin: React.FC = () => {
             </div>
           ) : (
             <div className="admin-surface rounded-none shadow-2xl border overflow-hidden">
-              <div className="admin-table-wrap overflow-x-auto">
-                <table className="admin-table w-full text-left border-collapse min-w-[800px]">
+              <div className="admin-table-wrap overflow-x-auto" role="region" aria-labelledby="blog-table-caption" tabIndex={0}>
+                <table className="admin-table w-full text-left border-collapse min-w-[980px]">
+                  <caption id="blog-table-caption" className="sr-only">Blog articles and management actions</caption>
                   <thead>
-                    <tr className="bg-white/5 border-b admin-divider text-white/60 text-xs">
-                      <th className="p-4 font-semibold uppercase tracking-wider">Title</th>
-                      <th className="p-4 font-semibold uppercase tracking-wider">Status</th>
-                      <th className="p-4 font-semibold uppercase tracking-wider">Category</th>
-                      <th className="p-4 font-semibold uppercase tracking-wider text-right">Actions</th>
+                  <tr className="bg-white/5 border-b admin-divider text-white/60 text-xs">
+                    <th scope="col" className="p-4 text-[0.6875rem] font-bold uppercase tracking-[0.14em]">Title</th>
+                    <th scope="col" className="p-4 text-[0.6875rem] font-bold uppercase tracking-[0.14em]">Author</th>
+                    <th scope="col" className="p-4 text-[0.6875rem] font-bold uppercase tracking-[0.14em]">Category</th>
+                    <th scope="col" className="p-4 text-[0.6875rem] font-bold uppercase tracking-[0.14em]">Status</th>
+                    <th scope="col" className="p-4 text-[0.6875rem] font-bold uppercase tracking-[0.14em]">Publication</th>
+                    <th scope="col" className="p-4 text-[0.6875rem] font-bold uppercase tracking-[0.14em]">Updated</th>
+                    <th scope="col" className="p-4 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredBlogs.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="p-12 text-center text-gray-500">
+                        <td colSpan={7} className="p-12 text-center text-gray-500">
                           <div className="flex flex-col items-center justify-center">
-                            <div className="bg-gray-50 p-4 rounded-none border border-gray-100 mb-3 text-[#ec4899]">
+                            <div className="bg-gray-50 p-4 rounded-none border border-gray-100 mb-3 text-[#B6FF00]">
                               <Plus size={32} />
                             </div>
                             <p className="text-lg font-medium text-white">{blogs.length === 0 ? "No posts yet" : "No posts found"}</p>
@@ -1120,29 +1777,63 @@ const BlogAdmin: React.FC = () => {
                         </td>
                       </tr>
                     ) : (
-                      filteredBlogs.map((blog) => (
+                      paginatedBlogs.map((blog) => (
                         <tr key={blog.id} className="admin-row border-b admin-divider transition text-white">
-                          <td className="p-4 font-medium">
-                            <div className="line-clamp-1">{blog.title}</div>
+                          <th scope="row" data-label="Title" className="p-4 text-left font-medium">
+                            <div className="flex items-center gap-3">
+                              {blog.image_url && <img src={blog.image_url} alt="" loading="lazy" className="h-10 w-14 shrink-0 object-cover" />}
+                              <span className="line-clamp-1">{blog.title}</span>
+                            </div>
                             <div className="admin-subtle text-xs font-normal mt-1">
                               {blog.created_at ? new Date(blog.created_at).toLocaleDateString() : "Date unavailable"}
                             </div>
+                          </th>
+                          <td data-label="Author" className="admin-muted p-4 text-sm">{blog.author_name}</td>
+                          <td data-label="Category" className="admin-muted p-4 capitalize text-sm">
+                            {categories.find((category) => category.slug === normalizeBlogCategory(blog.category))?.name || normalizeBlogCategory(blog.category) || "Uncategorized"}
                           </td>
-                          <td className="p-4">
-                            <span className={`px-2.5 py-1 rounded-none text-xs font-semibold tracking-wide ${blog.status === 'published' ? 'admin-status' : 'admin-draft'}`}>
-                              {(blog.status || "draft").toUpperCase()}
+                          <td data-label="Status" className="p-4">
+                            <span className={`px-2.5 py-1 text-xs font-semibold tracking-wide ${blog.status === "published" ? "admin-status" : blog.status === "scheduled" ? "border border-sky-300/30 bg-sky-300/10 text-sky-200" : blog.status === "archived" ? "border border-amber-300/30 bg-amber-300/10 text-amber-200" : "admin-draft"}`}>
+                              {blog.status.toUpperCase()}
                             </span>
                           </td>
-                          <td className="p-4 admin-muted capitalize text-sm">
-                            {CATEGORIES.find(c => c.id === normalizeBlogCategory(blog.category))?.label || normalizeBlogCategory(blog.category) || "Uncategorized"}
+                          <td data-label="Publication" className="admin-muted p-4 text-sm">
+                            {blog.status === "scheduled" && blog.scheduled_at
+                              ? new Date(blog.scheduled_at).toLocaleString()
+                              : blog.published_at ? new Date(blog.published_at).toLocaleDateString() : "—"}
                           </td>
-                          <td className="p-4 flex gap-2 justify-end">
-                            <button onClick={() => openForm(blog)} className="p-2 brand-lime hover:bg-white/10 rounded-none transition" title="Edit post" aria-label={`Edit ${blog.title}`}>
+                          <td data-label="Updated" className="admin-muted p-4 text-sm">{blog.updated_at ? new Date(blog.updated_at).toLocaleDateString() : "—"}</td>
+                          <td data-label="Actions" className="p-4">
+                            <div className="flex flex-wrap justify-end gap-2">
+                            {(userRole !== "editor" || (blog.created_by === session.user.id && blog.status === "draft")) && (
+                              <button type="button" onClick={() => openForm(blog)} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-white/10" aria-label={`Edit ${blog.title}`}>
                               <Edit2 size={18} />
-                            </button>
-                            <button type="button" onClick={() => setPendingDelete(blog)} className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-none transition" title="Delete post" aria-label={`Delete ${blog.title}`}>
-                              <Trash2 size={18} />
-                            </button>
+                              </button>
+                            )}
+                            {(userRole !== "editor" || (blog.created_by === session.user.id && blog.status === "draft")) && (
+                              <a href={`/blogs?article=${encodeURIComponent(blog.slug || blog.id)}&preview=${encodeURIComponent(blog.id)}`} target="_blank" rel="noopener noreferrer" className="admin-control inline-flex min-h-11 items-center px-3 text-xs">
+                                Preview
+                              </a>
+                            )}
+                            {userRole !== "editor" && (
+                              <>
+                                {blog.status === "published" ? (
+                                  <button type="button" onClick={() => void handleStatusChange(blog, "draft")} className="admin-control inline-flex min-h-11 items-center gap-2 px-3 text-xs" aria-label={`Unpublish ${blog.title}`}>Unpublish</button>
+                                ) : blog.status !== "archived" ? (
+                                  <button type="button" onClick={() => void handleStatusChange(blog, "published")} className="admin-primary inline-flex min-h-11 items-center gap-2 px-3 text-xs font-semibold" aria-label={`Publish ${blog.title}`}>Publish</button>
+                                ) : null}
+                                {blog.status === "archived" ? (
+                                  <button type="button" onClick={() => void handleStatusChange(blog, "draft")} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center" aria-label={`Restore ${blog.title}`}><RotateCcw size={17} /></button>
+                                ) : (
+                                  <button type="button" onClick={() => void handleStatusChange(blog, "archived")} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center" aria-label={`Archive ${blog.title}`}><Archive size={17} /></button>
+                                )}
+                                <button type="button" onClick={() => void handleDuplicate(blog)} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center" aria-label={`Duplicate ${blog.title}`}><Copy size={17} /></button>
+                                <button type="button" onClick={() => setPendingDelete(blog)} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center text-red-300 hover:bg-red-500/10" aria-label={`Delete ${blog.title}`}>
+                                  <Trash2 size={17} />
+                                </button>
+                              </>
+                            )}
+                            </div>
                           </td>
                         </tr>
                       ))
@@ -1150,6 +1841,16 @@ const BlogAdmin: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+              {filteredBlogs.length > 0 && (
+                <div className="flex flex-col gap-3 border-t border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="admin-muted text-sm">Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, sortedBlogs.length)} of {sortedBlogs.length} articles</p>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={currentPage === 1} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center disabled:opacity-40" aria-label="Previous page"><ChevronLeft size={18} /></button>
+                    <span className="admin-muted px-2 text-sm">Page {currentPage} of {pageCount}</span>
+                    <button type="button" onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))} disabled={currentPage >= pageCount} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center disabled:opacity-40" aria-label="Next page"><ChevronRight size={18} /></button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -1161,10 +1862,10 @@ const BlogAdmin: React.FC = () => {
           {/* Header Bar */}
           <div className="h-20 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white/90 backdrop-blur-xl z-30 px-6 md:px-12 shadow-sm">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-[#ff0ea3]/10 flex items-center justify-center rounded-none border border-[#ff0ea3]/20">
-                <Edit2 size={20} className="text-[#ff0ea3]" />
+              <div className="w-10 h-10 bg-[#B6FF00]/10 flex items-center justify-center rounded-none border border-[#B6FF00]/20">
+                <Edit2 size={20} className="text-[#B6FF00]" />
               </div>
-              <h2 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight">
+              <h2 className="font-display text-xl md:text-2xl font-black text-white tracking-tight">
                 {editingBlog?.id ? "EDIT POST" : "CREATE NEW POST"}
               </h2>
             </div>
@@ -1205,33 +1906,96 @@ const BlogAdmin: React.FC = () => {
                       setValidationError(null);
                       setEditingBlog({ ...editingBlog, title: e.target.value });
                     }}
-                    className="w-full h-16 px-6 text-base md:text-lg font-bold rounded-none border-b-2 border-gray-100 bg-white text-gray-900 outline-none focus:border-[#ff0ea3] transition-all placeholder:text-gray-200"
+                    className="w-full h-16 px-6 text-base md:text-lg font-bold rounded-none border-b-2 border-gray-100 bg-white text-gray-900 outline-none focus:border-[#B6FF00] transition-all placeholder:text-gray-200"
                     placeholder="Enter a captivating title..."
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
                   <div>
                     <label className="block text-xs font-black text-gray-400 tracking-[0.2em] mb-3 uppercase">Category Selection</label>
                     <CategoryPicker
                       value={editingBlog?.category || CATEGORIES[0].id}
                       onChange={(category) => setEditingBlog({ ...editingBlog, category })}
+                      categories={categories}
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-black text-gray-400 tracking-[0.2em] mb-3 uppercase">Main Cover Image</label>
                     <div className="flex items-center gap-3">
-                      <label className="cursor-pointer border-2 border-dashed border-gray-200 hover:border-[#ff0ea3] bg-white text-gray-600 h-14 px-6 rounded-none flex items-center justify-center gap-3 transition w-full group">
-                        {uploadingImage ? <Loader2 className="animate-spin text-[#ff0ea3]" size={20} /> : <ImageIcon size={20} className="text-gray-400 group-hover:text-[#ff0ea3] transition-colors" />}
+                      {userRole === "editor" ? (
+                        <p className="admin-muted text-sm">Editors can select an existing cover; image uploads are limited to Admin and Super Admin.</p>
+                      ) : (
+                      <label className="cursor-pointer border-2 border-dashed border-gray-200 hover:border-[#B6FF00] bg-white text-gray-600 h-14 px-6 rounded-none flex items-center justify-center gap-3 transition w-full group">
+                        {uploadingImage ? <Loader2 className="animate-spin text-[#B6FF00]" size={20} /> : <ImageIcon size={20} className="text-gray-400 group-hover:text-[#B6FF00] transition-colors" />}
                         <span className="font-bold text-xs tracking-wider uppercase">
                           {uploadingImage ? "Uploading..." : "Upload New Cover"}
                         </span>
                         <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" className="hidden" onChange={handleImageUpload} disabled={uploadingImage} />
                       </label>
+                      )}
                     </div>
                   </div>
+                  <div>
+                    <label htmlFor="post-author" className="mb-3 block text-xs font-black uppercase tracking-[0.2em] text-gray-400">Author</label>
+                    <input
+                      id="post-author"
+                      name="author_name"
+                      type="text"
+                      maxLength={120}
+                      value={editingBlog?.author_name || ""}
+                      onChange={(event) => setEditingBlog({ ...editingBlog, author_name: event.target.value })}
+                      className="admin-control w-full px-4"
+                      placeholder="Velnix Solutions"
+                    />
+                  </div>
+                  {userRole !== "editor" && (
+                    <div>
+                      <label htmlFor="post-schedule" className="mb-3 block text-xs font-black uppercase tracking-[0.2em] text-gray-400">Schedule publication</label>
+                      <input
+                        id="post-schedule"
+                        name="scheduled_at"
+                        type="datetime-local"
+                        value={editingBlog?.scheduled_at || ""}
+                        onChange={(event) => {
+                          setValidationError(null);
+                          setEditingBlog({ ...editingBlog, scheduled_at: event.target.value });
+                        }}
+                        className="admin-control w-full px-4"
+                        aria-describedby="post-schedule-help"
+                      />
+                      <p id="post-schedule-help" className="admin-subtle mt-2 text-xs">Choose a future date and time, then select “Schedule post”.</p>
+                    </div>
+                  )}
                 </div>
+
+                <fieldset className="border-t border-white/10 pt-6">
+                  <legend className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-gray-300"><Tag size={15} /> Article tags</legend>
+                  {tags.length ? (
+                    <div className="flex flex-wrap gap-3">
+                      {tags.map((tag) => (
+                        <label key={tag.slug} className="admin-control inline-flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm normal-case tracking-normal">
+                          <input
+                            type="checkbox"
+                            name="blog_tags"
+                            checked={(editingBlog?.tags || []).includes(tag.slug)}
+                            onChange={(event) => {
+                              const selected = new Set(editingBlog?.tags || []);
+                              if (event.target.checked) selected.add(tag.slug);
+                              else selected.delete(tag.slug);
+                              setEditingBlog({ ...editingBlog, tags: [...selected] });
+                            }}
+                            className="accent-[#B6FF00]"
+                          />
+                          {tag.name}
+                        </label>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="admin-muted text-sm">No tags have been created yet. {userRole !== "editor" ? "Use Manage categories & tags to add tags." : ""}</p>
+                  )}
+                </fieldset>
 
                 {editingBlog?.image_url && (
                   <div className="relative group">
@@ -1249,7 +2013,7 @@ const BlogAdmin: React.FC = () => {
                       </button>
 
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
-                        <span className="text-white text-xs font-black tracking-widest uppercase bg-[#ff0ea3] px-4 py-2 shadow-xl">Active Cover Image</span>
+                        <span className="text-white text-xs font-black tracking-widest uppercase bg-[#B6FF00] px-4 py-2 shadow-xl">Active Cover Image</span>
                       </div>
                     </div>
                   </div>
@@ -1257,7 +2021,7 @@ const BlogAdmin: React.FC = () => {
 
                 <div>
                   <label htmlFor="post-content" className="block text-xs font-black text-gray-400 tracking-[0.2em] mb-3 uppercase">Article Content (Markdown) *</label>
-                  <div className="border border-gray-200 rounded-none focus-within:ring-4 focus-within:ring-[#ff0ea3]/5 focus-within:border-[#ff0ea3] transition-all overflow-hidden bg-white">
+                  <div className="border border-gray-200 rounded-none focus-within:ring-4 focus-within:ring-[#B6FF00]/5 focus-within:border-[#B6FF00] transition-all overflow-hidden bg-white">
                     {/* Professional Markdown Toolbar (Matching Image) */}
                     <div className="bg-[#1e293b] p-3 flex flex-wrap items-center gap-1.5 md:gap-3 sticky top-0 z-20">
                       {/* Style Dropdown Wrapper */}
@@ -1294,10 +2058,12 @@ const BlogAdmin: React.FC = () => {
                       <button type="button" onClick={() => insertMarkdown('\n---\n')} className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] transition flex items-center justify-center rounded-md" title="Horizontal Rule"><Minus size={18} /></button>
                       <button type="button" onClick={() => insertMarkdown('[', '](url)')} className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] transition flex items-center justify-center rounded-md" title="Link"><LinkIcon size={18} /></button>
                       <button type="button" onClick={() => insertMarkdown('```\n', '\n```')} className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] transition flex items-center justify-center rounded-md" title="Code Block text"><Code size={18} /></button>
-                      <label className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] cursor-pointer transition flex items-center justify-center rounded-md" title="Upload Image">
-                        <ImageIcon size={18} />
-                        <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" className="hidden" onChange={handleContentImageUpload} disabled={uploadingContentImage} />
-                      </label>
+                      {userRole !== "editor" && (
+                        <label className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] cursor-pointer transition flex items-center justify-center rounded-md" title="Upload Image">
+                          <ImageIcon size={18} />
+                          <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" className="hidden" onChange={handleContentImageUpload} disabled={uploadingContentImage} />
+                        </label>
+                      )}
                     </div>
 
                     <textarea
@@ -1313,22 +2079,22 @@ const BlogAdmin: React.FC = () => {
                         setEditingBlog({ ...editingBlog, content: e.target.value });
                       }}
                       rows={20}
-                      className="w-full p-8 outline-none resize-y text-gray-800 bg-transparent text-base md:text-lg leading-relaxed font-serif"
+                      className="w-full p-8 outline-none resize-y text-gray-800 bg-transparent text-base md:text-lg leading-relaxed font-sans"
                       placeholder="Start sharing your knowledge here... Use Markdown for professional formatting."
                     />
                     <div className="bg-gray-50 border-t border-gray-100 p-4 px-6 flex justify-between items-center">
                       <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-2 text-[10px] font-black tracking-widest text-gray-400 uppercase">
+                        <div className="flex items-center gap-2 text-[0.6875rem] font-black tracking-widest text-gray-400 uppercase">
                           <div className="w-2 h-2 rounded-full bg-green-400"></div>
                           Markdown Live
                         </div>
                       </div>
                       <div className="flex items-center gap-6">
-                        <span className="text-[10px] font-black tracking-widest text-gray-400 uppercase">
+                        <span className="text-[0.6875rem] font-black tracking-widest text-gray-400 uppercase">
                           {editingBlog?.content?.trim().split(/\s+/).filter(Boolean).length || 0} Words
                         </span>
                         <div className="w-1 h-1 rounded-full bg-gray-200"></div>
-                        <span className="text-[10px] font-black tracking-widest text-gray-400 uppercase">
+                        <span className="text-[0.6875rem] font-black tracking-widest text-gray-400 uppercase">
                           {editingBlog?.content?.length || 0} Characters
                         </span>
                       </div>
@@ -1349,7 +2115,7 @@ const BlogAdmin: React.FC = () => {
                         const currentFaqs = editingBlog?.faqs || [];
                         setEditingBlog({ ...editingBlog, faqs: [...currentFaqs, { q: "", a: "" }] });
                       }}
-                      className="flex items-center gap-2 bg-gray-900 text-white px-5 py-2.5 text-[10px] font-black tracking-[0.2em] uppercase hover:bg-[#ff0ea3] transition-all"
+                      className="flex items-center gap-2 bg-gray-900 text-white px-5 py-2.5 text-[0.6875rem] font-black tracking-[0.2em] uppercase hover:bg-[#B6FF00] transition-all"
                     >
                       <Plus size={14} /> Add FAQ Item
                     </button>
@@ -1372,7 +2138,7 @@ const BlogAdmin: React.FC = () => {
 
                         <div className="space-y-4 pr-6">
                           <div>
-                            <span className="text-[10px] font-black text-[#ff0ea3] tracking-widest mb-2 block uppercase">Question {index + 1}</span>
+                            <span className="text-[0.6875rem] font-black text-[#B6FF00] tracking-widest mb-2 block uppercase">Question {index + 1}</span>
                             <input
                               type="text"
                               value={faq.q}
@@ -1383,11 +2149,11 @@ const BlogAdmin: React.FC = () => {
                                 setEditingBlog({ ...editingBlog, faqs: updatedFaqs });
                               }}
                               placeholder="e.g., What are the key benefits of this technology?"
-                              className="w-full h-12 px-0 border-b border-gray-200 bg-transparent text-gray-900 font-bold outline-none focus:border-[#ff0ea3] transition-all"
+                              className="w-full h-12 px-0 border-b border-gray-200 bg-transparent text-gray-900 font-bold outline-none focus:border-[#B6FF00] transition-all"
                             />
                           </div>
                           <div>
-                            <span className="text-[10px] font-black text-[#ff0ea3] tracking-widest mb-2 block uppercase">Detailed Answer</span>
+                            <span className="text-[0.6875rem] font-black text-[#B6FF00] tracking-widest mb-2 block uppercase">Detailed Answer</span>
                             <textarea
                               value={faq.a}
                               onChange={(e) => {
@@ -1417,12 +2183,12 @@ const BlogAdmin: React.FC = () => {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-12">
                     <div>
                       <label className="block text-xs font-black text-gray-400 tracking-[0.3em] mb-3 uppercase">Google & Search Optimization</label>
-                      <h3 className="text-3xl md:text-4xl font-black text-[#0a0435] flex items-center gap-3 italic uppercase tracking-tighter">
-                        <Lock className="text-[#ec4899]" size={28} />
-                        SEO <span className="text-[#ec4899]">Settings</span>
+                      <h3 className="font-display text-3xl md:text-4xl font-black text-white flex items-center gap-3 uppercase tracking-tight">
+                        <Lock className="text-[#B6FF00]" size={28} />
+                        SEO <span className="text-[#B6FF00]">Settings</span>
                       </h3>
                     </div>
-                    <div className="flex items-center gap-3 px-5 py-3 bg-gray-50 border border-gray-100 text-[#0a0435] text-xs font-black uppercase tracking-widest">
+                    <div className="flex items-center gap-3 px-5 py-3 bg-gray-50 border border-gray-100 text-[#FFFFFF] text-xs font-black uppercase tracking-widest">
                       <CheckCircle size={16} className="text-green-500" /> SEO Readiness Check
                     </div>
                   </div>
@@ -1432,8 +2198,8 @@ const BlogAdmin: React.FC = () => {
                       {/* Suggested URL Slug */}
                       <div className="bg-white p-0 group/seo transition-all">
                         <div className="flex justify-between items-center mb-4">
-                          <label htmlFor="post-slug" className="block text-xs font-black text-[#ec4899] tracking-[0.2em] uppercase">Suggested URL Slug</label>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">/blog/...</span>
+                          <label htmlFor="post-slug" className="block text-xs font-black text-[#B6FF00] tracking-[0.2em] uppercase">Suggested URL Slug</label>
+                          <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">/blog/...</span>
                         </div>
                         <input
                           ref={slugRef}
@@ -1452,16 +2218,16 @@ const BlogAdmin: React.FC = () => {
                               slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").slice(0, 80),
                             });
                           }}
-                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-5 text-gray-900 font-bold text-lg md:text-xl outline-none focus:border-[#ec4899] focus:bg-white transition-all shadow-sm"
+                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-5 text-gray-900 font-bold text-lg md:text-xl outline-none focus:border-[#B6FF00] focus:bg-white transition-all shadow-sm"
                         />
-                        <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Use lowercase words separated by hyphens.</p>
+                        <p className="mt-3 text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">Use lowercase words separated by hyphens.</p>
                       </div>
 
                       {/* Meta Title */}
                       <div className="bg-white p-0 group/seo transition-all">
                         <div className="flex justify-between items-center mb-4">
-                          <label className="block text-xs font-black text-[#ec4899] tracking-[0.2em] uppercase">Meta Title (Search Heading)</label>
-                          <span className={`text-[9px] font-black uppercase tracking-tighter ${(editingBlog?.meta_title?.length || 0) > 60 ? 'text-red-500' : 'text-gray-400'}`}>
+                          <label className="block text-xs font-black text-[#B6FF00] tracking-[0.2em] uppercase">Meta Title (Search Heading)</label>
+                          <span className={`text-[0.6875rem] font-black uppercase tracking-tighter ${(editingBlog?.meta_title?.length || 0) > 60 ? 'text-red-500' : 'text-gray-400'}`}>
                             {editingBlog?.meta_title?.length || 0} / 60 CHARS
                           </span>
                         </div>
@@ -1470,15 +2236,15 @@ const BlogAdmin: React.FC = () => {
                           placeholder="e.g. How AI Chatbots Are Transforming Customer Support in 2026"
                           value={editingBlog?.meta_title || ""}
                           onChange={(e) => setEditingBlog({ ...editingBlog, meta_title: e.target.value })}
-                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-5 text-gray-900 font-bold text-xl md:text-2xl outline-none focus:border-[#ec4899] focus:bg-white transition-all shadow-sm"
+                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-5 text-gray-900 font-bold text-xl md:text-2xl outline-none focus:border-[#B6FF00] focus:bg-white transition-all shadow-sm"
                         />
                       </div>
 
                       {/* Meta Description */}
                       <div className="bg-white p-0 group/seo transition-all">
                         <div className="flex justify-between items-center mb-4">
-                          <label className="block text-xs font-black text-[#ec4899] tracking-[0.2em] uppercase">Meta Description (Snippet)</label>
-                          <span className={`text-[9px] font-black uppercase tracking-tighter ${(editingBlog?.meta_description?.length || 0) > 160 ? 'text-red-500' : 'text-gray-400'}`}>
+                          <label className="block text-xs font-black text-[#B6FF00] tracking-[0.2em] uppercase">Meta Description (Snippet)</label>
+                          <span className={`text-[0.6875rem] font-black uppercase tracking-tighter ${(editingBlog?.meta_description?.length || 0) > 160 ? 'text-red-500' : 'text-gray-400'}`}>
                             {editingBlog?.meta_description?.length || 0} / 160 CHARS
                           </span>
                         </div>
@@ -1487,7 +2253,7 @@ const BlogAdmin: React.FC = () => {
                           value={editingBlog?.meta_description || ""}
                           onChange={(e) => setEditingBlog({ ...editingBlog, meta_description: e.target.value })}
                           rows={6}
-                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-5 text-gray-600 text-base md:text-lg leading-relaxed outline-none focus:border-[#ec4899] focus:bg-white transition-all shadow-sm resize-y"
+                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-5 text-gray-600 text-base md:text-lg leading-relaxed outline-none focus:border-[#B6FF00] focus:bg-white transition-all shadow-sm resize-y"
                         />
                       </div>
                     </div>
@@ -1495,11 +2261,11 @@ const BlogAdmin: React.FC = () => {
                     <div className="lg:col-span-4 space-y-10">
                       {/* Search Intent */}
                       <div className="bg-white p-0">
-                        <label className="block text-xs font-black text-[#ec4899] tracking-[0.2em] mb-5 uppercase">Search Intent</label>
+                        <label className="block text-xs font-black text-[#B6FF00] tracking-[0.2em] mb-5 uppercase">Search Intent</label>
                         <select
                           value={editingBlog?.search_intent || "Informational"}
                           onChange={(e) => setEditingBlog({ ...editingBlog, search_intent: e.target.value })}
-                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-5 text-gray-900 font-bold text-base outline-none focus:border-[#ec4899] focus:bg-white transition-all shadow-sm"
+                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-5 text-gray-900 font-bold text-base outline-none focus:border-[#B6FF00] focus:bg-white transition-all shadow-sm"
                         >
                           <option>Informational</option>
                           <option>Commercial investigation</option>
@@ -1514,7 +2280,7 @@ const BlogAdmin: React.FC = () => {
 
                         <div className="flex flex-wrap gap-2 mb-4">
                           {(editingBlog?.focus_keyword || "").split(",").map(kw => kw.trim()).filter(Boolean).map((kw, i) => (
-                            <div key={i} className="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-none text-[10px] font-black text-white border border-white/20 uppercase tracking-widest group transition-all hover:bg-white/10 hover:border-[#B6FF00]">
+                            <div key={i} className="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-none text-[0.6875rem] font-black text-white border border-white/20 uppercase tracking-widest group transition-all hover:bg-white/10 hover:border-[#B6FF00]">
                               {kw}
                               <X
                                 size={12}
@@ -1559,11 +2325,11 @@ const BlogAdmin: React.FC = () => {
 
                       {/* Secondary Keywords */}
                       <div className="bg-white p-0">
-                        <label className="block text-xs font-black text-[#ec4899] tracking-[0.2em] mb-5 uppercase">Secondary Keywords</label>
+                        <label className="block text-xs font-black text-[#B6FF00] tracking-[0.2em] mb-5 uppercase">Secondary Keywords</label>
 
                         <div className="flex flex-wrap gap-2 mb-4">
                           {(editingBlog?.secondary_keywords || "").split(",").map(kw => kw.trim()).filter(Boolean).map((kw, i) => (
-                            <div key={i} className="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-none text-[10px] font-black text-white border border-white/20 uppercase tracking-widest group transition-all hover:bg-white/10 hover:border-[#ec4899]">
+                            <div key={i} className="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-none text-[0.6875rem] font-black text-white border border-white/20 uppercase tracking-widest group transition-all hover:bg-white/10 hover:border-[#B6FF00]">
                               {kw}
                               <X
                                 size={12}
@@ -1599,9 +2365,9 @@ const BlogAdmin: React.FC = () => {
                               }
                             }
                           }}
-                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-4 text-white placeholder:text-white/45 text-sm outline-none focus:border-[#ec4899] focus:bg-white transition-all shadow-sm"
+                          className="w-full bg-gray-50 border-0 border-l-4 border-gray-200 px-6 py-4 text-white placeholder:text-white/45 text-sm outline-none focus:border-[#B6FF00] focus:bg-white transition-all shadow-sm"
                         />
-                        <p className="text-[9px] text-gray-400 mt-3 font-bold uppercase tracking-widest italic flex items-center gap-1.5">
+                        <p className="text-[0.6875rem] text-gray-400 mt-3 font-bold uppercase tracking-widest italic flex items-center gap-1.5">
                           Max 5 keywords (Press Enter)
                         </p>
                       </div>
@@ -1624,19 +2390,31 @@ const BlogAdmin: React.FC = () => {
                   type="button"
                   onClick={() => handleSave("draft")}
                   disabled={saving || uploadingImage || uploadingContentImage}
-                  className="px-10 py-5 border-2 border-orange-500/20 bg-orange-50 text-orange-700 font-black text-xs tracking-[0.2em] uppercase hover:bg-orange-100 transition-all rounded-none shadow-sm"
+                  className="admin-draft px-10 py-5 border-2 font-black text-xs tracking-[0.2em] uppercase transition-all rounded-none"
                 >
                   {saving ? "Saving..." : editingBlog?.status === "published" ? "Unpublish to Drafts" : "Save to Drafts"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleSave("published")}
-                  disabled={saving || uploadingImage || uploadingContentImage}
-                  className="px-12 py-5 text-black hover:text-black font-medium text-xs tracking-[0.2em] uppercase transition-all shadow-2xl hover:scale-[1.02] active:scale-95 rounded-none border border-black/10"
-                  style={{ background: '#B6FF00' }}
-                >
-                  {saving ? "Saving..." : editingBlog?.status === "published" ? "Save Published Changes" : "Publish Live Post"}
-                </button>
+                {userRole !== "editor" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleSave("scheduled")}
+                      disabled={saving || uploadingImage || uploadingContentImage}
+                      className="admin-control inline-flex items-center justify-center gap-2 px-8 py-5 text-xs font-black uppercase tracking-[0.16em] disabled:opacity-50"
+                    >
+                      <CalendarClock size={17} /> Schedule post
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSave("published")}
+                      disabled={saving || uploadingImage || uploadingContentImage}
+                      className="px-12 py-5 text-black hover:text-black font-medium text-xs tracking-[0.2em] uppercase transition-all shadow-2xl hover:scale-[1.02] active:scale-95 rounded-none border border-black/10 disabled:opacity-50"
+                      style={{ background: "#B6FF00" }}
+                    >
+                      {saving ? "Saving..." : editingBlog?.status === "published" ? "Save Published Changes" : "Publish Live Post"}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>

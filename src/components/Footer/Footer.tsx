@@ -52,7 +52,7 @@ const NAV_COLS = [
       { label: 'About Velnix',          href: '/about' },
       { label: 'Careers',               href: '/careers' },
       { label: 'Portfolio',             href: '/portfolio' },
-      { label: 'Blog & Insights',       href: '/blogs' },
+      { label: 'Blogs',                 href: '/blogs' },
       { label: 'Contact',               href: '/contact' },
     ],
   },

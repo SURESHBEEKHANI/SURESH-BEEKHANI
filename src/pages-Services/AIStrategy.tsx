@@ -4,15 +4,12 @@ import {
   ArrowRight,
   BarChart3,
   ChevronDown,
-  Clock3,
   Crosshair,
   Database,
   FileCheck2,
-  Layers3,
   LineChart,
   Map,
   Search,
-  ShieldCheck,
   Workflow,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -26,8 +23,6 @@ import Approach from '../components/Approach';
 
 const lime = '#B6FF00';
 const black = '#050505';
-const graphite = '#111111';
-const muted = 'rgba(255,255,255,0.64)';
 const scrollViewport = { once: scrollAnimationConfig.triggerOnce, amount: scrollAnimationConfig.threshold };
 
 const strategySteps = [
@@ -39,13 +34,12 @@ const strategySteps = [
 ];
 
 const strategyOfferings: [string, string, React.ElementType][] = [
-  ['AI Readiness Assessment', 'Evaluate data, technology, team capabilities, and governance readiness.', Database],
-  ['AI Opportunity Discovery', 'Identify where AI can address operational friction and create measurable value.', Search],
-  ['Business Process Analysis', 'Map workflows, handoffs, systems, and decisions across your operation.', Workflow],
-  ['AI Strategy & Roadmap', 'Turn business priorities into a sequenced, outcome-led AI roadmap.', Map],
-  ['AI Use Case Prioritization', 'Rank use cases by value, feasibility, data readiness, and delivery risk.', Crosshair],
-  ['AI Implementation Planning', 'Define architecture, delivery phases, dependencies, and success measures.', FileCheck2],
-  ['AI Transformation Consulting', 'Align people, processes, and technology around practical AI adoption.', Layers3],
+  ["AI Readiness Assessment", "Review data, systems, skills, and governance to establish where AI is practical and which gaps should be addressed before investment.", Database],
+  ["AI Opportunity Discovery", "Identify high-value applications across business workflows, linking operational pain points to measurable efficiency, quality, or customer outcomes.", Search],
+  ["Business Process Analysis", "Map tasks, handoffs, decisions, and systems to pinpoint process bottlenecks and determine where redesign or AI can improve delivery.", Workflow],
+  ["AI Strategy & Roadmap", "Translate business priorities into a sequenced AI plan with target outcomes, architecture considerations, dependencies, and delivery milestones.", Map],
+  ["AI Use Case Prioritization", "Compare candidate use cases by value, feasibility, data readiness, risk, and effort so teams can fund the right initiatives first.", Crosshair],
+  ["AI Implementation Planning", "Define solution architecture, delivery phases, team needs, integration dependencies, success measures, and operational safeguards for a viable rollout.", FileCheck2]
 ];
 
 const faqs = [
@@ -60,15 +54,30 @@ const AIStrategy: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-  <div className="ai-strategy-page min-h-screen bg-[#050505] text-white">
-    <Navbar />
+  <div
+    className="min-h-screen flex flex-col antialiased font-sans selection:bg-[#B6FF00] selection:text-black"
+    style={{ background: black, color: 'white' }}
+  >
+    <Navbar isDark={true} />
+    <style>{`@keyframes velnix-shimmer { from { transform: translateX(-50%); } to { transform: translateX(50%); } }`}</style>
 
     <main>
-      <section className="relative overflow-hidden border-b border-white/10 px-5 pb-20 pt-[8%] scroll-mt-20 sm:px-8 sm:pb-28 lg:px-12 lg:pt-[8%]">
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true" style={{ background: 'radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.22) 0%, rgba(125,204,0,0.07) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.12) 0%, rgba(125,204,0,0.035) 42%, transparent 76%)', filter: 'blur(10px)' }} />
-        <div className="pointer-events-none absolute inset-0 opacity-40" style={{ backgroundImage: 'linear-gradient(rgba(182,255,0,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(182,255,0,0.07) 1px, transparent 1px)', backgroundSize: '72px 72px', maskImage: 'linear-gradient(to bottom, black, transparent 82%)' }} />
-        <div className="pointer-events-none absolute -right-40 top-8 h-[34rem] w-[34rem] rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, #7DCC00, transparent 68%)' }} />
-        <div className="relative mx-auto max-w-[1320px]">
+      <section
+        id="hero"
+        className="relative isolate w-full overflow-hidden"
+        style={{ background: black }}
+        aria-label="Velnix AI Strategy and Consulting hero section"
+      >
+        <div
+          className="pointer-events-none absolute inset-0"
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.22) 0%, rgba(125,204,0,0.07) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.12) 0%, rgba(125,204,0,0.035) 42%, transparent 76%)',
+            filter: 'blur(10px)',
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28 lg:px-8 lg:pb-20 lg:pt-32">
           <motion.div
             variants={heroVariants}
             initial={prefersReducedMotion ? false : 'hidden'}
@@ -76,32 +85,53 @@ const AIStrategy: React.FC = () => {
           >
             <ServiceBreadcrumb label="AI Strategy" />
             <div className="mb-5 flex items-center gap-3 text-[0.65rem] font-bold uppercase tracking-[0.25em]" style={{ color: lime }}>
-              <span className="h-px w-6" style={{ background: lime }} /> AI Strategy &amp; Consulting
+              <span className="h-px w-6" style={{ background: lime }} aria-hidden="true" />
+              AI Strategy &amp; Consulting
             </div>
-            <h1 className="mb-5 max-w-4xl text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">
-              Build a clear AI strategy for
-              <span className="mt-2 block" style={{ color: lime }}>real business transformation.</span>
-            </h1>
-            <p className="mb-10 max-w-xl text-[clamp(0.95rem,1.4vw,1.1rem)] leading-[1.75] font-normal" style={{ color: 'rgba(255,255,255,0.72)' }}>
-              Velnix helps you identify high-value AI opportunities, assess readiness, prioritize use cases, and plan implementation around measurable business outcomes.
-            </p>
-            <div className="mb-6 flex flex-wrap items-center gap-4">
-              <Link to="/contact" className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full font-bold transition-all duration-300" style={{ background: lime, color: black, fontSize: '0.9rem', padding: '0.85rem 1.75rem', textDecoration: 'none', border: `1px solid ${lime}`, boxShadow: `0 0 0 0 ${lime}00, 0 8px 28px ${lime}59`, lineHeight: 1 }} onMouseEnter={event => { event.currentTarget.style.background = '#7DCC00'; event.currentTarget.style.boxShadow = `0 0 0 3px ${lime}33, 0 12px 36px ${lime}88`; }} onMouseLeave={event => { event.currentTarget.style.background = lime; event.currentTarget.style.boxShadow = `0 0 0 0 ${lime}00, 0 8px 28px ${lime}59`; }}>
+            <motion.h1
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1, duration: 0.65 }}
+              className="mb-5 max-w-4xl text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl text-balance"
+            >
+              Turn AI Into <span style={{ color: lime }}>Business Advantage.</span>
+            </motion.h1>
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.65 }}
+              className="mb-10 max-w-xl text-[clamp(0.95rem,1.4vw,1.1rem)] leading-[1.75] font-normal"
+              style={{ color: 'rgba(255,255,255,0.72)' }}
+            >
+              Build a clear AI strategy around your goals, opportunities, and business priorities.
+            </motion.p>
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.55 }}
+              className="mb-6 flex flex-wrap items-center gap-4"
+            >
+              <Link to="/contact" className="group velnix-focus-ring relative inline-flex min-h-12 items-center gap-3 overflow-hidden rounded-[6px] px-5 py-3.5 font-inter text-[13px] font-semibold transition-all duration-300" style={{ background: lime, color: black, fontSize: '13px', padding: '0.875rem 1.25rem', textDecoration: 'none', border: `1px solid ${lime}`, boxShadow: `0 0 0 0 ${lime}00, 0 8px 28px ${lime}59`, lineHeight: 1 }} onMouseEnter={event => { event.currentTarget.style.background = '#7DCC00'; event.currentTarget.style.boxShadow = `0 0 0 3px ${lime}33, 0 12px 36px ${lime}88`; }} onMouseLeave={event => { event.currentTarget.style.background = lime; event.currentTarget.style.boxShadow = `0 0 0 0 ${lime}00, 0 8px 28px ${lime}59`; }}>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ width: '200%', left: '-50%', background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.28) 50%, transparent 60%)', animation: 'velnix-shimmer 2.8s linear infinite', willChange: 'transform' }} />
-                <span className="relative z-10">Book an AI Strategy Session</span>
+                <span className="relative z-10">Let's Talk</span>
                 <ArrowRight size={16} strokeWidth={2.5} className="relative z-10 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
-              <a href="#how-it-works" className="inline-flex items-center gap-2 rounded-full border px-5 py-3 transition-all duration-300" style={{ fontSize: '0.9rem', fontWeight: 700, color: 'white', borderColor: 'rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.04)', textDecoration: 'none' }} onMouseEnter={event => { event.currentTarget.style.borderColor = lime; event.currentTarget.style.color = lime; event.currentTarget.style.background = 'rgba(182,255,0,0.08)'; }} onMouseLeave={event => { event.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)'; event.currentTarget.style.color = 'white'; event.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}>See the method <ChevronDown size={15} /></a>
-            </div>
-            <div className="flex w-full items-center gap-6 pt-6 sm:gap-10" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+              <a href="#capabilities" className="group velnix-focus-ring inline-flex min-h-12 items-center gap-2.5 rounded-[6px] border px-5 py-3.5 font-inter text-[13px] font-semibold transition-colors duration-200 hover:border-[#B6FF00] hover:text-[#B6FF00]" style={{ fontSize: '13px', fontWeight: 600, color: 'white', borderColor: 'rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.04)', textDecoration: 'none' }} onMouseEnter={event => { event.currentTarget.style.borderColor = lime; event.currentTarget.style.color = lime; event.currentTarget.style.background = 'rgba(182,255,0,0.08)'; }} onMouseLeave={event => { event.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)'; event.currentTarget.style.color = 'white'; event.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}>Explore Our Capabilities <ChevronDown size={15} /></a>
+            </motion.div>
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.55 }}
+              className="flex w-full items-center gap-6 pt-6 sm:gap-10"
+              style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}
+            >
               <div className="flex flex-col items-start"><span style={{ fontSize: '1.75rem', fontWeight: 800, color: lime, lineHeight: 1 }}>7–14</span><span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.55)', marginTop: 4, textTransform: 'uppercase', fontWeight: 500 }}>Days</span></div>
               <div style={{ width: 1, height: 36, background: 'rgba(255,255,255,0.1)' }} />
               <div className="flex flex-col items-start"><span style={{ fontSize: '1.75rem', fontWeight: 800, color: lime, lineHeight: 1 }}>Fixed</span><span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.55)', marginTop: 4, textTransform: 'uppercase', fontWeight: 500 }}>scope</span></div>
               <div style={{ width: 1, height: 36, background: 'rgba(255,255,255,0.1)' }} />
               <div className="flex flex-col items-start"><span style={{ fontSize: '1.75rem', fontWeight: 800, color: lime, lineHeight: 1 }}>Ready</span><span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.55)', marginTop: 4, textTransform: 'uppercase', fontWeight: 500 }}>for decisions</span></div>
-            </div>
+            </motion.div>
           </motion.div>
-
         </div>
       </section>
 
@@ -112,23 +142,49 @@ const AIStrategy: React.FC = () => {
         </p>
       </section>
 
-      <section className="border-b border-white/10 px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-        <motion.div
-          className="mx-auto grid max-w-[1320px] gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24"
-          variants={prefersReducedMotion ? undefined : fadeInUp}
-          initial={prefersReducedMotion ? false : 'hidden'}
-          whileInView={prefersReducedMotion ? undefined : 'visible'}
-          viewport={scrollViewport}
-        >
-          <div>
+      <section id="capabilities" className="border-y border-white/10 bg-[#050505] py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 max-w-3xl">
             <div className="flex items-center gap-3 text-sm font-bold uppercase tracking-[0.2em]" style={{ color: lime }}>
               <span className="h-px w-8" style={{ background: lime }} aria-hidden="true" />
-              <span>Why AI Strategy</span>
+              <span>What you leave with</span>
             </div>
-            <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl">The expensive question is not “Can AI do <span style={{ color: lime }}>this?”</span></h2>
+            <h2 className="mt-5 text-2xl font-black tracking-[-0.04em] sm:text-3xl">
+              A practical AI strategy you can put into action.
+            </h2>
+            <p className="mt-6 max-w-2xl leading-7 text-white/55">
+              From readiness assessment to transformation consulting, get the analysis and next steps to make a confident investment decision.
+            </p>
           </div>
-          <div className="grid gap-8 sm:grid-cols-2"><div className="border-l-2 border-[#B6FF00] pl-6"><p className="text-2xl font-bold leading-tight">It is “Should we transform this workflow first?”</p><p className="mt-4 leading-7 text-white/55">Most teams do not need more tools. They need a defensible decision about where change will improve throughput, margin, or customer experience.</p></div><div className="border-l border-white/15 pl-6"><p className="text-2xl font-bold leading-tight">We start with your business.</p><p className="mt-4 leading-7 text-white/55">Velnix maps the work, tests the opportunity, and connects the recommendation to the systems and people who will make it real.</p></div></div>
-        </motion.div>
+          <motion.div
+            className="grid w-full grid-cols-1 border-l border-t border-white/10 sm:grid-cols-2 lg:grid-cols-3"
+            variants={prefersReducedMotion ? undefined : staggerContainer}
+            initial={prefersReducedMotion ? false : 'hidden'}
+            whileInView={prefersReducedMotion ? undefined : 'visible'}
+            viewport={scrollViewport}
+          >
+            {strategyOfferings.map(([title, text, Icon], index) => (
+              <motion.div
+                key={title}
+                variants={prefersReducedMotion ? undefined : staggerItem}
+                className="group relative flex min-h-[220px] flex-col border-b border-r border-white/10 bg-[#050505] p-5 transition-colors duration-300 hover:border-[#B6FF00] hover:bg-[#B6FF00] sm:min-h-[240px] sm:p-6"
+              >
+                <div className="mb-5 flex items-start justify-between">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#B6FF00] text-[#B6FF00] transition-colors group-hover:border-[#050505]/40 group-hover:bg-[#050505] group-hover:text-[#B6FF00]">
+                    <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+                  </div>
+                  <span className="font-mono text-xs font-semibold tracking-[0.16em] text-white/35 transition-colors group-hover:text-[#050505]/60" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <h3 className="mb-2 text-lg font-bold leading-tight text-white transition-colors group-hover:text-[#050505]">
+                  {title}
+                </h3>
+                <p className="text-sm leading-6 text-white/60 transition-colors group-hover:text-[#050505]/80">{text}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
       </section>
 
       <Approach
@@ -145,21 +201,8 @@ const AIStrategy: React.FC = () => {
         }))}
       />
 
-      <section className="border-y border-white/10 bg-[#111111] px-5 py-20 sm:px-8 lg:px-12 lg:py-28"><div className="mx-auto grid max-w-[1320px] gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-24"><div>
-        <div className="flex items-center gap-3 text-sm font-bold uppercase tracking-[0.2em]" style={{ color: lime }}>
-          <span className="h-px w-8" style={{ background: lime }} aria-hidden="true" />
-          <span>What you leave with</span>
-        </div>
-        <h2 className="mt-5 text-2xl font-black tracking-[-0.04em] sm:text-3xl">A practical AI strategy you can put into action.</h2><p className="mt-6 max-w-md leading-7 text-white/55">From readiness assessment to transformation consulting, get the analysis and next steps to make a confident investment decision.</p></div><motion.div
-          className="grid gap-4 sm:grid-cols-2"
-          variants={prefersReducedMotion ? undefined : staggerContainer}
-          initial={prefersReducedMotion ? false : 'hidden'}
-          whileInView={prefersReducedMotion ? undefined : 'visible'}
-          viewport={scrollViewport}
-        >{strategyOfferings.map(([title, text, Icon]) => <motion.div key={title} variants={prefersReducedMotion ? undefined : staggerItem} className="border border-white/10 bg-[#050505] p-6"><Icon size={20} style={{ color: lime }} /><h3 className="mt-6 text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-white/55">{text}</p></motion.div>)}</motion.div></div></section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12 lg:py-28"><motion.div
-        className="mx-auto grid max-w-[1320px] items-center gap-14 lg:grid-cols-[1fr_0.9fr] lg:gap-24"
+      <section className="border-b border-white/10 py-12 sm:py-16 lg:py-20"><motion.div
+        className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_0.9fr] lg:gap-24 lg:px-8"
         variants={prefersReducedMotion ? undefined : fadeInUp}
         initial={prefersReducedMotion ? false : 'hidden'}
         whileInView={prefersReducedMotion ? undefined : 'visible'}
@@ -169,17 +212,17 @@ const AIStrategy: React.FC = () => {
           <span className="h-px w-8" style={{ background: lime }} aria-hidden="true" />
           <span>The value case</span>
         </div>
-        <h2 className="mt-5 text-2xl font-black tracking-[-0.04em] sm:text-3xl">Make the upside visible before you fund the build.</h2><p className="mt-6 max-w-xl leading-7 text-white/55">We frame each opportunity around the business metric it can move. That means your roadmap is easier to prioritize, explain, and measure after launch.</p><div className="mt-9 flex flex-wrap gap-3">{['Hours recovered', 'Cycle time', 'Error reduction', 'Revenue capacity'].map(label => <span key={label} className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/70">{label}</span>)}</div></div><div className="rounded-2xl border border-[#B6FF00]/20 bg-[#111111] p-7 sm:p-9"><div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-white/45"><span>Illustrative value model</span><LineChart size={17} style={{ color: lime }} /></div><div className="mt-8 flex items-end gap-3"><span className="text-6xl font-black text-[#B6FF00]">3.4x</span><span className="pb-2 text-sm text-white/50">capacity upside</span></div><div className="mt-8 space-y-5">{[['Manual handling', '100%', 'bg-white/20'], ['Assisted workflow', '62%', 'bg-[#7DCC00]'], ['Automated path', '29%', 'bg-[#B6FF00]']].map(([label, width, color]) => <div key={label}><div className="mb-2 flex justify-between text-xs text-white/55"><span>{label}</span><span>{width}</span></div><div className="h-2 rounded-full bg-white/10"><div className={`h-2 rounded-full ${color}`} style={{ width }} /></div></div>)}</div><p className="mt-8 border-t border-white/10 pt-5 text-xs leading-5 text-white/40">The strategy replaces assumptions with a model tied to your workflow data.</p></div></motion.div></section>
+        <h2 className="mt-5 text-2xl font-black tracking-[-0.04em] sm:text-3xl">Make the upside visible before you fund the build.</h2><p className="mt-6 max-w-xl leading-7 text-white/55">We frame each opportunity around the business metric it can move. That means your roadmap is easier to prioritize, explain, and measure after launch.</p><div className="mt-9 flex flex-wrap gap-3">{['Hours recovered', 'Cycle time', 'Error reduction', 'Revenue capacity'].map(label => <span key={label} className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/70">{label}</span>)}</div></div>        <div className="border border-[#B6FF00]/20 bg-[#050505] p-7 sm:p-9"><div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-white/45"><span>Illustrative value model</span><LineChart size={17} style={{ color: lime }} /></div><div className="mt-8 flex items-end gap-3"><span className="text-6xl font-black text-[#B6FF00]">3.4x</span><span className="pb-2 text-sm text-white/50">capacity upside</span></div><div className="mt-8 space-y-5">{[['Manual handling', '100%', 'bg-white/20'], ['Assisted workflow', '62%', 'bg-[#7DCC00]'], ['Automated path', '29%', 'bg-[#B6FF00]']].map(([label, width, color]) => <div key={label}><div className="mb-2 flex justify-between text-xs text-white/55"><span>{label}</span><span>{width}</span></div><div className="h-2 rounded-full bg-white/10"><div className={`h-2 rounded-full ${color}`} style={{ width }} /></div></div>)}</div><p className="mt-8 border-t border-white/10 pt-5 text-xs leading-5 text-white/40">The strategy replaces assumptions with a model tied to your workflow data.</p></div></motion.div></section>
 
       <section className="border-y border-white/10 bg-[#B6FF00] px-5 py-16 text-[#050505] sm:px-8 lg:px-12 lg:py-20"><motion.div
-        className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-8 md:flex-row md:items-center"
+        className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center lg:px-8"
         variants={prefersReducedMotion ? undefined : fadeInUp}
         initial={prefersReducedMotion ? false : 'hidden'}
         whileInView={prefersReducedMotion ? undefined : 'visible'}
         viewport={scrollViewport}
       ><div><p className="text-sm font-bold uppercase tracking-[0.2em] text-[#254832]">Two steps. One path forward.</p><h2 className="mt-3 max-w-3xl text-4xl font-black tracking-[-0.04em] sm:text-5xl">Prioritize the opportunity. Plan the transformation.</h2></div><div className="flex shrink-0 flex-col gap-3 text-sm font-bold sm:flex-row"><span className="rounded-full bg-[#050505] px-5 py-3 text-white">AI Strategy &amp; Consulting · $1,000–$1,500</span><span className="rounded-full border border-[#254832] px-5 py-3">Implementation planning included</span></div></motion.div></section>
 
-      <section className="px-5 py-20 sm:px-8 lg:px-12 lg:py-28"><div className="mx-auto grid max-w-[1320px] gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24"><motion.div
+      <section className="py-12 sm:py-16 lg:py-20"><div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24 lg:px-8"><motion.div
         variants={prefersReducedMotion ? undefined : fadeInUp}
         initial={prefersReducedMotion ? false : 'hidden'}
         whileInView={prefersReducedMotion ? undefined : 'visible'}
@@ -209,7 +252,8 @@ const AIStrategy: React.FC = () => {
         secondaryHref="#how-it-works"
         variant="centered"
         background="gradient"
-        size="lg"
+        size="md"
+        buttonStyle="hero"
       />
 
     </main>
