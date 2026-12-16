@@ -534,7 +534,7 @@ export const AIDevelopment: React.FC = () => {
 
         {/* Main Content Container */}
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
+          <div className="grid grid-cols-1 items-center">
             {/* Left Content */}
             <div className="w-full flex flex-col items-start text-left">
               {/* Eyebrow */}
@@ -677,21 +677,6 @@ export const AIDevelopment: React.FC = () => {
               </motion.div>
             </div>
 
-            {/* Right Side — Hero Image */}
-            <motion.div 
-              className="relative flex items-center justify-center"
-              initial={shouldReduce ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4, duration: 0.8, ease }}
-            >
-              <div className="relative">
-                <img
-                  src="/image/Servies/service-page image-hero.png"
-                  alt="AI Development Hero - Professional AI Systems"
-                  className="w-full max-w-2xl"
-                />
-              </div>
-            </motion.div>
           </div>
         </div>
       </section>

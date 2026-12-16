@@ -810,11 +810,10 @@
     background: var(--gradient-accent);
   }
 
-  @media (min-width: 80rem) and (min-height: 64rem),
-    (min-width: 64rem) and (max-width: 79.99rem) and (min-height: 68rem) {
+  @media (min-width: 64rem) {
     .blog-detail-sidebar {
       position: sticky;
-      top: 6rem;
+      top: calc(74px + 1.5rem);
       align-self: start;
     }
   }
