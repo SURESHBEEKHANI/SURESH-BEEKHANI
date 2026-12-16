@@ -130,16 +130,18 @@ The current site uses a marketing-oriented information architecture with strong 
 ### Key content groupings
 
 1. Service pages
-   - AI audit
-   - AI automation
-   - AI development
-   - Agentic AI
-   - Conversational AI
-   - Web and mobile development
-   - UI/UX design
-   - DevOps
-   - Custom software
-   - Software modernization
+   - AI Strategy & Consulting
+   - Agentic AI Systems
+   - Intelligent Automation
+   - Custom AI Engineering
+   - Conversational AI Solutions
+   - AI Product Engineering
+   - Data Intelligence & Engineering
+   - Custom Software Engineering
+   - Cloud & Platform Engineering
+   - Digital Product Development
+   - Product Design & Experience
+   - Software Transformation & Modernization
 
 2. Industry pages
    - Healthcare

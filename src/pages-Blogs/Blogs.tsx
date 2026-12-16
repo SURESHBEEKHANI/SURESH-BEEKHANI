@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { Link, useSearchParams } from "react-router-dom";
 import { subscribeToNewsletter } from "@/lib/newsletterSubscription";
+import { normalizeBlogCategory } from "@/lib/blogCategories";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BRAND TOKENS (Velnix Locked Color System)
@@ -73,10 +74,10 @@ const SkeletonFeatured: React.FC = () => (
 
 const CATEGORIES = [
   { id: "all", label: "All Insights" },
-  { id: "ai-development", label: "AI Development" },
-  { id: "ai-automation", label: "AI Automation" },
-  { id: "agentic-ai", label: "Agentic AI" },
-  { id: "chatbot-development", label: "Chatbot Development" },
+  { id: "custom-ai-engineering", label: "Custom AI Engineering" },
+  { id: "intelligent-automation", label: "Intelligent Automation" },
+  { id: "agentic-ai-systems", label: "Agentic AI Systems" },
+  { id: "conversational-ai-solutions", label: "Conversational AI Solutions" },
   { id: "chatgpt-integration", label: "ChatGPT Integration" },
   { id: "machine-learning", label: "Machine Learning" },
   { id: "machine-deep-learning", label: "Machine & Deep Learning" },
@@ -84,7 +85,7 @@ const CATEGORIES = [
   { id: "predictive-modeling", label: "Predictive Modeling" },
   { id: "nlp", label: "NLP" },
   { id: "natural-language-processing", label: "Natural Language Processing Services" },
-  { id: "ai-audit", label: "AI Audit" },
+  { id: "ai-strategy", label: "AI Strategy" },
   { id: "healthcare-in-ai", label: "Healthcare in AI" },
   { id: "fintech-in-ai", label: "Fintech in AI" },
   { id: "education-in-ai", label: "Education in AI" },
@@ -93,9 +94,9 @@ const CATEGORIES = [
   { id: "travel-and-tourism-in-ai", label: "Travel & Tourism in AI" },
   { id: "insurance-in-ai", label: "Insurance in AI" },
   { id: "on-demand-in-ai", label: "On-Demand in AI" },
-  { id: "web-development", label: "Web Development" },
+  { id: "digital-product-development", label: "Digital Product Development" },
   { id: "app-development", label: "App Development" },
-  { id: "custom-software-development", label: "Custom Software Development" },
+  { id: "custom-software-engineering", label: "Custom Software Engineering" },
   { id: "big-data-analytics", label: "Big Data Analytics" },
   { id: "devops", label: "DevOps" },
 ];
@@ -229,7 +230,7 @@ const Blogs: React.FC = () => {
   };
 
   const filteredBlogs = blogs.filter(blog => {
-    return activeCategory === "all" || blog.category === activeCategory;
+    return activeCategory === "all" || normalizeBlogCategory(blog.category) === activeCategory;
   });
 
   const gridBlogs = filteredBlogs;
@@ -483,8 +484,9 @@ const Blogs: React.FC = () => {
     const relatedBlogs = blogs
       .filter(b => b.id !== selectedBlog.id)
       .sort((a, b) => {
-        const aMatch = a.category === selectedBlog.category ? 1 : 0;
-        const bMatch = b.category === selectedBlog.category ? 1 : 0;
+        const selectedCategory = normalizeBlogCategory(selectedBlog.category);
+        const aMatch = normalizeBlogCategory(a.category) === selectedCategory ? 1 : 0;
+        const bMatch = normalizeBlogCategory(b.category) === selectedCategory ? 1 : 0;
         if (bMatch !== aMatch) return bMatch - aMatch;
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       })
@@ -606,7 +608,7 @@ const Blogs: React.FC = () => {
 
                 {/* Newsletter Box */}
                 <div
-                  className="p-6 sm:p-7 rounded-2xl relative overflow-hidden"
+                  className="shrink-0 p-6 sm:p-7 rounded-2xl relative overflow-hidden"
                   style={{ background: C.black, border: `1px solid ${C.wa(0.08)}` }}
                 >
                   <div className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full blur-[80px]" style={{ background: C.la(0.1) }} aria-hidden="true" />
@@ -670,7 +672,7 @@ const Blogs: React.FC = () => {
 
                 {/* Latest Posts Sidebar */}
                 <div
-                  className="p-5 sm:p-6 rounded-2xl relative overflow-hidden"
+                  className="shrink-0 p-5 sm:p-6 rounded-2xl relative overflow-hidden"
                   style={{ background: C.black, border: `1px solid ${C.wa(0.08)}` }}
                 >
                   <div className="pointer-events-none absolute -top-16 -right-16 h-32 w-32 rounded-full blur-[70px]" style={{ background: C.la(0.08) }} aria-hidden="true" />
@@ -963,7 +965,7 @@ const Blogs: React.FC = () => {
                         <div>
                           <div className="mb-4 flex items-center justify-between gap-3 text-[10px] font-semibold uppercase tracking-[0.14em]">
                             <span className="rounded-[4px] border border-[#B6FF00]/25 bg-[#B6FF00]/[0.07] px-2 py-1 text-[#B6FF00]">
-                              {blog.category?.replace(/-/g, ' ') || 'Insight'}
+                              {CATEGORIES.find(category => category.id === normalizeBlogCategory(blog.category))?.label || normalizeBlogCategory(blog.category)?.replace(/-/g, ' ') || 'Insight'}
                             </span>
                             <span className="flex items-center gap-1.5 whitespace-nowrap text-white/45">
                               <Clock size={14} color={C.lime} />

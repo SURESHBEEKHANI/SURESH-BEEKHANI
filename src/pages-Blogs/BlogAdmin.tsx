@@ -5,12 +5,13 @@ import { supabase } from "../lib/supabaseClient";
 import type { Session } from "@supabase/supabase-js";
 import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2, LogOut, Lock, Bold, Italic, List, ListOrdered, Quote, Link as LinkIcon, Heading1, Heading2, Heading3, Code, Braces, Minus, ChevronDown, CheckCircle, Search, X } from "lucide-react";
 import { toast } from "sonner";
+import { normalizeBlogCategory } from "@/lib/blogCategories";
 
 const CATEGORIES = [
-  { id: "ai-development", label: "AI Development" },
-  { id: "ai-automation", label: "AI Automation" },
-  { id: "agentic-ai", label: "Agentic AI" },
-  { id: "chatbot-development", label: "Chatbot Development" },
+  { id: "custom-ai-engineering", label: "Custom AI Engineering" },
+  { id: "intelligent-automation", label: "Intelligent Automation" },
+  { id: "agentic-ai-systems", label: "Agentic AI Systems" },
+  { id: "conversational-ai-solutions", label: "Conversational AI Solutions" },
   { id: "chatgpt-integration", label: "ChatGPT Integration" },
   { id: "machine-learning", label: "Machine Learning" },
   { id: "machine-deep-learning", label: "Machine & Deep Learning" },
@@ -18,7 +19,7 @@ const CATEGORIES = [
   { id: "predictive-modeling", label: "Predictive Modeling" },
   { id: "nlp", label: "Natural Language Processing" },
   { id: "natural-language-processing", label: "Natural Language Processing Services" },
-  { id: "ai-audit", label: "AI Audit" },
+  { id: "ai-strategy", label: "AI Strategy" },
   { id: "healthcare-in-ai", label: "Healthcare in AI" },
   { id: "fintech-in-ai", label: "Fintech in AI" },
   { id: "education-in-ai", label: "Education in AI" },
@@ -27,9 +28,9 @@ const CATEGORIES = [
   { id: "travel-and-tourism-in-ai", label: "Travel & Tourism in AI" },
   { id: "insurance-in-ai", label: "Insurance in AI" },
   { id: "on-demand-in-ai", label: "On-Demand in AI" },
-  { id: "web-development", label: "Web Development" },
+  { id: "digital-product-development", label: "Digital Product Development" },
   { id: "app-development", label: "App Development" },
-  { id: "custom-software-development", label: "Custom Software Development" },
+  { id: "custom-software-engineering", label: "Custom Software Engineering" },
   { id: "big-data-analytics", label: "Big Data Analytics" },
   { id: "devops", label: "DevOps" }
 ];
@@ -221,7 +222,7 @@ const BlogAdmin: React.FC = () => {
     const query = searchQuery.trim().toLowerCase();
     const matchesQuery = !query || blog.title.toLowerCase().includes(query) || (blog.category || "").toLowerCase().includes(query);
     const matchesStatus = statusFilter === "all" || blog.status === statusFilter;
-    const matchesCategory = categoryFilter === "all" || blog.category === categoryFilter;
+    const matchesCategory = categoryFilter === "all" || normalizeBlogCategory(blog.category) === categoryFilter;
     return matchesQuery && matchesStatus && matchesCategory;
   });
 
@@ -681,7 +682,7 @@ const BlogAdmin: React.FC = () => {
         content,
         image_url: editingBlog.image_url || null,
         status,
-        category: editingBlog.category || CATEGORIES[0].id,
+        category: normalizeBlogCategory(editingBlog.category) || CATEGORIES[0].id,
         faqs: editingBlog.faqs || [],
         meta_title: editingBlog.meta_title?.trim() || title,
         meta_description: editingBlog.meta_description?.trim() || content.slice(0, 160),
@@ -775,7 +776,7 @@ const BlogAdmin: React.FC = () => {
 
   const openForm = (blog?: Blog) => {
     setEditingBlog(blog
-      ? { ...blog, faqs: blog.faqs?.map((faq) => ({ ...faq })) || [] }
+      ? { ...blog, category: normalizeBlogCategory(blog.category), faqs: blog.faqs?.map((faq) => ({ ...faq })) || [] }
       : { category: CATEGORIES[0].id, faqs: [] });
     setValidationError(null);
     setIsFormOpen(true);
@@ -1133,7 +1134,7 @@ const BlogAdmin: React.FC = () => {
                             </span>
                           </td>
                           <td className="p-4 admin-muted capitalize text-sm">
-                            {CATEGORIES.find(c => c.id === blog.category)?.label || blog.category || "Uncategorized"}
+                            {CATEGORIES.find(c => c.id === normalizeBlogCategory(blog.category))?.label || normalizeBlogCategory(blog.category) || "Uncategorized"}
                           </td>
                           <td className="p-4 flex gap-2 justify-end">
                             <button onClick={() => openForm(blog)} className="p-2 brand-lime hover:bg-white/10 rounded-none transition" title="Edit post" aria-label={`Edit ${blog.title}`}>

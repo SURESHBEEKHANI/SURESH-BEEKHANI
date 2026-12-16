@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Activity, ArrowRight, Boxes, CheckCircle2, Cloud, Code2, Database, GitBranch, Layers, Lock, Search, Server, ShieldCheck, Terminal, Workflow, Zap } from "lucide-react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion as useFramerReducedMotion, useTransform } from "framer-motion";
 import Navbar from "../components/Navbar";
+import ServiceBreadcrumb from "@/components/ServiceBreadcrumb";
 import Footer from "../components/Footer";
 import LatestBlogs from "../components/LatestBlogs";
 import CTAExamples from "../components/CTAExamples";
@@ -84,7 +85,7 @@ const faqData = [
   { q: "How do you decide what to modernize first?", a: "We consider business value, security and support risks, operational pain points, dependencies, effort, and the ability to validate change safely. This helps create a sequenced plan rather than treating every component as equally urgent." },
 ];
 
-const SoftwareModernization: React.FC = () => {
+const SoftwareTransformationModernization: React.FC = () => {
   const [activeTimelineStep, setActiveTimelineStep] = useState(0);
   const shouldReduce = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -118,12 +119,13 @@ const SoftwareModernization: React.FC = () => {
       <Navbar isDark={true} />
       <style>{`@keyframes velnix-shimmer { from { transform: translateX(-50%); } to { transform: translateX(50%); } }`}</style>
 
-      <section id="hero" ref={heroRef} className="relative isolate w-full overflow-hidden" style={{ background: C.black }} aria-label="Velnix Software Modernization hero section">
+      <section id="hero" ref={heroRef} className="relative isolate w-full overflow-hidden" style={{ background: C.black }} aria-label="Velnix Software Transformation & Modernization hero section">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true" style={{ background: "radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.22) 0%, rgba(125,204,0,0.07) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.12) 0%, rgba(125,204,0,0.035) 42%, transparent 76%)", filter: "blur(10px)" }} />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20">
+          <ServiceBreadcrumb label="Software Transformation & Modernization" />
           <div className="grid grid-cols-1 items-center">
             <div className="w-full flex flex-col items-start text-left">
-              <motion.div initial={shouldReduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.6, ease }} className="mb-5 flex items-center gap-3 text-[0.65rem] font-bold uppercase tracking-[0.25em]" style={{ color: C.lime }}><span className="h-px w-6" style={{ background: C.lime }} aria-hidden="true" />Software Modernization Engineering</motion.div>
+              <motion.div initial={shouldReduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.6, ease }} className="mb-5 flex items-center gap-3 text-[0.65rem] font-bold uppercase tracking-[0.25em]" style={{ color: C.lime }}><span className="h-px w-6" style={{ background: C.lime }} aria-hidden="true" />Software Transformation & Modernization</motion.div>
               <motion.h1 initial={shouldReduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.65, ease }} className="mb-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">Modernize Legacy Systems, <span style={{ color: C.lime }}>Protect Business Continuity.</span></motion.h1>
               <motion.p initial={shouldReduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.65, ease }} style={{ fontSize: "clamp(0.95rem, 1.4vw, 1.1rem)", color: C.wa(0.72), lineHeight: 1.75, maxWidth: "56ch", marginBottom: "2.5rem", fontWeight: 400 }}>Velnix helps businesses evolve legacy software through practical, incremental engineering—from targeted upgrades and integrations to cloud migration and architecture change.</motion.p>
               <motion.div initial={shouldReduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.55, ease }} className="flex flex-wrap items-center gap-4 mb-6">
@@ -183,4 +185,4 @@ const SoftwareModernization: React.FC = () => {
   );
 };
 
-export default SoftwareModernization;
+export default SoftwareTransformationModernization;

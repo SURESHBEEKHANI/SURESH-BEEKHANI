@@ -33,6 +33,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import Navbar from "../components/Navbar";
+import ServiceBreadcrumb from "@/components/ServiceBreadcrumb";
 import Footer from "../components/Footer";
 import LatestBlogs from "../components/LatestBlogs";
 import CTAExamples from "../components/CTAExamples";
@@ -440,7 +441,7 @@ const faqData: FaqItem[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 // COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
-export const AIDevelopment: React.FC = () => {
+export const CustomAIEngineering: React.FC = () => {
   const [activeTimelineStep, setActiveTimelineStep] = useState(0);
   const shouldReduce = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -521,7 +522,7 @@ export const AIDevelopment: React.FC = () => {
         ref={heroRef}
         className="relative isolate w-full overflow-hidden"
         style={{ background: C.black }}
-        aria-label="Velnix AI Development hero section"
+        aria-label="Velnix Custom AI Engineering hero section"
       >
         <div
           className="pointer-events-none absolute inset-0"
@@ -534,6 +535,7 @@ export const AIDevelopment: React.FC = () => {
 
         {/* Main Content Container */}
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20">
+          <ServiceBreadcrumb label="Custom AI Engineering" />
           <div className="grid grid-cols-1 items-center">
             {/* Left Content */}
             <div className="w-full flex flex-col items-start text-left">
@@ -546,7 +548,7 @@ export const AIDevelopment: React.FC = () => {
                 style={{ color: C.lime }}
               >
                 <span className="h-px w-6" style={{ background: C.lime }} aria-hidden="true" />
-                AI Development
+                Custom AI Engineering
               </motion.div>
 
               {/* H1 Headline */}
@@ -1109,4 +1111,4 @@ export const AIDevelopment: React.FC = () => {
   );
 };
 
-export default AIDevelopment;
+export default CustomAIEngineering;

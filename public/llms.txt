@@ -1,10 +1,10 @@
 # Velnix Solutions
 
-> Velnix Solutions is an AI development and software development company building intelligent systems, AI agents, automation solutions, and scalable software products.
+> Velnix Solutions helps businesses plan AI adoption, engineer intelligent systems, automate workflows, and build scalable software products.
 
 ## About
 
-Velnix Solutions designs and builds intelligent software systems, AI agents, automation workflows, and scalable digital products for businesses.
+Velnix Solutions delivers AI strategy, intelligent automation, AI and software engineering, and scalable digital products for businesses.
 
 - [Homepage](https://velnixsolutions.com/)
 - [About Velnix Solutions](https://velnixsolutions.com/about)
@@ -15,24 +15,20 @@ Velnix Solutions designs and builds intelligent software systems, AI agents, aut
 
 ## Services
 
-### Artificial Intelligence
+### Services
 
-- [AI Development](https://velnixsolutions.com/ai-development)
-- [Agentic AI](https://velnixsolutions.com/agentic-ai)
-- [AI Automation](https://velnixsolutions.com/ai-automation)
-- [AI Chatbot Development](https://velnixsolutions.com/ai-chatbot-development)
-- [AI-Native MVP Development](https://velnixsolutions.com/ai-native-mvp)
-- [Predictive Modelling](https://velnixsolutions.com/data-science-intelligence)
-- [AI Audit](https://velnixsolutions.com/ai-audit)
-
-### Software and Data
-
-- [Data Science & Intelligence](https://velnixsolutions.com/data-science-intelligence)
-- [Web Development](https://velnixsolutions.com/web-development)
-- [App Development](https://velnixsolutions.com/app-development)
-- [Custom Software Development](https://velnixsolutions.com/custom-software-development)
-- [Big Data Analytics](https://velnixsolutions.com/big-data-analytics)
-- [Cloud Infrastructure](https://velnixsolutions.com/cloud-infrastructure)
+- [AI Strategy](https://velnixsolutions.com/ai-strategy)
+- [Agentic AI Systems](https://velnixsolutions.com/agentic-ai-systems)
+- [Intelligent Automation](https://velnixsolutions.com/intelligent-automation)
+- [Custom AI Engineering](https://velnixsolutions.com/custom-ai-engineering)
+- [Conversational AI Solutions](https://velnixsolutions.com/conversational-ai-solutions)
+- [AI Product Engineering](https://velnixsolutions.com/ai-product-engineering)
+- [Data Intelligence & Engineering](https://velnixsolutions.com/data-intelligence-engineering)
+- [Custom Software Engineering](https://velnixsolutions.com/custom-software-engineering)
+- [Cloud & Platform Engineering](https://velnixsolutions.com/cloud-platform-engineering)
+- [Digital Product Development](https://velnixsolutions.com/digital-product-development)
+- [Product Design & Experience](https://velnixsolutions.com/product-design-experience)
+- [Software Transformation & Modernization](https://velnixsolutions.com/software-transformation-modernization)
 
 ## Contact
 

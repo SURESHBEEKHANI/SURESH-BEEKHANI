@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { animate, motion, useInView, useMotionValue, useReducedMotion as useFramerReducedMotion, useTransform } from "framer-motion";
 import { Activity, ArrowRight, Database, Eye, FileText, GitBranch, Layers } from "lucide-react";
 import Navbar from "../components/Navbar";
+import ServiceBreadcrumb from "@/components/ServiceBreadcrumb";
 import Footer from "../components/Footer";
 import LatestBlogs from "../components/LatestBlogs";
 import CTAExamples from "../components/CTAExamples";
@@ -76,7 +77,7 @@ const benefits = [
 ];
 
 const faqData = [
-  { q: "What does Data Science & Intelligence include?", a: "It can include data strategy, engineering, analytics, business intelligence, predictive modeling, and AI techniques such as document or visual analysis. The right mix depends on the business question and available data." },
+  { q: "What does Data Intelligence & Engineering include?", a: "It can include data strategy, engineering, analytics, business intelligence, predictive modeling, and AI techniques such as document or visual analysis. The right mix depends on the business question and available data." },
   { q: "How can data science support better business decisions?", a: "Clear metrics and reliable reporting help teams understand current performance. Predictive analysis can add forecasts or risk signals, which should be evaluated against the decision and data they are intended to support." },
   { q: "How is predictive analytics different from business intelligence?", a: "Business intelligence typically explains and monitors what has happened or is happening. Predictive analytics uses historical data and modeling to estimate possible future outcomes; both depend on relevant, well-understood data." },
   { q: "Do we need clean data before starting?", a: "Not necessarily. An initial assessment can identify source availability, quality issues, access requirements, and preparation work before a solution is scoped." },
@@ -85,7 +86,7 @@ const faqData = [
   { q: "Can analytics connect to our existing applications?", a: "Yes. Reports, data pipelines, and model outputs can be connected to existing applications through available APIs and services. The integration plan accounts for data access, permissions, failure handling, and operational monitoring." },
 ];
 
-const DataScienceIntelligence: React.FC = () => {
+const DataIntelligenceEngineering: React.FC = () => {
   const [activeTimelineStep, setActiveTimelineStep] = useState(0);
   const shouldReduce = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -122,9 +123,10 @@ const DataScienceIntelligence: React.FC = () => {
       <section id="hero" ref={heroRef} className="relative isolate w-full overflow-hidden" style={{ background: C.black }} aria-label="Velnix Data Science and Intelligence hero section">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true" style={{ background: "radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.22) 0%, rgba(125,204,0,0.07) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.12) 0%, rgba(125,204,0,0.035) 42%, transparent 76%)", filter: "blur(10px)" }} />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20">
+          <ServiceBreadcrumb label="Data Intelligence & Engineering" />
           <div className="grid grid-cols-1 items-center">
             <div className="w-full flex flex-col items-start text-left">
-              <motion.div initial={shouldReduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.6, ease }} className="mb-5 flex items-center gap-3 text-[0.65rem] font-bold uppercase tracking-[0.25em]" style={{ color: C.lime }}><span className="h-px w-6" style={{ background: C.lime }} aria-hidden="true" />Data Science & Intelligence</motion.div>
+              <motion.div initial={shouldReduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.6, ease }} className="mb-5 flex items-center gap-3 text-[0.65rem] font-bold uppercase tracking-[0.25em]" style={{ color: C.lime }}><span className="h-px w-6" style={{ background: C.lime }} aria-hidden="true" />Data Intelligence & Engineering</motion.div>
               <motion.h1 initial={shouldReduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.65, ease }} className="mb-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">Turn Business Data Into <span style={{ color: C.lime }}>Clearer Decisions.</span></motion.h1>
               <motion.p initial={shouldReduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.65, ease }} style={{ fontSize: "clamp(0.95rem, 1.4vw, 1.1rem)", color: C.wa(0.72), lineHeight: 1.75, maxWidth: "56ch", marginBottom: "2.5rem", fontWeight: 400 }}>We help teams connect and analyze business data—combining data engineering, analytics, predictive models, and AI-powered intelligence to support better decisions and useful workflows.</motion.p>
               <motion.div initial={shouldReduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.55, ease }} className="flex flex-wrap items-center gap-4 mb-6">
@@ -166,7 +168,7 @@ const DataScienceIntelligence: React.FC = () => {
           </section>
           <section className="mb-8 sm:mb-20"><EngagementModels /></section>
 
-          <section className="relative mb-12 overflow-hidden bg-[#050505] py-12 font-display sm:mb-16 sm:py-16 lg:mb-20 lg:py-20"><div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8"><div className="mb-6 text-left lg:mb-8"><div className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#B6FF00]"><span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />PROCESS</div><h2 className="text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">Our Data Science & Intelligence <span className="text-[#B6FF00]">Delivery Steps.</span></h2><p className="mt-4 max-w-xl text-left text-lg leading-8 text-white/65 sm:text-xl">We begin with the decision and data, validate analysis against the use case, and connect useful outputs to the right workflows.</p></div><div>{deliveryStages.map((step, index) => <motion.div key={step.num} initial={shouldReduce ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: index * 0.08, ease }} className="group border-b border-white/10 py-7 transition-colors duration-300 hover:bg-white/[0.02] sm:py-9"><div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[3rem_1fr] sm:gap-6 lg:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)_2rem] lg:items-center lg:gap-8"><span className="font-mono text-lg font-bold text-[#B6FF00]">{step.num}</span><h3 className="text-xl font-bold text-white transition-colors group-hover:text-[#B6FF00] sm:text-2xl">{step.title}</h3><p className="max-w-2xl text-sm leading-6 text-white/65 sm:text-base lg:text-left">{step.description}</p><div className="hidden items-center justify-end lg:flex"><ArrowRight className="h-5 w-5 text-[#B6FF00] transition-transform duration-300 group-hover:translate-x-1" strokeWidth={1.8} aria-hidden="true" /></div></div></motion.div>)}</div></div></section>
+          <section className="relative mb-12 overflow-hidden bg-[#050505] py-12 font-display sm:mb-16 sm:py-16 lg:mb-20 lg:py-20"><div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8"><div className="mb-6 text-left lg:mb-8"><div className="mb-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#B6FF00]"><span className="h-px w-8 bg-[#B6FF00]" aria-hidden="true" />PROCESS</div><h2 className="text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">Our Data Intelligence & Engineering <span className="text-[#B6FF00]">Delivery Steps.</span></h2><p className="mt-4 max-w-xl text-left text-lg leading-8 text-white/65 sm:text-xl">We begin with the decision and data, validate analysis against the use case, and connect useful outputs to the right workflows.</p></div><div>{deliveryStages.map((step, index) => <motion.div key={step.num} initial={shouldReduce ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: index * 0.08, ease }} className="group border-b border-white/10 py-7 transition-colors duration-300 hover:bg-white/[0.02] sm:py-9"><div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[3rem_1fr] sm:gap-6 lg:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)_2rem] lg:items-center lg:gap-8"><span className="font-mono text-lg font-bold text-[#B6FF00]">{step.num}</span><h3 className="text-xl font-bold text-white transition-colors group-hover:text-[#B6FF00] sm:text-2xl">{step.title}</h3><p className="max-w-2xl text-sm leading-6 text-white/65 sm:text-base lg:text-left">{step.description}</p><div className="hidden items-center justify-end lg:flex"><ArrowRight className="h-5 w-5 text-[#B6FF00] transition-transform duration-300 group-hover:translate-x-1" strokeWidth={1.8} aria-hidden="true" /></div></div></motion.div>)}</div></div></section>
         </div>
 
         <PortfolioSection />
@@ -184,4 +186,4 @@ const DataScienceIntelligence: React.FC = () => {
   );
 };
 
-export default DataScienceIntelligence;
+export default DataIntelligenceEngineering;

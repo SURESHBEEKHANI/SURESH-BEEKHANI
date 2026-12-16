@@ -49,10 +49,10 @@ const PLATFORMS = [
 ] as const;
 
 const PRACTICES = [
-  'AI Development',
-  'Custom Software',
-  'Automation',
-  'Data Science',
+  'Custom AI Engineering',
+  'Custom Software Engineering',
+  'Intelligent Automation',
+  'Data Intelligence & Engineering',
 ] as const;
 
 const OriginStory = () => {

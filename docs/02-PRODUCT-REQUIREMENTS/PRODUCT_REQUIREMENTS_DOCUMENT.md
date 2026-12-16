@@ -121,7 +121,7 @@ Priority definitions: **P0** is necessary for a trustworthy, usable core experie
 
 | ID | Priority | Requirement |
 |---|---|---|
-| PR-010 | P0 | Visitors shall be able to explore the service areas currently represented on the site, including AI audit, agentic AI, automation, AI development, conversational AI, machine learning and data, computer vision/NLP, custom software, cloud/DevOps, web/mobile, UI/UX, and modernization. |
+| PR-010 | P0 | Visitors shall be able to explore the service areas currently represented on the site, including AI Strategy & Consulting, agentic AI, automation, AI development, conversational AI, machine learning and data, computer vision/NLP, custom software, cloud/DevOps, web/mobile, UI/UX, and modernization. |
 | PR-011 | P1 | Visitors shall be able to explore industry information for healthcare, fintech, education, e-commerce, food and groceries, travel and tourism, insurance, and on-demand services. |
 | PR-012 | P1 | Service and industry content shall provide a relevant next action, such as a related detail page or contact path. |
 

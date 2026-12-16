@@ -84,7 +84,7 @@ Targets, measurement definitions, reporting cadence, and accountable owners shou
 
 - Public company website with responsive layouts and shared navigation.
 - Homepage sections for the company's positioning, services, industries, technology capabilities, engagement models, delivery approach, portfolio, testimonials, founder information, blog content, frequently asked questions, and calls to action.
-- Service pages covering AI audit, agentic AI, AI automation, AI development, conversational AI, machine learning and data, computer vision and NLP, custom software, cloud and DevOps, web and mobile development, UI/UX and product design, and software modernization.
+- Service pages covering AI Strategy & Consulting, agentic AI, AI automation, AI development, conversational AI, machine learning and data, computer vision and NLP, custom software, cloud and DevOps, web and mobile development, UI/UX and product design, and software modernization.
 - Industry pages covering healthcare, fintech, education, e-commerce, food and groceries, travel and tourism, insurance, and on-demand services.
 - Portfolio listing and individual case-study pages.
 - Blog listing and blog administration routes.

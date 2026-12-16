@@ -213,83 +213,90 @@
 
 @layer components {
 
-  .ai-audit-page {
-    --audit-black: #050505;
-    --audit-graphite: #111111;
-    --audit-lime: #B6FF00;
-    --audit-green: #7DCC00;
-    --audit-white: #FFFFFF;
-    --audit-border: rgba(255, 255, 255, 0.12);
-    --audit-muted: rgba(255, 255, 255, 0.64);
+  .ai-strategy-page {
+    --strategy-black: #050505;
+    --strategy-graphite: #111111;
+    --strategy-lime: #B6FF00;
+    --strategy-green: #7DCC00;
+    --strategy-white: #FFFFFF;
+    --strategy-border: rgba(255, 255, 255, 0.12);
+    --strategy-muted: rgba(255, 255, 255, 0.64);
     font-family: 'Space Grotesk', 'Inter', sans-serif;
   }
 
-  .ai-audit-page a,
-  .ai-audit-page button,
-  .ai-audit-page summary {
+  .service-breadcrumb > ol > li + li::before {
+    content: "/";
+    content: "/" / "";
+    margin-inline: 0.75rem;
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  .ai-strategy-page a,
+  .ai-strategy-page button,
+  .ai-strategy-page summary {
     -webkit-tap-highlight-color: transparent;
   }
 
-  .ai-audit-page a:focus-visible,
-  .ai-audit-page button:focus-visible,
-  .ai-audit-page summary:focus-visible {
-    outline: 2px solid var(--audit-lime);
+  .ai-strategy-page a:focus-visible,
+  .ai-strategy-page button:focus-visible,
+  .ai-strategy-page summary:focus-visible {
+    outline: 2px solid var(--strategy-lime);
     outline-offset: 4px;
   }
 
-  .ai-audit-page main > section > div:not(.pointer-events-none) {
+  .ai-strategy-page main > section > div:not(.pointer-events-none) {
     position: relative;
     z-index: 1;
   }
 
-  .ai-audit-page main a.rounded-full,
-  .ai-audit-page main button.rounded-full {
+  .ai-strategy-page main a.rounded-full,
+  .ai-strategy-page main button.rounded-full {
     transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, color 180ms ease;
   }
 
-  .ai-audit-page main a.rounded-full:hover,
-  .ai-audit-page main button.rounded-full:hover {
+  .ai-strategy-page main a.rounded-full:hover,
+  .ai-strategy-page main button.rounded-full:hover {
     transform: translateY(-2px);
   }
 
-  .ai-audit-page main .rounded-xl.border,
-  .ai-audit-page main .rounded-2xl.border {
+  .ai-strategy-page main .rounded-xl.border,
+  .ai-strategy-page main .rounded-2xl.border {
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
   }
 
-  .ai-audit-page main .rounded-xl.border:hover,
-  .ai-audit-page main .rounded-2xl.border:hover {
+  .ai-strategy-page main .rounded-xl.border:hover,
+  .ai-strategy-page main .rounded-2xl.border:hover {
     border-color: rgba(182, 255, 0, 0.3);
   }
 
   @media (max-width: 640px) {
-    .ai-audit-page main > section > div:not(.pointer-events-none) {
+    .ai-strategy-page main > section > div:not(.pointer-events-none) {
       width: 100%;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ai-audit-page main a.rounded-full,
-    .ai-audit-page main button.rounded-full,
-    .ai-audit-page main .rounded-xl.border,
-    .ai-audit-page main .rounded-2xl.border {
+    .ai-strategy-page main a.rounded-full,
+    .ai-strategy-page main button.rounded-full,
+    .ai-strategy-page main .rounded-xl.border,
+    .ai-strategy-page main .rounded-2xl.border {
       transition: none;
     }
 
-    .ai-audit-page main a.rounded-full:hover,
-    .ai-audit-page main button.rounded-full:hover {
+    .ai-strategy-page main a.rounded-full:hover,
+    .ai-strategy-page main button.rounded-full:hover {
       transform: none;
     }
   }
 
-  .ai-audit-page > main > section {
+  .ai-strategy-page > main > section {
     position: relative;
     isolation: isolate;
     overflow: hidden;
     background-image: radial-gradient(circle at 8% 18%, rgba(125, 204, 0, 0.11), transparent 32%), radial-gradient(circle at 92% 78%, rgba(182, 255, 0, 0.08), transparent 30%);
   }
 
-  .ai-audit-page > main > section::before {
+  .ai-strategy-page > main > section::before {
     content: '';
     position: absolute;
     inset: -18%;
@@ -815,6 +822,8 @@
       position: sticky;
       top: calc(74px + 1.5rem);
       align-self: start;
+      max-height: calc(100dvh - 74px - 3rem);
+      overflow-y: auto;
     }
   }
 }

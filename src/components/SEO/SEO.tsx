@@ -51,10 +51,20 @@ const DEFAULT_KEYWORDS = [
   'SMB workflow automation',
   'AI implementation',
   'business process automation',
+  'Intelligent Automation',
   'AI consulting',
-  'AI audit',
+  'AI strategy',
+  'Agentic AI Systems',
+  'Custom AI Engineering',
+  'Conversational AI Solutions',
+  'AI Product Engineering',
+  'Data Intelligence & Engineering',
+  'Custom Software Engineering',
+  'Cloud & Platform Engineering',
+  'Digital Product Development',
+  'Product Design & Experience',
+  'Software Transformation & Modernization',
   'AI agents',
-  'Agentic AI',
   'custom AI solutions',
   'intelligent workflow automation',
   'AI integration',
@@ -63,7 +73,7 @@ const DEFAULT_KEYWORDS = [
   'conversational AI',
   'computer vision',
   'natural language processing',
-  'custom software development',
+  'custom software engineering',
   'Velnix Solutions',
 ].join(', ');
 
@@ -73,7 +83,7 @@ const THEME_COLOR = '#050505';
 // ─── Route-Specific SEO Defaults ────────────────────────────────────────────────
 const ROUTE_SEO: Record<string, Partial<SEOProps>> = {
   '/': {
-    title: 'AI Workflow Automation for SMBs | Velnix Solutions',
+    title: 'AI Strategy & Intelligent Automation for SMBs | Velnix Solutions',
     description:
       'Become AI-native without costly mistakes. Velnix helps SMBs identify high-value AI opportunities, eliminate repetitive manual work, and deploy reliable automation systems that save time, reduce costs, and deliver measurable results.',
     keywords: DEFAULT_KEYWORDS,
@@ -90,11 +100,11 @@ const ROUTE_SEO: Record<string, Partial<SEOProps>> = {
   },
 
   '/contact': {
-    title: 'Contact Velnix Solutions | AI Strategy & Automation',
+    title: 'Contact Velnix Solutions | AI Strategy & Intelligent Automation',
     description:
       'Identify where AI can create measurable value for your business. Contact Velnix Solutions to discuss workflow automation, AI implementation, custom AI systems, and your next steps.',
     keywords:
-      'contact Velnix Solutions, AI strategy, AI consultation, workflow automation, SMB AI implementation, AI audit',
+      'contact Velnix Solutions, AI strategy, AI consultation, workflow automation, SMB AI implementation, AI roadmap',
     schemaType: 'WebPage',
   },
 
@@ -115,18 +125,18 @@ const ROUTE_SEO: Record<string, Partial<SEOProps>> = {
   },
 
   '/portfolio': {
-    title: 'AI Portfolio & Automation Projects | Velnix Solutions',
+    title: 'AI Engineering & Intelligent Automation Projects | Velnix Solutions',
     description:
-      'Explore Velnix Solutions projects in AI workflow automation, AI agents, machine learning, conversational AI, computer vision, and custom software development.',
+      'Explore Velnix Solutions projects in Agentic AI Systems, Intelligent Automation, machine learning, Conversational AI Solutions, computer vision, and Custom Software Engineering.',
     keywords:
-      'AI portfolio, AI automation projects, AI case studies, Agentic AI projects, machine learning portfolio, workflow automation, custom AI software',
+      'AI portfolio, intelligent automation projects, AI case studies, Agentic AI Systems, machine learning portfolio, workflow automation, Custom AI Engineering',
     schemaType: 'WebPage',
   },
 
   '/blogs': {
-    title: 'AI Automation & Agentic AI Insights | Velnix Solutions',
+    title: 'Intelligent Automation & Agentic AI Systems Insights | Velnix Solutions',
     description:
-      'Explore practical insights on AI implementation, business workflow automation, Agentic AI, machine learning, generative AI, and building reliable intelligent systems.',
+      'Explore practical insights on AI implementation, intelligent workflow automation, Agentic AI Systems, machine learning, generative AI, and building reliable intelligent systems.',
     keywords:
       'AI automation blog, Agentic AI blog, AI implementation, business automation, machine learning, generative AI, AI engineering',
     schemaType: 'WebPage',
@@ -150,102 +160,111 @@ const ROUTE_SEO: Record<string, Partial<SEOProps>> = {
 
   // ── Core Services ─────────────────────────────────────────────────────────────
 
-  '/ai-development': {
-    title: 'Custom AI Development Services | Velnix Solutions',
+  '/custom-ai-engineering': {
+    title: 'Custom AI Engineering | Velnix Solutions',
     description:
-      'Build practical, production-ready AI systems tailored to your business workflows, including AI agents, generative AI applications, machine learning models, and custom AI software.',
+      'Engineer production-ready AI systems around your workflows, from AI agents and generative AI applications to machine learning models and integrations.',
     keywords:
-      'AI development services, custom AI development, AI agents, generative AI, machine learning development, AI software development',
+      'custom AI engineering, AI engineering services, AI agents, generative AI, machine learning, AI integrations',
     schemaType: 'Service',
   },
 
-  '/ai-automation': {
-    title: 'AI Workflow Automation for Businesses | Velnix Solutions',
+  '/intelligent-automation': {
+    title: 'Intelligent Automation | Velnix Solutions',
     description:
-      'Automate repetitive business processes, connect disconnected tools, and reduce manual work with practical AI workflow automation designed around measurable business outcomes.',
+      'Automate repetitive workflows, connect business tools, and reduce manual work with intelligent automation designed around measurable outcomes.',
     keywords:
-      'AI workflow automation, SMB automation, business process automation, AI automation services, workflow integration, intelligent automation',
+      'intelligent automation, AI workflow automation, business process automation, workflow integration, SMB automation',
     schemaType: 'Service',
   },
 
-  '/ai-chatbot-development': {
-    title: 'Conversational AI & Chatbot Development | Velnix Solutions',
+  '/ai-strategy': {
+    title: 'AI Strategy & Consulting | Velnix Solutions',
     description:
-      'Build conversational AI assistants and business chatbots that answer questions, retrieve relevant information, support customers, and connect with your business systems.',
+      'Build a practical AI strategy with Velnix Solutions. Identify AI opportunities, assess business readiness, prioritize use cases, and develop a roadmap for intelligent business transformation.',
     keywords:
-      'AI chatbot development, conversational AI, business chatbots, AI assistants, NLP chatbot, generative AI chatbot',
+      'AI strategy services, AI strategy consulting, AI opportunity assessment, AI roadmap, AI use case prioritization, AI transformation consulting',
     schemaType: 'Service',
   },
 
-  '/data-science-intelligence': {
-    title: 'Data Science & Intelligence Services | Velnix Solutions',
+  '/conversational-ai-solutions': {
+    title: 'Conversational AI Solutions | Velnix Solutions',
     description:
-      'Connect business data to clearer decisions with data engineering, analytics, business intelligence, predictive modeling, and AI-powered intelligence.',
+      'Build conversational AI assistants and chatbots that answer questions, support customers, and connect securely with your business systems.',
     keywords:
-      'data science services, data intelligence, data engineering, predictive analytics, business intelligence, machine learning, document intelligence',
+      'conversational AI solutions, AI chatbots, business chatbots, AI assistants, NLP chatbot, generative AI chatbot',
     schemaType: 'Service',
   },
 
-  '/ai-native-mvp': {
-    title: 'AI-Native MVP Development Services | Velnix Solutions',
+  '/data-intelligence-engineering': {
+    title: 'Data Intelligence & Engineering | Velnix Solutions',
     description:
-      'Validate your product opportunity and launch a focused AI-native MVP. Velnix helps turn product ideas into tested, user-ready AI products with practical architecture and clear next steps.',
+      'Connect business data to clear decisions with data engineering, analytics, business intelligence, predictive modeling, and AI-powered insight.',
     keywords:
-      'AI-native MVP development, AI MVP development, AI product development, AI product prototyping, MVP strategy, AI startup product development',
+      'data intelligence and engineering, data engineering, predictive analytics, business intelligence, machine learning, document intelligence',
     schemaType: 'Service',
   },
 
-  '/web-development': {
-    title: 'Web Development Services | Velnix Solutions',
+  '/ai-product-engineering': {
+    title: 'AI Product Engineering | Velnix Solutions',
     description:
-      'Build high-performance websites and web applications with modern frameworks, scalable architecture, AI integrations, and business-focused functionality.',
+      'Validate product opportunities and engineer focused AI products, from discovery and prototyping through MVP launch and evidence-led iteration.',
     keywords:
-      'web development, custom web applications, React development, AI web development, business websites, custom web software',
+      'AI product engineering, AI product development, AI prototyping, MVP engineering, product discovery, AI architecture',
     schemaType: 'Service',
   },
 
-  '/app-development': {
-    title: 'Mobile App Development Services | Velnix Solutions',
+  '/digital-product-development': {
+    title: 'Digital Product Development | Velnix Solutions',
     description:
-      'Build scalable mobile and cross-platform applications with modern technologies, custom integrations, and intelligent automation capabilities.',
+      'Design and build responsive web and mobile products with scalable architecture, practical integrations, and user-focused functionality.',
     keywords:
-      'mobile app development, app development, cross-platform apps, React Native, AI mobile apps, custom applications',
+      'digital product development, web and mobile development, web applications, mobile apps, product engineering, scalable software',
     schemaType: 'Service',
   },
 
-  '/cloud-infrastructure': {
-    title: 'Cloud Infrastructure Services | Velnix Solutions',
+  '/cloud-platform-engineering': {
+    title: 'Cloud & Platform Engineering | Velnix Solutions',
     description:
-      'Design, migrate, and operate cloud infrastructure with infrastructure as code, CI/CD, containers, observability, security, and recovery practices.',
+      'Design, migrate, and operate secure cloud platforms with infrastructure as code, CI/CD, containers, observability, and recovery practices.',
     keywords:
-      'cloud infrastructure services, cloud architecture, cloud migration, infrastructure as code, CI/CD, DevOps, Docker, Kubernetes, observability',
+      'cloud and platform engineering, cloud architecture, cloud migration, infrastructure as code, CI/CD, DevOps, Kubernetes, observability',
     schemaType: 'Service',
   },
 
-  '/custom-software-development': {
-    title: 'Custom Software Development for Businesses | Velnix Solutions',
+  '/custom-software-engineering': {
+    title: 'Custom Software Engineering | Velnix Solutions',
     description:
-      'Build custom business software that connects your tools, simplifies workflows, automates manual processes, and supports your operational requirements.',
+      'Engineer business software that connects your tools, simplifies workflows, automates manual processes, and supports your operational needs.',
     keywords:
-      'custom software development, business software, workflow software, software integration, AI-powered software, bespoke software',
+      'custom software engineering, business software, workflow software, software integration, AI-powered software, bespoke software',
     schemaType: 'Service',
   },
 
-  '/big-data-analytics': {
-    title: 'Data Analytics & Business Intelligence | Velnix Solutions',
-    description:
-      'Turn business data into useful insights with data engineering, analytics, machine learning pipelines, and reporting systems that support informed decisions.',
-    keywords:
-      'data analytics, data engineering, business intelligence, data pipelines, predictive analytics, data intelligence',
-    schemaType: 'Service',
-  },
-
-  '/agentic-ai': {
-    title: 'Agentic AI Development & AI Agents | Velnix Solutions',
+  '/agentic-ai-systems': {
+    title: 'Agentic AI Systems | Velnix Solutions',
     description:
       'Build AI agents that use tools, retrieve information, follow defined workflows, and complete multi-step business tasks with appropriate guardrails and human oversight.',
     keywords:
-      'Agentic AI development, AI agents, autonomous AI agents, multi-agent systems, AI workflow automation, intelligent agents',
+      'Agentic AI Systems, AI agents, autonomous AI agents, multi-agent systems, AI workflow automation, intelligent agents',
+    schemaType: 'Service',
+  },
+
+  '/product-design-experience': {
+    title: 'Product Design & Experience | Velnix Solutions',
+    description:
+      'Shape useful digital products through user research, interaction design, prototyping, and accessible experiences aligned with business goals.',
+    keywords:
+      'product design and experience, UX design, UI design, user research, product prototyping, design systems',
+    schemaType: 'Service',
+  },
+
+  '/software-transformation-modernization': {
+    title: 'Software Transformation & Modernization | Velnix Solutions',
+    description:
+      'Modernize legacy software with practical architecture, cloud migration, refactoring, and staged delivery that protects business continuity.',
+    keywords:
+      'software transformation and modernization, legacy modernization, software refactoring, cloud migration, application modernization',
     schemaType: 'Service',
   },
 
@@ -258,7 +277,25 @@ const KNOWN_ROUTES = new Set([
 ]);
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
+const SERVICE_ROUTE_NAMES: Record<string, string> = {
+  '/ai-strategy': 'AI Strategy',
+  '/agentic-ai-systems': 'Agentic AI Systems',
+  '/intelligent-automation': 'Intelligent Automation',
+  '/custom-ai-engineering': 'Custom AI Engineering',
+  '/conversational-ai-solutions': 'Conversational AI Solutions',
+  '/ai-product-engineering': 'AI Product Engineering',
+  '/data-intelligence-engineering': 'Data Intelligence & Engineering',
+  '/custom-software-engineering': 'Custom Software Engineering',
+  '/cloud-platform-engineering': 'Cloud & Platform Engineering',
+  '/digital-product-development': 'Digital Product Development',
+  '/product-design-experience': 'Product Design & Experience',
+  '/software-transformation-modernization': 'Software Transformation & Modernization',
+};
+
 function humanizePath(pathname: string) {
+  const serviceName = SERVICE_ROUTE_NAMES[pathname];
+  if (serviceName) return serviceName;
+
   return (
     pathname
       .split('/')
@@ -288,7 +325,7 @@ function generateOrganizationSchema() {
       'AI Workflow Automation',
       'AI Implementation for SMBs',
       'Business Process Automation',
-      'Agentic AI',
+      'Agentic AI Systems',
       'AI Agents',
       'AI Strategy and Consulting',
       'AI Opportunity Assessment',
@@ -296,12 +333,20 @@ function generateOrganizationSchema() {
       'Business Systems Integration',
       'Generative AI',
       'Machine Learning',
-      'Conversational AI',
+      'Conversational AI Solutions',
       'Natural Language Processing',
       'Computer Vision',
       'Data Intelligence',
       'Custom AI Software',
-      'Custom Software Development',
+      'Custom Software Engineering',
+      'Intelligent Automation',
+      'Custom AI Engineering',
+      'AI Product Engineering',
+      'Data Intelligence & Engineering',
+      'Cloud & Platform Engineering',
+      'Digital Product Development',
+      'Product Design & Experience',
+      'Software Transformation & Modernization',
       'Operational Efficiency',
       'Digital Transformation',
     ],
@@ -888,7 +933,7 @@ export const SEO = ({
         currentPath += `/${segment}`;
 
         autoBreadcrumbs.push({
-          name: segment
+          name: SERVICE_ROUTE_NAMES[currentPath] || segment
             .replace(/-/g, ' ')
             .replace(/\b\w/g, (character) =>
               character.toUpperCase()

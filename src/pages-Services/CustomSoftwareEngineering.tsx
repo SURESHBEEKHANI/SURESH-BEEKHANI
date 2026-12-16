@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { animate, motion, useInView, useMotionValue, useReducedMotion as useFramerReducedMotion, useTransform } from "framer-motion";
 import { ArrowRight, Blocks, Boxes, Code2, Database, GitBranch, Layers, Lock, Search, Server, ShieldCheck, Workflow, Zap } from "lucide-react";
 import Navbar from "../components/Navbar";
+import ServiceBreadcrumb from "@/components/ServiceBreadcrumb";
 import Footer from "../components/Footer";
 import LatestBlogs from "../components/LatestBlogs";
 import CTAExamples from "../components/CTAExamples";
@@ -84,7 +85,7 @@ const faqData = [
   { q: "Do you support software after launch?", a: "Yes. Post-launch support can include issue resolution, security and dependency updates, monitoring, performance work, user feedback, and planned feature improvements." },
 ];
 
-const CustomSoftware: React.FC = () => {
+const CustomSoftwareEngineering: React.FC = () => {
   const [activeTimelineStep, setActiveTimelineStep] = useState(0);
   const shouldReduce = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -118,9 +119,10 @@ const CustomSoftware: React.FC = () => {
       <Navbar isDark={true} />
       <style>{`@keyframes velnix-shimmer { from { transform: translateX(-50%); } to { transform: translateX(50%); } }`}</style>
 
-      <section id="hero" ref={heroRef} className="relative isolate w-full overflow-hidden" style={{ background: C.black }} aria-label="Velnix Custom Software Development hero section">
+      <section id="hero" ref={heroRef} className="relative isolate w-full overflow-hidden" style={{ background: C.black }} aria-label="Velnix Custom Software Engineering hero section">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true" style={{ background: "radial-gradient(ellipse 52% 74% at 4% 44%, rgba(125,204,0,0.22) 0%, rgba(125,204,0,0.07) 40%, transparent 76%), radial-gradient(ellipse 46% 60% at 94% 84%, rgba(182,255,0,0.12) 0%, rgba(125,204,0,0.035) 42%, transparent 76%)", filter: "blur(10px)" }} />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20">
+          <ServiceBreadcrumb label="Custom Software Engineering" />
           <div className="grid grid-cols-1 items-center">
             <div className="w-full flex flex-col items-start text-left">
               <motion.div initial={shouldReduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.6, ease }} className="mb-5 flex items-center gap-3 text-[0.65rem] font-bold uppercase tracking-[0.25em]" style={{ color: C.lime }}><span className="h-px w-6" style={{ background: C.lime }} aria-hidden="true" />Custom Software Engineering</motion.div>
@@ -183,4 +185,4 @@ const CustomSoftware: React.FC = () => {
   );
 };
 
-export default CustomSoftware;
+export default CustomSoftwareEngineering;

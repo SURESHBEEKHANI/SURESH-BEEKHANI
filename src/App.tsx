@@ -53,18 +53,18 @@ function usePageTracking() {
 }
 
 // Services
-const AIChatbotDevelopment = lazy(() => import("./pages-Services/ChatbotDevelopment"));
-const DataScienceIntelligence = lazy(() => import("./pages-Services/DataScienceIntelligence"));
-const AINativeMVP = lazy(() => import("./pages-Services/AINativeMVP"));
-const AIDevelopment = lazy(() => import("./pages-Services/AI-Development"));
-const AIAutomation = lazy(() => import("./pages-Services/ai-automation"));
-const WebDevelopment = lazy(() => import("./pages-Services/WebMobileDevelopment"));
-const UIUXDesign = lazy(() => import("./pages-Services/UIUXProductDesign"));
-const CloudInfrastructure = lazy(() => import("./pages-Services/CloudInfrastructure"));
-const SoftwareModernization = lazy(() => import("./pages-Services/SoftwareModernization"));
-const CustomSoftware = lazy(() => import("./pages-Services/CustomSoftware"));
-const AgenticAI = lazy(() => import("./pages-Services/AgenticAI"));
-const AIAudit = lazy(() => import("./pages-Services/AIAudit"));
+const ConversationalAISolutions = lazy(() => import("./pages-Services/ConversationalAISolutions"));
+const DataIntelligenceEngineering = lazy(() => import("./pages-Services/DataIntelligenceEngineering"));
+const AIProductEngineering = lazy(() => import("./pages-Services/AIProductEngineering"));
+const CustomAIEngineering = lazy(() => import("./pages-Services/CustomAIEngineering"));
+const IntelligentAutomation = lazy(() => import("./pages-Services/IntelligentAutomation"));
+const DigitalProductDevelopment = lazy(() => import("./pages-Services/DigitalProductDevelopment"));
+const ProductDesignExperience = lazy(() => import("./pages-Services/ProductDesignExperience"));
+const CloudPlatformEngineering = lazy(() => import("./pages-Services/CloudPlatformEngineering"));
+const SoftwareTransformationModernization = lazy(() => import("./pages-Services/SoftwareTransformationModernization"));
+const CustomSoftwareEngineering = lazy(() => import("./pages-Services/CustomSoftwareEngineering"));
+const AgenticAISystems = lazy(() => import("./pages-Services/AgenticAISystems"));
+const AIStrategy = lazy(() => import("./pages-Services/AIStrategy"));
 
 // Blogs
 const Blogs = lazy(() => import("./pages-Blogs/Blogs"));
@@ -254,23 +254,38 @@ const AppContent = () => {
           <Route path="/blog-admin" element={<BlogAdmin />} />
 
           {/* Services */}
-          <Route path="/ai-chatbot-development" element={<AIChatbotDevelopment />} />
-          <Route path="/data-science-intelligence" element={<DataScienceIntelligence />} />
-          <Route path="/natural-language-processing" element={<Navigate to="/data-science-intelligence" replace />} />
-          <Route path="/computer-vision" element={<Navigate to="/data-science-intelligence" replace />} />
-          <Route path="/predictive-modelling" element={<Navigate to="/data-science-intelligence" replace />} />
-          <Route path="/ai-native-mvp" element={<AINativeMVP />} />
-          <Route path="/machine-learning" element={<Navigate to="/ai-native-mvp" replace />} />
-          <Route path="/ai-development" element={<AIDevelopment />} />
-          <Route path="/ai-automation" element={<AIAutomation />} />
-          <Route path="/web-development" element={<WebDevelopment />} />
-          <Route path="/ui-ux-design" element={<UIUXDesign />} />
-          <Route path="/cloud-infrastructure" element={<CloudInfrastructure />} />
-          <Route path="/devops" element={<Navigate to="/cloud-infrastructure" replace />} />
-          <Route path="/software-modernization" element={<SoftwareModernization />} />
-          <Route path="/custom-software-development" element={<CustomSoftware />} />
-          <Route path="/agentic-ai" element={<AgenticAI />} />
-          <Route path="/ai-audit" element={<AIAudit />} />
+          <Route path="/agentic-ai-systems" element={<AgenticAISystems />} />
+          <Route path="/intelligent-automation" element={<IntelligentAutomation />} />
+          <Route path="/custom-ai-engineering" element={<CustomAIEngineering />} />
+          <Route path="/conversational-ai-solutions" element={<ConversationalAISolutions />} />
+          <Route path="/ai-product-engineering" element={<AIProductEngineering />} />
+          <Route path="/data-intelligence-engineering" element={<DataIntelligenceEngineering />} />
+          <Route path="/custom-software-engineering" element={<CustomSoftwareEngineering />} />
+          <Route path="/cloud-platform-engineering" element={<CloudPlatformEngineering />} />
+          <Route path="/digital-product-development" element={<DigitalProductDevelopment />} />
+          <Route path="/product-design-experience" element={<ProductDesignExperience />} />
+          <Route path="/software-transformation-modernization" element={<SoftwareTransformationModernization />} />
+          <Route path="/ai-strategy" element={<AIStrategy />} />
+
+          <Route path="/ai-chatbot-development" element={<Navigate to="/conversational-ai-solutions" replace />} />
+          <Route path="/data-science-intelligence" element={<Navigate to="/data-intelligence-engineering" replace />} />
+          <Route path="/natural-language-processing" element={<Navigate to="/data-intelligence-engineering" replace />} />
+          <Route path="/computer-vision" element={<Navigate to="/data-intelligence-engineering" replace />} />
+          <Route path="/predictive-modelling" element={<Navigate to="/data-intelligence-engineering" replace />} />
+          <Route path="/big-data-analytics" element={<Navigate to="/data-intelligence-engineering" replace />} />
+          <Route path="/ai-native-mvp" element={<Navigate to="/ai-product-engineering" replace />} />
+          <Route path="/machine-learning" element={<Navigate to="/ai-product-engineering" replace />} />
+          <Route path="/ai-development" element={<Navigate to="/custom-ai-engineering" replace />} />
+          <Route path="/ai-automation" element={<Navigate to="/intelligent-automation" replace />} />
+          <Route path="/web-development" element={<Navigate to="/digital-product-development" replace />} />
+          <Route path="/app-development" element={<Navigate to="/digital-product-development" replace />} />
+          <Route path="/ui-ux-design" element={<Navigate to="/product-design-experience" replace />} />
+          <Route path="/cloud-infrastructure" element={<Navigate to="/cloud-platform-engineering" replace />} />
+          <Route path="/devops" element={<Navigate to="/cloud-platform-engineering" replace />} />
+          <Route path="/software-modernization" element={<Navigate to="/software-transformation-modernization" replace />} />
+          <Route path="/custom-software-development" element={<Navigate to="/custom-software-engineering" replace />} />
+          <Route path="/agentic-ai" element={<Navigate to="/agentic-ai-systems" replace />} />
+          <Route path="/ai-audit" element={<Navigate to="/ai-strategy" replace />} />
 
           {/* Portfolio */}
           <Route path="/portfolio" element={<PortfolioPage />} />

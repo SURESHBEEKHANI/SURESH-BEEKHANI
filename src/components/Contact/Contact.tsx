@@ -33,18 +33,18 @@ const C = {
 // OPTIONS & EXISTING CONTACT DATA
 // ─────────────────────────────────────────────────────────────────────────────
 const TECH_STACK_OPTIONS = [
-  { value: 'ai-audit',                   label: 'AI Audit' },
-  { value: 'agentic-ai',                 label: 'Agentic AI' },
-  { value: 'ai-automation',              label: 'AI Automation' },
-  { value: 'ai-development',             label: 'AI Development' },
-  { value: 'ai-chatbot-development',     label: 'Conversational AI' },
-  { value: 'ai-native-mvp',              label: 'AI-Native MVP Development' },
-  { value: 'data-science-intelligence',  label: 'Data Science & Intelligence' },
-  { value: 'custom-software-development', label: 'Custom Software' },
-  { value: 'cloud-infrastructure',       label: 'Cloud Infrastructure' },
-  { value: 'web-development',            label: 'Web & Mobile Development' },
-  { value: 'ui-ux-design',               label: 'UI/UX & Product Design' },
-  { value: 'software-modernization',     label: 'Software Modernization' },
+  { value: 'ai-strategy',                label: 'AI Strategy' },
+  { value: 'agentic-ai-systems', label: 'Agentic AI Systems' },
+  { value: 'intelligent-automation', label: 'Intelligent Automation' },
+  { value: 'custom-ai-engineering', label: 'Custom AI Engineering' },
+  { value: 'conversational-ai-solutions', label: 'Conversational AI Solutions' },
+  { value: 'ai-product-engineering', label: 'AI Product Engineering' },
+  { value: 'data-intelligence-engineering', label: 'Data Intelligence & Engineering' },
+  { value: 'custom-software-engineering', label: 'Custom Software Engineering' },
+  { value: 'cloud-platform-engineering', label: 'Cloud & Platform Engineering' },
+  { value: 'digital-product-development', label: 'Digital Product Development' },
+  { value: 'product-design-experience', label: 'Product Design & Experience' },
+  { value: 'software-transformation-modernization', label: 'Software Transformation & Modernization' },
   { value: 'other',                      label: 'Other Technology Needs' },
 ];
 

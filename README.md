@@ -124,14 +124,18 @@ npm run preview
 
 ## Services Offered
 
-- AI Chatbot Development
-- Predictive Modelling
-- ChatGPT Integrations
-- Natural Language Processing
-- Machine Learning
-- Computer Vision
-- AI Development
-- AI Automation
+- AI Strategy
+- Agentic AI Systems
+- Intelligent Automation
+- Custom AI Engineering
+- Conversational AI Solutions
+- AI Product Engineering
+- Data Intelligence & Engineering
+- Custom Software Engineering
+- Cloud & Platform Engineering
+- Digital Product Development
+- Product Design & Experience
+- Software Transformation & Modernization
 
 ## Key Dependencies
 

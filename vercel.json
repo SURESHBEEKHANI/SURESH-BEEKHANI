@@ -1,6 +1,103 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/ai-audit",
+      "destination": "/ai-strategy",
+      "permanent": true
+    },
+    {
+      "source": "/agentic-ai",
+      "destination": "/agentic-ai-systems",
+      "permanent": true
+    },
+    {
+      "source": "/ai-automation",
+      "destination": "/intelligent-automation",
+      "permanent": true
+    },
+    {
+      "source": "/ai-development",
+      "destination": "/custom-ai-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/ai-chatbot-development",
+      "destination": "/conversational-ai-solutions",
+      "permanent": true
+    },
+    {
+      "source": "/ai-native-mvp",
+      "destination": "/ai-product-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/data-science-intelligence",
+      "destination": "/data-intelligence-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/custom-software-development",
+      "destination": "/custom-software-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/cloud-infrastructure",
+      "destination": "/cloud-platform-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/web-development",
+      "destination": "/digital-product-development",
+      "permanent": true
+    },
+    {
+      "source": "/app-development",
+      "destination": "/digital-product-development",
+      "permanent": true
+    },
+    {
+      "source": "/ui-ux-design",
+      "destination": "/product-design-experience",
+      "permanent": true
+    },
+    {
+      "source": "/software-modernization",
+      "destination": "/software-transformation-modernization",
+      "permanent": true
+    },
+    {
+      "source": "/natural-language-processing",
+      "destination": "/data-intelligence-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/computer-vision",
+      "destination": "/data-intelligence-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/predictive-modelling",
+      "destination": "/data-intelligence-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/big-data-analytics",
+      "destination": "/data-intelligence-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/machine-learning",
+      "destination": "/ai-product-engineering",
+      "permanent": true
+    },
+    {
+      "source": "/devops",
+      "destination": "/cloud-platform-engineering",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

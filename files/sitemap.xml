@@ -50,110 +50,80 @@
 
 
   <!-- =====================================================
-       AI DEVELOPMENT SERVICES
+       OFFICIAL SERVICE PAGES
        ===================================================== -->
 
   <url>
-    <loc>https://velnixsolutions.com/ai-development</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/ai-strategy</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/ai-automation</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/agentic-ai-systems</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/agentic-ai</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/intelligent-automation</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.95</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/ai-chatbot-development</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/custom-ai-engineering</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/predictive-modelling</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/conversational-ai-solutions</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/natural-language-processing</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/ai-product-engineering</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/ai-native-mvp</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/data-intelligence-engineering</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/computer-vision</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/custom-software-engineering</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/ai-audit</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/cloud-platform-engineering</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
   </url>
-
-
-  <!-- =====================================================
-       SOFTWARE DEVELOPMENT SERVICES
-       ===================================================== -->
-
   <url>
-    <loc>https://velnixsolutions.com/custom-software-development</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/digital-product-development</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/web-development</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/product-design-experience</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
   </url>
-
   <url>
-    <loc>https://velnixsolutions.com/app-development</loc>
-    <lastmod>2026-09-06</lastmod>
+    <loc>https://velnixsolutions.com/software-transformation-modernization</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
-  </url>
-
-  <url>
-    <loc>https://velnixsolutions.com/devops</loc>
-    <lastmod>2026-09-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-
-  <url>
-    <loc>https://velnixsolutions.com/big-data-analytics</loc>
-    <lastmod>2026-09-06</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
   </url>
 
 

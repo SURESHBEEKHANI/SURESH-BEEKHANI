@@ -386,7 +386,7 @@ const Hero = () => {
                 className="inline-block"
               >
                 <Link
-                  to="/ai-audit"
+                  to="/ai-strategy"
                   className="group velnix-focus-ring inline-flex min-h-12 items-center gap-2.5 rounded-[6px] border px-5 py-3.5 font-inter text-[13px] font-semibold text-white transition-colors duration-200 hover:border-[#B6FF00] hover:text-[#B6FF00]"
                   style={{
                     background: 'rgba(17, 17, 17, 0.85)',
@@ -394,7 +394,7 @@ const Hero = () => {
                     lineHeight: 1,
                   }}
                 >
-                  <span>Get the AI Audit — $1,000</span>
+                  <span>Explore AI Strategy — $1,000</span>
                   <ArrowRight
                     size={16}
                     className="transition-transform duration-200 group-hover:translate-x-0.5"
