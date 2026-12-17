@@ -1,6 +1,4 @@
--- Blog content management: role-aware access, taxonomy, authorship, and scheduling.
--- Roles are trusted only from app_metadata. Bootstrap the first super_admin in
--- Supabase Authentication > Users by setting app_metadata.role to super_admin.
+-- Blog content management: authenticated access, taxonomy, authorship, and scheduling.
 
 begin;
 
@@ -28,7 +26,7 @@ language sql
 stable
 set search_path = ''
 as $$
-  select coalesce((select public.blog_user_role()) in ('super_admin', 'admin'), false);
+  select (select auth.uid()) is not null;
 $$;
 
 revoke all on function public.is_blog_admin() from public, anon, authenticated;
@@ -320,21 +318,9 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  current_role text := public.blog_user_role();
 begin
-  if coalesce(current_role, '') not in ('super_admin', 'admin', 'editor') then
-    raise exception 'Blog access required' using errcode = '42501';
-  end if;
-
-  if current_role = 'editor' and not exists (
-    select 1
-    from public.blogs b
-    where b.id = target_blog_id
-      and b.created_by = auth.uid()
-      and b.status = 'draft'
-  ) then
-    raise exception 'Editors can only update tags on their own drafts' using errcode = '42501';
+  if (select auth.uid()) is null then
+    raise exception 'Authentication required' using errcode = '42501';
   end if;
 
   if not exists (select 1 from public.blogs b where b.id = target_blog_id) then

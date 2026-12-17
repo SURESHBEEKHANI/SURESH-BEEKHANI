@@ -85,7 +85,7 @@ const JurivexAILegalPlatform = () => (
         },
       ],
       metrics: [],
-      tags: ["LegalTech", "AI", "Document Intelligence", "Case Management"],
+      tags: ["RAG", "LLMs", "Document Processing", "NLP", "Semantic Search", "Knowledge Retrieval"],
       useCasesHeading: "3. Use Cases",
       useCases: [
         {

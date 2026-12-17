@@ -112,7 +112,7 @@ const MatjarixCommercePlatform = () => (
         },
       ],
       metrics: [],
-      tags: ["AI Commerce", "E-commerce", "React", "TypeScript", "Multi-Store"],
+      tags: ["EdTech", "AI Agents", "AI Assistants", "RAG", "React 19"],
       useCasesHeading: "3. Use Cases",
       useCases: [
         {

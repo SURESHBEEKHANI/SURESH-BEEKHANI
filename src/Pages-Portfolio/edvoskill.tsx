@@ -112,7 +112,7 @@ const EdvoSkillLearningPlatform = () => (
         },
       ],
       metrics: [],
-      tags: ["EdTech", "AI Learning", "React 19", "Learning Management"],
+      tags: ["React 19", "Python", "FastAPI", "PostgreSQL", "OpenAI", "AWS"],
       useCasesHeading: "3. Use Cases",
       useCases: [
         {

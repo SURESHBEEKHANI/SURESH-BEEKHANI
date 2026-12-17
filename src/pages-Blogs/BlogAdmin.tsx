@@ -1,9 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import { supabase } from "../lib/supabaseClient";
 import type { Session } from "@supabase/supabase-js";
-import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2, LogOut, Lock, Bold, Italic, List, ListOrdered, Quote, Link as LinkIcon, Heading1, Heading2, Heading3, Code, Braces, Minus, ChevronDown, CheckCircle, Search, X, Archive, RotateCcw, Copy, CalendarClock, FolderCog, Tag, ChevronLeft, ChevronRight, Users } from "lucide-react";
+import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2, LogOut, Lock, Bold, Italic, List, ListOrdered, Quote, Link as LinkIcon, Heading1, Heading2, Heading3, Code, Braces, Minus, ChevronDown, CheckCircle, Search, X, Archive, RotateCcw, Copy, CalendarClock, FolderCog, Tag, ChevronLeft, ChevronRight, Users, Mail, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { normalizeBlogCategory } from "@/lib/blogCategories";
 
@@ -117,8 +115,23 @@ interface Blog {
 type BlogRole = "super_admin" | "admin" | "editor";
 type BlogCategory = { slug: string; name: string };
 type BlogTag = { slug: string; name: string };
-type BlogAdminUser = { id: string; email: string | null; role: BlogRole | null; created_at: string };
 type BlogStatus = Blog["status"];
+type ContactEmailStatus = "Pending" | "Sent" | "Failed";
+type ContactInquiry = {
+  inquiry_id: string;
+  created_at: string;
+  name: string;
+  email: string;
+  company: string;
+  interest: string;
+  message: string;
+  email_status: ContactEmailStatus;
+  provider_message_id: string | null;
+  sent_at: string | null;
+  error_details: string | null;
+  attempts: number;
+  updated_at: string;
+};
 
 const getBlogRole = (role: unknown): BlogRole | null => {
   if (role === "blog_admin") return "admin";
@@ -206,7 +219,7 @@ const normalizeSlug = (value: string) => value
 
 const suggestSlug = (title: string) => normalizeSlug(title);
 
-type PasswordFlow = "sign-in" | "request-reset" | "reset-sent" | "update-password" | "reset-complete";
+type PasswordFlow = "sign-in" | "request-reset" | "reset-sent" | "reset-expired" | "update-password" | "reset-complete";
 
 const BlogAdmin: React.FC = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
@@ -229,10 +242,10 @@ const BlogAdmin: React.FC = () => {
   const [newTagName, setNewTagName] = useState("");
   const [categoryNameEdits, setCategoryNameEdits] = useState<Record<string, string>>({});
   const [tagNameEdits, setTagNameEdits] = useState<Record<string, string>>({});
-  const [isUserManagementOpen, setIsUserManagementOpen] = useState(false);
-  const [adminUsers, setAdminUsers] = useState<BlogAdminUser[]>([]);
-  const [roleEdits, setRoleEdits] = useState<Record<string, string>>({});
-  const [adminUsersLoading, setAdminUsersLoading] = useState(false);
+  const [isAccountCreationOpen, setIsAccountCreationOpen] = useState(false);
+  const [isContactInquiriesOpen, setIsContactInquiriesOpen] = useState(false);
+  const [contactInquiries, setContactInquiries] = useState<ContactInquiry[]>([]);
+  const [contactInquiriesLoading, setContactInquiriesLoading] = useState(false);
   const [userRole, setUserRole] = useState<BlogRole | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingContentImage, setUploadingContentImage] = useState(false);
@@ -248,7 +261,6 @@ const BlogAdmin: React.FC = () => {
   const pendingStoragePaths = useRef(new Set<string>());
   const authCheckSequence = useRef(0);
   const [session, setSession] = useState<Session | null>(null);
-  const [canAccessBlogAdmin, setCanAccessBlogAdmin] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -260,6 +272,10 @@ const BlogAdmin: React.FC = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [recoverySessionMissing, setRecoverySessionMissing] = useState(false);
+  const [newAccountEmail, setNewAccountEmail] = useState("");
+  const [newAccountPassword, setNewAccountPassword] = useState("");
+  const [creatingAccount, setCreatingAccount] = useState(false);
+  const [accountCreationError, setAccountCreationError] = useState("");
 
   const insertMarkdown = (pre: string, post: string = "") => {
     const textarea = textAreaRef.current;
@@ -381,48 +397,38 @@ const BlogAdmin: React.FC = () => {
     }
   }, []);
 
-  const fetchAdminUsers = useCallback(async () => {
-    if (userRole !== "super_admin") return;
-    setAdminUsersLoading(true);
+  const fetchContactInquiries = useCallback(async () => {
+    if (userRole !== "super_admin" && userRole !== "admin") return;
+    setContactInquiriesLoading(true);
     try {
-      const { data, error } = await supabase.rpc("admin_list_blog_users");
+      const { data, error } = await supabase.rpc("admin_list_contact_inquiries");
       if (error) throw error;
-      setAdminUsers(data ?? []);
-      setRoleEdits(Object.fromEntries((data ?? []).map((user) => [user.id, user.role || ""])));
+      setContactInquiries((data ?? []) as ContactInquiry[]);
     } catch (error) {
-      console.error("Could not load blog administrator accounts:", error);
-      toast.error("Unable to load administrator accounts. Please try again.");
+      console.error("Could not load contact inquiries:", error);
+      toast.error("Unable to load contact inquiries.");
     } finally {
-      setAdminUsersLoading(false);
+      setContactInquiriesLoading(false);
     }
   }, [userRole]);
 
   useEffect(() => {
-    if (isUserManagementOpen && userRole === "super_admin") {
-      void fetchAdminUsers();
+    if (isContactInquiriesOpen && (userRole === "super_admin" || userRole === "admin")) {
+      void fetchContactInquiries();
     }
-  }, [fetchAdminUsers, isUserManagementOpen, userRole]);
+  }, [fetchContactInquiries, isContactInquiriesOpen, userRole]);
 
-  const handleUserRoleChange = async (targetUser: BlogAdminUser, nextRole: string) => {
-    const requestedRole = nextRole || null;
+  const handleRetryContactNotification = async (inquiryId: string) => {
     try {
-      const { error } = await supabase.rpc("admin_set_blog_user_role", {
-        target_user_id: targetUser.id,
-        requested_role: requestedRole,
+      const { error } = await supabase.functions.invoke("send-contact-notification", {
+        body: { inquiry_id: inquiryId },
       });
       if (error) throw error;
-
-      toast.success(`Access updated for ${targetUser.email || "the selected user"}.`);
-      await fetchAdminUsers();
-
-      if (targetUser.id === session?.user.id) {
-        const { data, error: refreshError } = await supabase.auth.refreshSession();
-        if (refreshError) throw refreshError;
-        if (data.session) await verifyAdmin(data.session);
-      }
+      toast.success("Contact notification retry started.");
+      await fetchContactInquiries();
     } catch (error) {
-      console.error("Could not update a blog administrator role:", error);
-      toast.error(error instanceof Error ? error.message : "Unable to update this account's role.");
+      console.error("Could not retry contact notification:", error);
+      toast.error("Unable to retry the contact notification.");
     }
   };
 
@@ -584,27 +590,21 @@ const BlogAdmin: React.FC = () => {
       if (checkSequence !== authCheckSequence.current) return;
 
       const role = getBlogRole(user?.app_metadata?.role);
-      const authorized = user?.id === nextSession.user.id && role !== null;
-      setSession(nextSession);
-      setCanAccessBlogAdmin(authorized);
-      setUserRole(role);
-      setAuthError(authorized ? "" : "This account is not authorized to manage blog posts.");
-
-      if (authorized) {
-        await fetchBlogs();
-      } else {
-        setBlogs([]);
-        setBlogError(null);
+      if (user?.id !== nextSession.user.id) {
+        throw new Error("The authenticated account changed during verification.");
       }
+      setSession(nextSession);
+      setUserRole(role);
+      setAuthError("");
+      await fetchBlogs();
     } catch (error) {
       if (checkSequence !== authCheckSequence.current) return;
-      console.error("Could not verify blog administrator access:", error);
-      setSession(nextSession);
-      setCanAccessBlogAdmin(false);
+      console.error("Could not verify blog account access:", error);
+      setSession(null);
       setUserRole(null);
       setBlogs([]);
       setBlogError(null);
-      setAuthError("Unable to verify administrator access. Please sign in again.");
+      setAuthError("Unable to verify your account. Please sign in again.");
     } finally {
       if (checkSequence === authCheckSequence.current) {
         setAuthLoading(false);
@@ -616,8 +616,20 @@ const BlogAdmin: React.FC = () => {
     let active = true;
     let authTimer: number | undefined;
     const recoveryRequested = new URLSearchParams(window.location.search).get("recovery") === "1";
+    const authHashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const authHashError = authHashParams.get("error");
+    const authHashErrorCode = authHashParams.get("error_code");
 
-    if (recoveryRequested) {
+    if (authHashError || authHashErrorCode) {
+      setPasswordFlow("reset-expired");
+      setPasswordResetError("This reset link is invalid or expired. Request a new reset email.");
+      setRecoverySessionMissing(false);
+      setAuthLoading(false);
+
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.hash = "";
+      window.history.replaceState(window.history.state, "", cleanUrl);
+    } else if (recoveryRequested) {
       setPasswordFlow("update-password");
       setRecoverySessionMissing(false);
     }
@@ -628,7 +640,6 @@ const BlogAdmin: React.FC = () => {
       if (!nextSession) {
         authCheckSequence.current += 1;
         setSession(null);
-        setCanAccessBlogAdmin(false);
         setUserRole(null);
         setBlogs([]);
         setBlogError(null);
@@ -640,7 +651,6 @@ const BlogAdmin: React.FC = () => {
         authCheckSequence.current += 1;
         window.clearTimeout(authTimer);
         setSession(nextSession);
-        setCanAccessBlogAdmin(false);
         setUserRole(null);
         setBlogs([]);
         setBlogError(null);
@@ -712,7 +722,7 @@ const BlogAdmin: React.FC = () => {
         } else if (/rate limit|too many requests/i.test(message)) {
           setAuthError("Too many sign-in attempts. Wait a moment, then try again.");
         } else {
-          setAuthError("Unable to sign in. Check your credentials and administrator access.");
+          setAuthError("Unable to sign in. Check your credentials.");
         }
         setAuthLoading(false);
         return;
@@ -723,6 +733,47 @@ const BlogAdmin: React.FC = () => {
       console.error("Blog admin sign-in failed:", error);
       setAuthError("Unable to sign in. Please try again.");
       setAuthLoading(false);
+    }
+  };
+
+  const handleCreateAccount = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setAccountCreationError("");
+    setCreatingAccount(true);
+
+    try {
+      const { data: { session: currentSession }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!currentSession) throw new Error("Your session expired. Sign in again.");
+
+      const response = await fetch("/api/create-blog-account", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${currentSession.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: newAccountEmail.trim(),
+          password: newAccountPassword,
+        }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(result?.error || "Unable to create this account.");
+      }
+      if (!result?.account?.email) {
+        throw new Error("The account was created, but the response was incomplete.");
+      }
+
+      setNewAccountEmail("");
+      setNewAccountPassword("");
+      toast.success(`Account created for ${result.account.email}.`);
+    } catch (error) {
+      console.error("Could not create a blog account:", error);
+      const message = error instanceof Error ? error.message : "Unable to create this account.";
+      setAccountCreationError(message);
+    } finally {
+      setCreatingAccount(false);
     }
   };
 
@@ -834,7 +885,6 @@ const BlogAdmin: React.FC = () => {
       if (error) throw error;
 
       setSession(null);
-      setCanAccessBlogAdmin(false);
       setUserRole(null);
       setBlogs([]);
       setBlogError(null);
@@ -854,7 +904,6 @@ const BlogAdmin: React.FC = () => {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       setSession(null);
-      setCanAccessBlogAdmin(false);
       setUserRole(null);
       setBlogs([]);
       setBlogError(null);
@@ -1278,7 +1327,6 @@ const BlogAdmin: React.FC = () => {
   if (!session || passwordFlow !== "sign-in") {
     return (
       <div className="blog-admin-page min-h-screen flex flex-col">
-        <Navbar />
         <style>{ADMIN_STYLES}</style>
 
         {/* ── Full Width Hero Section ── */}
@@ -1289,15 +1337,15 @@ const BlogAdmin: React.FC = () => {
             {/* Badge */}
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-5 py-2.5 rounded-full mb-8">
               <Lock size={14} className="brand-lime" />
-              <span className="text-xs font-semibold text-white/80 tracking-widest uppercase">Secure admin access</span>
+              <span className="text-xs font-semibold text-white/80 tracking-widest uppercase">Blog account access</span>
             </div>
 
             {/* Headline */}
             <h1 className="text-5xl md:text-7xl font-extrabold text-white leading-tight mb-6">
-              Blog Admin
+              Blog Management
             </h1>
             <p className="text-white/80/70 text-lg md:text-xl font-light mb-14 max-w-2xl mx-auto leading-relaxed">
-              Sign in to manage, publish, and curate Velnix blog content.
+              Sign in to manage, publish, and curate all Velnix blog content.
             </p>
 
 
@@ -1313,13 +1361,15 @@ const BlogAdmin: React.FC = () => {
                 {passwordFlow === "sign-in" && "Welcome back"}
                 {passwordFlow === "request-reset" && "Reset your password"}
                 {passwordFlow === "reset-sent" && "Check your email"}
+                {passwordFlow === "reset-expired" && "Reset link expired"}
                 {passwordFlow === "update-password" && "Choose a new password"}
                 {passwordFlow === "reset-complete" && "Password updated"}
               </h2>
               <p className="admin-muted text-sm">
-                {passwordFlow === "sign-in" && "Sign in with an authorized administrator account."}
+                {passwordFlow === "sign-in" && "Sign in with your blog account."}
                 {passwordFlow === "request-reset" && "Enter your admin email and we'll send a secure reset link."}
                 {passwordFlow === "reset-sent" && "Check your inbox and follow the password reset link."}
+                {passwordFlow === "reset-expired" && "This password reset link is no longer valid. Request a new one."}
                 {passwordFlow === "update-password" && "Choose a new password for your account."}
                 {passwordFlow === "reset-complete" && "You can now sign in with your new password."}
               </p>
@@ -1465,6 +1515,26 @@ const BlogAdmin: React.FC = () => {
               </div>
             )}
 
+            {passwordFlow === "reset-expired" && (
+              <div className="space-y-4">
+                <button type="button" onClick={() => {
+                  setPasswordFlow("request-reset");
+                  setPasswordResetError("");
+                  setPasswordResetStatus("");
+                  setPassword("");
+                }} className="admin-primary w-full py-4 font-medium">
+                  Request a new reset email
+                </button>
+                <button type="button" onClick={() => {
+                  setPasswordFlow("sign-in");
+                  setPasswordResetError("");
+                  setPasswordResetStatus("");
+                }} className="w-full py-2 text-sm text-white/70 underline underline-offset-4">
+                  Back to sign in
+                </button>
+              </div>
+            )}
+
             {passwordFlow === "update-password" && recoverySessionMissing && (
               <div className="space-y-4">
                 <button type="button" onClick={() => {
@@ -1514,36 +1584,12 @@ const BlogAdmin: React.FC = () => {
           </div>
         </div>
 
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!canAccessBlogAdmin) {
-    return (
-      <div className="blog-admin-page min-h-screen flex flex-col">
-        <Navbar />
-        <style>{ADMIN_STYLES}</style>
-        <main className="flex flex-1 items-center justify-center px-6 py-24">
-          <section className="admin-surface w-full max-w-lg border p-8 text-center">
-            <Lock className="brand-lime mx-auto mb-4" size={36} aria-hidden="true" />
-            <h1 className="mb-3 text-2xl font-bold text-white">Blog access required</h1>
-            <p role="alert" className="admin-muted mb-6">
-              {authError || "This account is not authorized to manage blog posts."}
-            </p>
-            <button type="button" onClick={handleLogout} className="admin-primary px-6 py-3 font-semibold">
-              Sign out
-            </button>
-          </section>
-        </main>
-        <Footer />
       </div>
     );
   }
 
   return (
     <div className="blog-admin-page min-h-screen flex flex-col">
-      <Navbar />
       <style>{ADMIN_STYLES}</style>
 
       {/* Hero Section */}
@@ -1557,7 +1603,7 @@ const BlogAdmin: React.FC = () => {
           <p className="brand-lime mb-3 text-xs font-semibold uppercase tracking-[0.22em]">Content management</p>
           <h1 className="brand-lime font-display mb-5">Blog Management</h1>
           <p className="text-base md:text-lg text-white/70 max-w-2xl mx-auto font-normal mb-8 leading-relaxed">
-          Welcome back, <span className="brand-lime font-medium">{session.user.email || userRole}</span>. Your access level is <span className="brand-lime font-medium">{userRole?.replace("_", " ")}</span>.
+          Welcome back, <span className="brand-lime font-medium">{session.user.email || "blog account"}</span>. Manage all blog posts from one place.
           </p>
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
             <button
@@ -1566,6 +1612,13 @@ const BlogAdmin: React.FC = () => {
               style={{ background: BRAND.lime }}
             >
               <Plus size={20} /> Create New Post
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAccountCreationOpen(true)}
+              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white px-8 py-3.5 rounded-none transition-all duration-300 shadow-sm font-medium"
+            >
+              <Users size={20} /> Create account
             </button>
             <button
               onClick={handleLogout}
@@ -1583,18 +1636,19 @@ const BlogAdmin: React.FC = () => {
             <div>
               <h2 className="font-display text-2xl font-black text-white">All articles</h2>
               <p className="admin-muted mt-2 text-sm leading-6">
-                {userRole === "editor" ? "Create and manage your drafts for review." : "Create, review, and manage published and unpublished content."}
+                Create, review, and manage published and unpublished content.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              {userRole !== "editor" && (
-                <button type="button" onClick={() => setIsTaxonomyOpen((open) => !open)} className="admin-control inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 font-semibold">
-                  <FolderCog size={17} /> Manage categories & tags
-                </button>
-              )}
-              {userRole === "super_admin" && (
-                <button type="button" onClick={() => setIsUserManagementOpen((open) => !open)} className="admin-control inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 font-semibold">
-                  <Users size={17} /> Manage access
+              <button type="button" onClick={() => setIsTaxonomyOpen((open) => !open)} className="admin-control inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 font-semibold">
+                <FolderCog size={17} /> Manage categories & tags
+              </button>
+              <button type="button" onClick={() => setIsAccountCreationOpen((open) => !open)} className="admin-control inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 font-semibold">
+                <Users size={17} /> Create account
+              </button>
+              {(userRole === "super_admin" || userRole === "admin") && (
+                <button type="button" onClick={() => setIsContactInquiriesOpen((open) => !open)} className="admin-control inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 font-semibold">
+                  <Mail size={17} /> Contact inquiries
                 </button>
               )}
               <button onClick={() => openForm()} className="admin-primary inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 font-semibold" style={{ background: BRAND.lime }}><Plus size={18} /> Create New Post</button>
@@ -1609,7 +1663,7 @@ const BlogAdmin: React.FC = () => {
             <Summary label="Archived" value={blogs.filter((blog) => blog.status === "archived").length} />
           </div>
 
-          {isTaxonomyOpen && userRole !== "editor" && (
+          {isTaxonomyOpen && (
             <section aria-labelledby="taxonomy-title" className="admin-surface mb-5 border p-5 sm:p-7">
               <div className="mb-5 flex items-center justify-between gap-4">
                 <div>
@@ -1660,38 +1714,79 @@ const BlogAdmin: React.FC = () => {
             </section>
           )}
 
-          {isUserManagementOpen && userRole === "super_admin" && (
-            <section aria-labelledby="access-title" className="admin-surface mb-5 border p-5 sm:p-7">
+          {isAccountCreationOpen && (
+            <section aria-labelledby="account-create-title" className="admin-surface mb-5 border p-5 sm:p-7">
               <div className="mb-5 flex items-center justify-between gap-4">
                 <div>
-                  <h3 id="access-title" className="text-xl font-bold text-white">Blog access</h3>
-                  <p className="admin-muted mt-1 text-sm">Users are created or invited in Supabase Auth. Role changes are stored in trusted app metadata.</p>
+                  <h3 id="account-create-title" className="text-xl font-bold text-white">Create a blog account</h3>
+                  <p className="admin-muted mt-1 text-sm">Create an email and password account that can sign in and manage all blog posts.</p>
                 </div>
-                <button type="button" onClick={() => setIsUserManagementOpen(false)} className="admin-control inline-flex min-h-11 items-center gap-2 px-3" aria-label="Close access management"><X size={17} /> Close</button>
+                <button type="button" onClick={() => setIsAccountCreationOpen(false)} className="admin-control inline-flex min-h-11 items-center gap-2 px-3" aria-label="Close account creation"><X size={17} /> Close</button>
               </div>
-              {adminUsersLoading ? (
-                <p role="status" className="admin-muted py-6">Loading accounts…</p>
+              <form onSubmit={handleCreateAccount} className="grid gap-4 sm:grid-cols-2" aria-labelledby="account-create-title">
+                <div>
+                  <label htmlFor="new-account-email" className="mb-2 block text-sm font-semibold">Email address</label>
+                  <input id="new-account-email" name="email" type="email" autoComplete="username" required value={newAccountEmail} onChange={(event) => { setNewAccountEmail(event.target.value); setAccountCreationError(""); }}
+                    className="admin-control w-full px-3" placeholder="new-account@example.com" />
+                </div>
+                <div>
+                  <label htmlFor="new-account-password" className="mb-2 block text-sm font-semibold">Password</label>
+                  <input id="new-account-password" name="new-password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required aria-describedby="new-account-password-help" value={newAccountPassword} onChange={(event) => { setNewAccountPassword(event.target.value); setAccountCreationError(""); }}
+                    className="admin-control w-full px-3" placeholder="At least 8 characters" />
+                  <p id="new-account-password-help" className="admin-subtle mt-2 text-xs">Use 8–72 characters.</p>
+                </div>
+                {accountCreationError && <p role="alert" className="admin-error sm:col-span-2 p-3 text-sm">{accountCreationError}</p>}
+                <div className="sm:col-span-2">
+                  <button type="submit" disabled={creatingAccount} className="admin-primary inline-flex min-h-11 items-center gap-2 px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60">
+                    {creatingAccount ? <Loader2 className="animate-spin" size={18} /> : <Users size={18} />}
+                    {creatingAccount ? "Creating account…" : "Create account"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          )}
+
+          {isContactInquiriesOpen && (userRole === "super_admin" || userRole === "admin") && (
+            <section aria-labelledby="contact-inquiries-title" className="admin-surface mb-5 border p-5 sm:p-7">
+              <div className="mb-5 flex items-center justify-between gap-4">
+                <div>
+                  <h3 id="contact-inquiries-title" className="text-xl font-bold text-white">Contact inquiries</h3>
+                  <p className="admin-muted mt-1 text-sm">Email notification status for website contact submissions.</p>
+                </div>
+                <button type="button" onClick={() => setIsContactInquiriesOpen(false)} className="admin-control inline-flex min-h-11 items-center gap-2 px-3" aria-label="Close contact inquiries"><X size={17} /> Close</button>
+              </div>
+              {contactInquiriesLoading ? (
+                <p role="status" className="admin-muted py-6">Loading inquiries…</p>
               ) : (
                 <div className="space-y-3">
-                  {adminUsers.map((adminUser) => (
-                    <div key={adminUser.id} className="flex flex-col gap-3 border-b border-white/10 py-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="font-semibold text-white">{adminUser.email || "Email unavailable"}</p>
-                        <p className="admin-subtle text-xs">Joined {new Date(adminUser.created_at).toLocaleDateString()}</p>
+                  {contactInquiries.map((inquiry) => (
+                    <article key={inquiry.inquiry_id} className="border-b border-white/10 py-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-white">{inquiry.name} · {inquiry.email}</p>
+                          <p className="admin-subtle mt-1 text-xs">{inquiry.company} · {inquiry.interest} · {new Date(inquiry.created_at).toLocaleString()}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`rounded-full px-3 py-1 text-xs font-bold ${inquiry.email_status === "Sent" ? "admin-status" : inquiry.email_status === "Failed" ? "admin-error" : "admin-draft"}`}>
+                            {inquiry.email_status}
+                          </span>
+                          {inquiry.email_status === "Failed" && (
+                            <button type="button" onClick={() => void handleRetryContactNotification(inquiry.inquiry_id)} className="admin-control inline-flex min-h-11 items-center gap-2 px-3 text-sm">
+                              <RefreshCw size={15} /> Retry
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        <label className="sr-only" htmlFor={`role-${adminUser.id}`}>Blog role for {adminUser.email || "user"}</label>
-                        <select id={`role-${adminUser.id}`} value={roleEdits[adminUser.id] ?? ""} onChange={(event) => setRoleEdits((current) => ({ ...current, [adminUser.id]: event.target.value }))} className="admin-control min-h-11 px-3">
-                          <option value="">No blog access</option>
-                          <option value="editor">Editor</option>
-                          <option value="admin">Admin</option>
-                          <option value="super_admin">Super Admin</option>
-                        </select>
-                        <button type="button" onClick={() => void handleUserRoleChange(adminUser, roleEdits[adminUser.id] ?? "")} className="admin-primary min-h-11 px-4 font-semibold">Save role</button>
+                      <p className="admin-muted mt-3 whitespace-pre-wrap text-sm leading-6">{inquiry.message}</p>
+                      <div className="admin-subtle mt-3 grid gap-1 text-xs sm:grid-cols-2">
+                        <span>Attempts: {inquiry.attempts}</span>
+                        {inquiry.sent_at && <span>Sent: {new Date(inquiry.sent_at).toLocaleString()}</span>}
+                        {inquiry.provider_message_id && <span>Provider ID: {inquiry.provider_message_id}</span>}
+                        {inquiry.error_details && <span className="text-red-300 sm:col-span-2">Error: {inquiry.error_details}</span>}
                       </div>
-                    </div>
+                    </article>
                   ))}
-                  {adminUsers.length === 0 && <p className="admin-muted py-5 text-sm">No Supabase Auth users were found.</p>}
+                  {contactInquiries.length === 0 && <p className="admin-muted py-5 text-sm">No contact inquiries were found.</p>}
                 </div>
               )}
             </section>
@@ -1805,18 +1900,13 @@ const BlogAdmin: React.FC = () => {
                           <td data-label="Updated" className="admin-muted p-4 text-sm">{blog.updated_at ? new Date(blog.updated_at).toLocaleDateString() : "—"}</td>
                           <td data-label="Actions" className="p-4">
                             <div className="flex flex-wrap justify-end gap-2">
-                            {(userRole !== "editor" || (blog.created_by === session.user.id && blog.status === "draft")) && (
-                              <button type="button" onClick={() => openForm(blog)} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-white/10" aria-label={`Edit ${blog.title}`}>
+                            <button type="button" onClick={() => openForm(blog)} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center hover:bg-white/10" aria-label={`Edit ${blog.title}`}>
                               <Edit2 size={18} />
-                              </button>
-                            )}
-                            {(userRole !== "editor" || (blog.created_by === session.user.id && blog.status === "draft")) && (
-                              <a href={`/blogs?article=${encodeURIComponent(blog.slug || blog.id)}&preview=${encodeURIComponent(blog.id)}`} target="_blank" rel="noopener noreferrer" className="admin-control inline-flex min-h-11 items-center px-3 text-xs">
-                                Preview
-                              </a>
-                            )}
-                            {userRole !== "editor" && (
-                              <>
+                            </button>
+                            <a href={`/blogs?article=${encodeURIComponent(blog.slug || blog.id)}&preview=${encodeURIComponent(blog.id)}`} target="_blank" rel="noopener noreferrer" className="admin-control inline-flex min-h-11 items-center px-3 text-xs">
+                              Preview
+                            </a>
+                            <>
                                 {blog.status === "published" ? (
                                   <button type="button" onClick={() => void handleStatusChange(blog, "draft")} className="admin-control inline-flex min-h-11 items-center gap-2 px-3 text-xs" aria-label={`Unpublish ${blog.title}`}>Unpublish</button>
                                 ) : blog.status !== "archived" ? (
@@ -1831,8 +1921,7 @@ const BlogAdmin: React.FC = () => {
                                 <button type="button" onClick={() => setPendingDelete(blog)} className="admin-control inline-flex min-h-11 min-w-11 items-center justify-center text-red-300 hover:bg-red-500/10" aria-label={`Delete ${blog.title}`}>
                                   <Trash2 size={17} />
                                 </button>
-                              </>
-                            )}
+                            </>
                             </div>
                           </td>
                         </tr>
@@ -1924,9 +2013,6 @@ const BlogAdmin: React.FC = () => {
                   <div>
                     <label className="block text-xs font-black text-gray-400 tracking-[0.2em] mb-3 uppercase">Main Cover Image</label>
                     <div className="flex items-center gap-3">
-                      {userRole === "editor" ? (
-                        <p className="admin-muted text-sm">Editors can select an existing cover; image uploads are limited to Admin and Super Admin.</p>
-                      ) : (
                       <label className="cursor-pointer border-2 border-dashed border-gray-200 hover:border-[#B6FF00] bg-white text-gray-600 h-14 px-6 rounded-none flex items-center justify-center gap-3 transition w-full group">
                         {uploadingImage ? <Loader2 className="animate-spin text-[#B6FF00]" size={20} /> : <ImageIcon size={20} className="text-gray-400 group-hover:text-[#B6FF00] transition-colors" />}
                         <span className="font-bold text-xs tracking-wider uppercase">
@@ -1934,7 +2020,6 @@ const BlogAdmin: React.FC = () => {
                         </span>
                         <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" className="hidden" onChange={handleImageUpload} disabled={uploadingImage} />
                       </label>
-                      )}
                     </div>
                   </div>
                   <div>
@@ -1950,7 +2035,6 @@ const BlogAdmin: React.FC = () => {
                       placeholder="Velnix Solutions"
                     />
                   </div>
-                  {userRole !== "editor" && (
                     <div>
                       <label htmlFor="post-schedule" className="mb-3 block text-xs font-black uppercase tracking-[0.2em] text-gray-400">Schedule publication</label>
                       <input
@@ -1967,7 +2051,6 @@ const BlogAdmin: React.FC = () => {
                       />
                       <p id="post-schedule-help" className="admin-subtle mt-2 text-xs">Choose a future date and time, then select “Schedule post”.</p>
                     </div>
-                  )}
                 </div>
 
                 <fieldset className="border-t border-white/10 pt-6">
@@ -1993,7 +2076,7 @@ const BlogAdmin: React.FC = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="admin-muted text-sm">No tags have been created yet. {userRole !== "editor" ? "Use Manage categories & tags to add tags." : ""}</p>
+                    <p className="admin-muted text-sm">No tags have been created yet. Use Manage categories & tags to add tags.</p>
                   )}
                 </fieldset>
 
@@ -2058,12 +2141,10 @@ const BlogAdmin: React.FC = () => {
                       <button type="button" onClick={() => insertMarkdown('\n---\n')} className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] transition flex items-center justify-center rounded-md" title="Horizontal Rule"><Minus size={18} /></button>
                       <button type="button" onClick={() => insertMarkdown('[', '](url)')} className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] transition flex items-center justify-center rounded-md" title="Link"><LinkIcon size={18} /></button>
                       <button type="button" onClick={() => insertMarkdown('```\n', '\n```')} className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] transition flex items-center justify-center rounded-md" title="Code Block text"><Code size={18} /></button>
-                      {userRole !== "editor" && (
-                        <label className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] cursor-pointer transition flex items-center justify-center rounded-md" title="Upload Image">
-                          <ImageIcon size={18} />
-                          <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" className="hidden" onChange={handleContentImageUpload} disabled={uploadingContentImage} />
-                        </label>
-                      )}
+                      <label className="p-2 text-gray-400 hover:text-white hover:bg-[#334155] cursor-pointer transition flex items-center justify-center rounded-md" title="Upload Image">
+                        <ImageIcon size={18} />
+                        <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" className="hidden" onChange={handleContentImageUpload} disabled={uploadingContentImage} />
+                      </label>
                     </div>
 
                     <textarea
@@ -2394,7 +2475,6 @@ const BlogAdmin: React.FC = () => {
                 >
                   {saving ? "Saving..." : editingBlog?.status === "published" ? "Unpublish to Drafts" : "Save to Drafts"}
                 </button>
-                {userRole !== "editor" && (
                   <>
                     <button
                       type="button"
@@ -2414,7 +2494,6 @@ const BlogAdmin: React.FC = () => {
                       {saving ? "Saving..." : editingBlog?.status === "published" ? "Save Published Changes" : "Publish Live Post"}
                     </button>
                   </>
-                )}
               </div>
             </div>
           </div>
@@ -2448,7 +2527,6 @@ const BlogAdmin: React.FC = () => {
         </form>
       </dialog>
 
-      <Footer />
     </div>
   );
 };

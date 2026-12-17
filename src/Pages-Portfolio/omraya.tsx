@@ -16,6 +16,8 @@ const OmrayaAIRealEstateCRM = () => (
       image: "/image/Portfolio/Omraya AI Real Estate Leads.avif",
       category: "AI & Real Estate",
       industry: "Real Estate CRM & Lead Intelligence",
+      demoUrl: "https://omraya-ai.vercel.app/",
+      caseStudyUrl: "https://tinyurl.com/85u7zxvw",
       solutionStatus: "AI-enabled real estate CRM",
       introduction: [
         "OMRAYA is an AI-enabled real estate CRM and lead-intelligence platform developed for Dubai brokerages and platform operators. It centralizes buyer inquiries, lead qualification, agent assignment, follow-up management, reporting, agency administration, and platform-wide operations.",
@@ -110,7 +112,7 @@ const OmrayaAIRealEstateCRM = () => (
         },
       ],
       metrics: [],
-      tags: ["Real Estate CRM", "AI Lead Qualification", "Gemini", "Dubai PropTech"],
+      tags: ["AWS", "OpenAI", "PostgreSQL", "Python FastAPI"],
       useCasesHeading: "3. Use Cases",
       useCases: [
         {

@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Index from "./Index";
 import Contact from "./components/Contact";
 import NotFound from "./pages-Services/NotFound";
@@ -241,6 +241,29 @@ const queryClient = new QueryClient({
 // ✅ Main App
 const AppContent = () => {
   usePageTracking();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.pathname !== "/" || !location.hash) return;
+
+    const authHash = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const isAuthCallback =
+      authHash.has("access_token") ||
+      authHash.has("error") ||
+      authHash.has("error_code");
+
+    if (isAuthCallback) {
+      navigate(
+        {
+          pathname: "/blog-admin",
+          search: "?recovery=1",
+          hash: location.hash,
+        },
+        { replace: true },
+      );
+    }
+  }, [location.hash, location.pathname, navigate]);
 
   return (
     <>
