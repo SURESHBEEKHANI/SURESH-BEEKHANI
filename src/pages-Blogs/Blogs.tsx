@@ -134,7 +134,6 @@ const Blogs: React.FC = () => {
   const [isSidebarSubscribed, setIsSidebarSubscribed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
   const previewId = searchParams.get("preview");
   const viewedArticles = useRef<Set<string>>(new Set());
@@ -142,18 +141,14 @@ const Blogs: React.FC = () => {
 
   const getPublishedDate = (blog: Blog) => blog.published_at || blog.created_at || blog.scheduled_at || "";
 
-  // Scroll Progress Tracker for Article View
   useEffect(() => {
-    if (!selectedBlog) return;
-    const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        setScrollProgress((window.scrollY / totalHeight) * 100);
-      }
+    document.body.classList.add("blogs-scrollbar-hidden");
+    document.documentElement.classList.add("blogs-scrollbar-hidden");
+    return () => {
+      document.body.classList.remove("blogs-scrollbar-hidden");
+      document.documentElement.classList.remove("blogs-scrollbar-hidden");
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [selectedBlog]);
+  }, []);
 
   // Sync URL with selected blog
   useEffect(() => {

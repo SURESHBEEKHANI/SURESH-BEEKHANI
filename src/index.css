@@ -150,6 +150,27 @@
     display: block !important;
   }
 
+  body.blogs-scrollbar-hidden,
+  html.blogs-scrollbar-hidden {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  body.blogs-scrollbar-hidden::-webkit-scrollbar,
+  html.blogs-scrollbar-hidden::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+  }
+
+  body.blogs-scrollbar-hidden::-webkit-scrollbar-thumb,
+  body.blogs-scrollbar-hidden::-webkit-scrollbar-track,
+  html.blogs-scrollbar-hidden::-webkit-scrollbar-thumb,
+  html.blogs-scrollbar-hidden::-webkit-scrollbar-track {
+    display: none !important;
+    background: transparent !important;
+  }
+
   /* Hide scrollbar on html */
   html::-webkit-scrollbar {
     display: none !important;
@@ -1322,6 +1343,26 @@
 .section-decoration-1,
 .section-decoration-2 {
   display: none !important;
+}
+
+/* Keep the Blogs route's viewport scrollbar hidden without affecting other pages. */
+html.blogs-scrollbar-hidden,
+body.blogs-scrollbar-hidden {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
+}
+
+html.blogs-scrollbar-hidden::-webkit-scrollbar,
+body.blogs-scrollbar-hidden::-webkit-scrollbar,
+html.blogs-scrollbar-hidden::-webkit-scrollbar-thumb,
+body.blogs-scrollbar-hidden::-webkit-scrollbar-thumb,
+html.blogs-scrollbar-hidden::-webkit-scrollbar-track,
+body.blogs-scrollbar-hidden::-webkit-scrollbar-track {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
 }
 
 /* Scroll Sidebar Responsive Adjustments */
