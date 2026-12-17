@@ -207,8 +207,6 @@ const VelnoraPersonalFinanceApp = () => (
             "Account creation, sign-in, and password-recovery interfaces shown for demonstration only.",
         },
       ],
-      safetyNote:
-        "Current limitation: Velnora does not authenticate users, synchronize data, connect to financial institutions, persist financial records, deliver real notifications, or generate AI responses through an external service.",
     }}
   />
 );
